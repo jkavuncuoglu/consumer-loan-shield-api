@@ -12,10 +12,15 @@ class GarageService
     {
         $tier = $user->subscription_tier;
         if (!$tier instanceof SubscriptionTier) {
-            try {
-                $tier = SubscriptionTier::from((string) $tier);
-            } catch (\Throwable $e) {
-                $tier = SubscriptionTier::Free;
+            $raw = (string) $tier;
+            if ($raw === 'enterprise') {
+                $tier = SubscriptionTier::Business;
+            } else {
+                try {
+                    $tier = SubscriptionTier::from($raw);
+                } catch (\Throwable $e) {
+                    $tier = SubscriptionTier::Free;
+                }
             }
         }
         return $tier->garageCapacity();

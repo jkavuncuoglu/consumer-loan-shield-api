@@ -15,6 +15,7 @@ class User extends Authenticatable implements MustVerifyEmail
     use HasFactory;
     use Notifiable;
     use SoftDeletes;
+    use \Laravel\Cashier\Billable;
 
     /**
      * Ensure the factory resolution points to our Database\\Factories\\UserFactory.

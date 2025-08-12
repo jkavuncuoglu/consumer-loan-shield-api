@@ -3,6 +3,7 @@
 use App\Domains\Users\Http\Controllers\Settings\PasswordController;
 use App\Domains\Users\Http\Controllers\Settings\ProfileController;
 use App\Domains\Users\Http\Controllers\Settings\TwoFactorController;
+use App\Domains\Users\Http\Controllers\Settings\SubscriptionController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
@@ -34,4 +35,10 @@ Route::middleware('auth')->group(function () {
     Route::get('settings/appearance', function () {
         return Inertia::render('settings/Appearance');
     })->name('appearance');
+
+    // Subscription settings
+    Route::get('settings/subscription', [SubscriptionController::class, 'edit'])->name('subscription.edit');
+    Route::put('settings/subscription', [SubscriptionController::class, 'update'])->name('subscription.update');
+    Route::post('settings/subscription/checkout', [SubscriptionController::class, 'checkout'])->name('subscription.checkout');
+    Route::get('billing/portal', [SubscriptionController::class, 'portal'])->name('subscription.portal');
 });

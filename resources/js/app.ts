@@ -8,6 +8,8 @@ import { ZiggyVue } from 'ziggy-js';
 import { initializeTheme } from './composables/useAppearance';
 import { configureEcho } from '@laravel/echo-vue';
 
+import StringsPlugin from './plugins/strings';
+
 configureEcho({
     broadcaster: 'reverb',
 });
@@ -21,6 +23,7 @@ createInertiaApp({
         createApp({ render: () => h(App, props) })
             .use(plugin)
             .use(ZiggyVue)
+            .use(StringsPlugin)
             .mount(el);
     },
     progress: {

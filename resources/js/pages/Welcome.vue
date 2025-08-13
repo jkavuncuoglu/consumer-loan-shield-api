@@ -1,5 +1,51 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
+import { ref, onMounted } from 'vue';
+import { initializeTheme, updateTheme } from '@/composables/useAppearance';
+import Icon from '@/components/Icon.vue';
+
+type Appearance = 'light' | 'dark' | 'system';
+const STORAGE_KEY = 'appearance';
+
+const appearance = ref<Appearance>('system');
+
+function readStoredAppearance(): Appearance | null {
+    if (typeof window === 'undefined') return null;
+    const v = window.localStorage.getItem(STORAGE_KEY);
+    if (v === 'light' || v === 'dark' || v === 'system') return v;
+    return null;
+}
+
+function storeAppearance(v: Appearance) {
+    if (typeof window === 'undefined') return;
+    window.localStorage.setItem(STORAGE_KEY, v);
+}
+
+function applyAppearance(v: Appearance) {
+    appearance.value = v;
+    updateTheme(v);
+    storeAppearance(v);
+}
+
+function cycleAppearance() {
+    const order: Appearance[] = ['light', 'dark', 'system'];
+    const idx = order.indexOf(appearance.value);
+    const next = order[(idx + 1) % order.length];
+    applyAppearance(next);
+}
+
+onMounted(() => {
+    // Initialize system listeners and base theme
+    initializeTheme();
+
+    // Sync local state with stored preference (falls back to 'system')
+    const saved = readStoredAppearance() ?? 'system';
+    appearance.value = saved;
+    // Make sure DOM matches current preference on first mount
+    updateTheme(saved);
+});
+
+const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
 </script>
 
 <template>
@@ -8,8 +54,34 @@ import { Head, Link } from '@inertiajs/vue3';
         <link rel="stylesheet" href="https://rsms.me/inter/inter.css" />
     </Head>
     <div class="flex min-h-screen flex-col items-center bg-[#FDFDFC] p-6 text-[#1b1b18] lg:justify-center lg:p-8 dark:bg-[#0a0a0a]">
-        <header class="mb-6 w-full max-w-[335px] text-sm not-has-[nav]:hidden lg:max-w-4xl">
+        <header class="mb-6 flex w-full max-w-[335px] justify-between text-sm not-has-[nav]:hidden lg:max-w-4xl">
             <nav class="flex items-center justify-end gap-4">
+                <Link
+                    :href="route('home')"
+                    class="inline-block rounded-sm border border-transparent px-5 py-1.5 text-sm leading-normal text-[#1b1b18] hover:border-[#19140035] dark:text-[#EDEDEC] dark:hover:border-[#3E3E3A]"
+                >
+                    {{ appName }}
+                </Link>
+            </nav>
+            <nav class="flex items-center justify-end gap-4">
+                <Link
+                    :href="route('faq')"
+                    class="inline-block rounded-sm border border-transparent px-5 py-1.5 text-sm leading-normal text-[#1b1b18] hover:border-[#19140035] dark:text-[#EDEDEC] dark:hover:border-[#3E3E3A]"
+                >
+                    FAQ
+                </Link>
+                <Link
+                    :href="route('blog')"
+                    class="inline-block rounded-sm border border-transparent px-5 py-1.5 text-sm leading-normal text-[#1b1b18] hover:border-[#19140035] dark:text-[#EDEDEC] dark:hover:border-[#3E3E3A]"
+                >
+                    Blog
+                </Link>
+                <Link
+                    :href="route('faq')"
+                    class="inline-block rounded-sm border border-transparent px-5 py-1.5 text-sm leading-normal text-[#1b1b18] hover:border-[#19140035] dark:text-[#EDEDEC] dark:hover:border-[#3E3E3A]"
+                >
+                    Contact Us
+                </Link>
                 <Link
                     v-if="$page.props.auth.user"
                     :href="route('dashboard')"
@@ -20,17 +92,28 @@ import { Head, Link } from '@inertiajs/vue3';
                 <template v-else>
                     <Link
                         :href="route('login')"
-                        class="inline-block rounded-sm border border-transparent px-5 py-1.5 text-sm leading-normal text-[#1b1b18] hover:border-[#19140035] dark:text-[#EDEDEC] dark:hover:border-[#3E3E3A]"
+                        class="inline-block rounded-full border border-blue-600 px-5 py-1.5 text-sm leading-normal text-blue-600
+         transition-colors duration-200 ease-in-out delay-0 hover:delay-200
+         hover:border-blue-700 hover:bg-blue-700 hover:text-white
+         focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/50
+         motion-reduce:transition-none"
                     >
-                        Log in
+                        Login
                     </Link>
-                    <Link
-                        :href="route('register')"
-                        class="inline-block rounded-sm border border-[#19140035] px-5 py-1.5 text-sm leading-normal text-[#1b1b18] hover:border-[#1915014a] dark:border-[#3E3E3A] dark:text-[#EDEDEC] dark:hover:border-[#62605b]"
-                    >
-                        Register
-                    </Link>
+
                 </template>
+                <button
+                    type="button"
+                    @click="cycleAppearance"
+                    :title="`Switch theme (current: ${appearance})`"
+                    class="inline-flex items-center gap-2 rounded-sm border border-[#19140035] px-3 py-1.5 text-sm leading-normal text-[#1b1b18] hover:border-[#1915014a] dark:border-[#3E3E3A] dark:text-[#EDEDEC] dark:hover:border-[#62605b]"
+                >
+                    <span v-if="appearance === 'light'">
+                        <Icon name="i-heroicons-sun-20-solid" class="h-4 w-4" />
+                    </span>
+                    <span v-else-if="appearance === 'dark'">Theme: Dark</span>
+                    <span v-else>Theme: System</span>
+                </button>
             </nav>
         </header>
         <div class="flex w-full items-center justify-center opacity-100 transition-opacity duration-750 lg:grow starting:opacity-0">

@@ -134,7 +134,7 @@ const onRegen = () => {
     });
 };
 
-// UI helpers
+// UI utils
 const showSecret = ref(false);
 
 function downloadRecoveryCodes() {

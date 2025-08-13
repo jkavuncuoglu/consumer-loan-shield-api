@@ -39,7 +39,7 @@ const submit = () => {
 const graph = computed(() => props.result?.graph || null);
 const warnings = computed(() => props.result?.warnings || null);
 
-// Chart helpers for width/scroll
+// Chart utils for width/scroll
 const xStep = 20; // pixels per month for clear month-by-month spacing
 const chart = computed(() => {
   const g = graph.value;

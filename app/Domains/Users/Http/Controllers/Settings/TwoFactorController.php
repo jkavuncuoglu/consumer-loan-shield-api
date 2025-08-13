@@ -38,7 +38,7 @@ class TwoFactorController extends Controller
             // Note: We do not persist this temporary secret. The client should send the secret back on enable.
         }
 
-        return Inertia::render('settings/TwoFactor', $data);
+        return Inertia::render('application/settings/TwoFactor', $data);
     }
 
     /**

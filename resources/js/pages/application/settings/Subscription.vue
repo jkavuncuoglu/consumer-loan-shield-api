@@ -74,7 +74,6 @@ const submit = async () => {
       window.location.reload();
     }
   } catch (err) {
-    // Minimal UX: alert error. Could be replaced with toast.
     alert((err as Error).message || 'Something went wrong.');
     loading.value = false;
   }

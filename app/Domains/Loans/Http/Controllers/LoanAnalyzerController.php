@@ -21,7 +21,7 @@ class LoanAnalyzerController extends Controller
 
     public function create(Request $request): Response
     {
-        return Inertia::render('tools/LoanAnalyzer', [
+        return Inertia::render('application/tools/LoanAnalyzer', [
             'result' => null,
         ]);
     }
@@ -44,7 +44,7 @@ class LoanAnalyzerController extends Controller
             // table may not exist yet or DB driver limitations, ignore persistence errors for UX
         }
 
-        return Inertia::render('tools/LoanAnalyzer', [
+        return Inertia::render('application/tools/LoanAnalyzer', [
             'result' => $result,
             'last_inputs' => $validated,
         ]);

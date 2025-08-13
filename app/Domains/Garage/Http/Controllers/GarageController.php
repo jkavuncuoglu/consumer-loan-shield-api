@@ -25,7 +25,7 @@ class GarageController
             ];
         });
 
-        return Inertia::render('garage/Garage', [
+        return Inertia::render('application/garage/Garage', [
             'vehicles' => $vehicles,
             'capacity' => $garage->capacityFor($user),
             'can_add' => $garage->canStoreVehicle($user),

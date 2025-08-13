@@ -33,7 +33,7 @@ class TransactionsController extends Controller
             })->values();
         }
 
-        return Inertia::render('settings/Transactions', [
+        return Inertia::render('application/settings/Transactions', [
             'has_stripe' => $hasStripe,
             'invoices' => $invoices,
         ]);

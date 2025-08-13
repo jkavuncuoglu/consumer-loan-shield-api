@@ -17,7 +17,7 @@ class CarValueEstimatorController extends Controller
 
     public function create(): Response
     {
-        return Inertia::render('tools/CarValueEstimator', [
+        return Inertia::render('application/application/tools/CarValueEstimator', [
             'result' => null,
         ]);
     }
@@ -27,7 +27,7 @@ class CarValueEstimatorController extends Controller
         $validated = $request->validated();
         $result = $this->service->estimate($validated);
 
-        return Inertia::render('tools/CarValueEstimator', [
+        return Inertia::render('application/tools/CarValueEstimator', [
             'result' => $result,
             'last_inputs' => $validated,
         ]);

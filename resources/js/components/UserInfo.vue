@@ -3,10 +3,12 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { useInitials } from '@/composables/useInitials';
 import type { User } from '@/types';
 import { computed } from 'vue';
+import ThemeToggle from '@/components/ThemeToggle.vue';
 
 interface Props {
     user: User;
     showEmail?: boolean;
+    showThemeToggle?: boolean;
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -27,8 +29,12 @@ const showAvatar = computed(() => props.user.avatar && props.user.avatar !== '')
         </AvatarFallback>
     </Avatar>
 
-    <div class="grid flex-1 text-left text-sm leading-tight">
-        <span class="truncate font-medium text-center">{{ $strings.capitalize(user.first_name) }} {{ $strings.capitalize(user.last_name) }}</span>
+    <div class="grid flex-2 text-left text-sm leading-tight">
+        <span class="truncate font-medium">{{ $strings.capitalize(user.first_name) }} {{ $strings.capitalize(user.last_name) }}</span>
         <span v-if="showEmail" class="truncate text-xs text-muted-foreground">{{ user.email }}</span>
     </div>
+    <ThemeToggle
+        v-if="showThemeToggle"
+        class="w-10 h-10 inline-flex items-center justify-center rounded-md border border-[#19140035] text-[#1b1b18] dark:border-[#3E3E3A] dark:text-[#EDEDEC]"
+    />
 </template>

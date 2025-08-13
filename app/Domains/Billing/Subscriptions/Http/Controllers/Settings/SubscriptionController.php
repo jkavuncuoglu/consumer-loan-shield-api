@@ -68,7 +68,7 @@ class SubscriptionController extends Controller
                 ->values();
         }
 
-        return Inertia::render('settings/Subscription', [
+        return Inertia::render('application/settings/Subscription', [
             'current_tier' => $current,
             'tiers' => $tiers,
             'has_stripe' => method_exists($user, 'hasStripeId') ? $user->hasStripeId() : false,

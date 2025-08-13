@@ -40,7 +40,7 @@ Route::get('/terms-of-service', function () {
 })->name('terms-of-service');
 
 Route::get('dashboard', function () {
-    return Inertia::render('Dashboard');
+    return Inertia::render('application/Dashboard');
 })->middleware(['auth', 'verified'])->name('dashboard');
 
 // Stripe webhook endpoint (handled by Cashier)

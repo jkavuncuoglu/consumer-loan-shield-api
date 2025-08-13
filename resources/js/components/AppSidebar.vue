@@ -5,9 +5,8 @@ import NavUser from '@/components/NavUser.vue';
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar';
 import { type NavItem } from '@/types';
 import { Link } from '@inertiajs/vue3';
-import { BookOpen, CaravanIcon, CarIcon, ChartArea, DollarSignIcon, Folder, LayoutGrid, LineChartIcon, WarehouseIcon } from 'lucide-vue-next';
+import { DollarSignIcon, LayoutGrid, LineChartIcon, WarehouseIcon } from 'lucide-vue-next';
 import AppLogo from './AppLogo.vue';
-import Garage from '@/pages/garage/Garage.vue';
 
 const mainNavItems: NavItem[] = [
     {
@@ -56,7 +55,9 @@ const footerNavItems: NavItem[] = [
 
         <SidebarFooter>
             <NavFooter :items="footerNavItems" />
-            <NavUser />
+            <div class="flex justify-between">
+                <NavUser />
+            </div>
         </SidebarFooter>
     </Sidebar>
     <slot />

@@ -27,7 +27,7 @@ return [
                 'Historical depreciation data',
                 'Maintenance cost estimates',
             ],
-            'stripe_price_id' => env('STRIPE_PRICE_BASIC'),
+            'stripe_price_id' => env('STRIPE_PRICE_BASIC', 'prod_Sr9m4p9opHSuZq'),
         ],
         'pro' => [
             'name' => 'Pro Plan',

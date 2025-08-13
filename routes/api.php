@@ -22,6 +22,23 @@ Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
     return $request->user();
 });
 
+Route::middleware('auth:sanctum')->post('/checkout', function (Request $request) {
+    $priceId = 'price_123456789'; // Stripe Price ID
+
+    return $request->user()->checkout($priceId, [
+        'success_url' => config('app.frontend_url') . '/payment-success?session_id={CHECKOUT_SESSION_ID}',
+        'cancel_url'  => config('app.frontend_url') . '/payment-cancelled',
+    ]);
+});
+
+Route::middleware('auth:sanctum')->get('/checkout/success', function (Request $request) {
+    $sessionId = $request->query('session_id');
+    $stripe = new \Stripe\StripeClient(config('cashier.secret'));
+    $session = $stripe->checkout->sessions->retrieve($sessionId);
+
+    return ['status' => $session->payment_status];
+});
+
 // Protected API routes
 Route::middleware('auth:sanctum')->group(function () {
     // Car routes

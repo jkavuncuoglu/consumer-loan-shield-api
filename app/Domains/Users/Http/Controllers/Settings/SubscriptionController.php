@@ -48,10 +48,32 @@ class SubscriptionController extends Controller
             $current = SubscriptionTier::Free->value;
         }
 
+        // Gather invoices through Cashier
+        $invoiceData = collect();
+        if (method_exists($user, 'invoices') && $user->hasStripeId()) {
+            $invoiceData = $user->invoices()
+                ->map(function ($invoice) {
+                    /** @var \Laravel\Cashier\Invoice $invoice */
+                    $si = $invoice->asStripeInvoice();
+                    return [
+                        'id' => $si->id,
+                        'number' => $si->number,
+                        'date' => optional($invoice->date())->toDateString(),
+                        'total' => $invoice->total(),
+                        'status' => $si->status,
+                        'hosted_invoice_url' => $si->hosted_invoice_url,
+                        'invoice_pdf' => $si->invoice_pdf,
+                    ];
+                })
+                ->values();
+        }
+
         return Inertia::render('settings/Subscription', [
             'current_tier' => $current,
             'tiers' => $tiers,
             'has_stripe' => method_exists($user, 'hasStripeId') ? $user->hasStripeId() : false,
+            'invoices' => $invoiceData,
+            'checkout_success' => $request->query('checkout') === 'success',
         ]);
     }
 
@@ -71,7 +93,7 @@ class SubscriptionController extends Controller
         return to_route('subscription.edit')->with('status', 'subscription-updated');
     }
 
-    public function checkout(Request $request): RedirectResponse
+    public function checkout(Request $request)
     {
         $user = $request->user();
         $plans = (array) config('subscriptions.plans');
@@ -83,30 +105,35 @@ class SubscriptionController extends Controller
 
         $tier = $validated['tier'];
         if ($tier === SubscriptionTier::Free->value) {
-            // No payment needed
+            // No payment needed; update and return next URL as JSON for consistency
             $user->forceFill(['subscription_tier' => $tier])->save();
-            return to_route('subscription.edit')->with('status', 'subscription-updated');
+            return response()->json(['url' => route('subscription.edit')]);
         }
 
         $priceId = $plans[$tier]['stripe_price_id'] ?? null;
         if (!$priceId) {
-            return to_route('subscription.edit')->with('error', 'Stripe price is not configured for the selected plan.');
+            return response()->json(['message' => 'Stripe price is not configured for the selected plan.'], 422);
         }
 
         $successUrl = route('subscription.edit') . '?checkout=success';
         $cancelUrl = route('subscription.edit') . '?checkout=cancel';
 
-        $checkout = $user
-            ->newSubscription('default', $priceId)
-            ->withMetadata(['user_id' => $user->id, 'tier' => $tier])
-            ->checkout([
-                'success_url' => $successUrl,
-                'cancel_url' => $cancelUrl,
-                'mode' => 'subscription',
-            ]);
+        try {
+            $checkout = $user
+                ->newSubscription('default', $priceId)
+                ->withMetadata(['user_id' => $user->id, 'tier' => $tier])
+                ->checkout([
+                    'success_url' => $successUrl,
+                    'cancel_url' => $cancelUrl
+                ]);
 
-        // Return JSON URL for Stripe Checkout (handled client-side)
-        return response()->json(['url' => $checkout->url()]);
+            // Return JSON URL for Stripe Checkout (handled client-side)
+            return response()->json(['url' => $checkout->url]);
+        } catch (\Throwable $e) {
+            dd($e->getCode(), $e->getMessage(), $e->getTraceAsString());
+            report($e);
+            return response()->json(['message' => 'Unable to start Stripe checkout. Please try again.'], 500);
+        }
     }
 
     public function portal(Request $request): RedirectResponse

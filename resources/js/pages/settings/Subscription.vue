@@ -5,6 +5,7 @@ import SettingsLayout from '@/layouts/settings/Layout.vue';
 import HeadingSmall from '@/components/HeadingSmall.vue';
 import { Button } from '@/components/ui/button';
 import type { BreadcrumbItem } from '@/types';
+import { ref } from 'vue';
 
 interface TierOption {
   key: string;
@@ -15,9 +16,21 @@ interface TierOption {
   features: string[];
 }
 
+interface InvoiceItem {
+  id: string;
+  number: string | null;
+  date: string | null;
+  total: string;
+  status: string | null;
+  hosted_invoice_url: string | null;
+  invoice_pdf: string | null;
+}
+
 interface Props {
   current_tier: string;
   tiers: TierOption[];
+  invoices: InvoiceItem[];
+  checkout_success: boolean;
 }
 
 const props = defineProps<Props>();
@@ -30,8 +43,41 @@ const form = useForm({
   tier: props.current_tier,
 });
 
-const submit = () => {
-  form.put(route('subscription.update'), { preserveScroll: true });
+const loading = ref(false);
+
+const submit = async () => {
+  if (loading.value) return;
+  loading.value = true;
+  try {
+    const res = await fetch(route('subscription.checkout'), {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+        'X-CSRF-TOKEN': (document.querySelector('meta[name="csrf-token"]') as HTMLMetaElement)?.content ?? '',
+      },
+      body: JSON.stringify({ tier: form.tier }),
+      credentials: 'same-origin',
+    });
+
+    const data = await res.json().catch(() => ({} as any));
+
+    console.log('Subscription response:', data);
+    if (!res.ok) {
+      throw new Error((data as any)?.message || 'Unable to update subscription.');
+    }
+
+    if (data && (data as any).url) {
+      window.location.href = (data as any).url as string;
+    } else {
+      // Fallback: reload page
+      window.location.reload();
+    }
+  } catch (err) {
+    // Minimal UX: alert error. Could be replaced with toast.
+    alert((err as Error).message || 'Something went wrong.');
+    loading.value = false;
+  }
 };
 </script>
 
@@ -69,7 +115,10 @@ const submit = () => {
             </ul>
           </div>
 
-          <Button type="submit" :disabled="form.processing">Update subscription</Button>
+          <Button type="submit" :disabled="form.processing || loading">
+            <span v-if="loading">Redirecting…</span>
+            <span v-else>Update subscription</span>
+          </Button>
         </form>
       </div>
     </SettingsLayout>

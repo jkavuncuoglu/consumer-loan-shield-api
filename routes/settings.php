@@ -3,7 +3,8 @@
 use App\Domains\Users\Http\Controllers\Settings\PasswordController;
 use App\Domains\Users\Http\Controllers\Settings\ProfileController;
 use App\Domains\Users\Http\Controllers\Settings\TwoFactorController;
-use App\Domains\Users\Http\Controllers\Settings\SubscriptionController;
+use App\Domains\Billing\Subscriptions\Http\Controllers\Settings\SubscriptionController as BillingSubscriptionController;
+use App\Domains\Billing\Transactions\Http\Controllers\Settings\TransactionsController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
@@ -37,8 +38,12 @@ Route::middleware('auth')->group(function () {
     })->name('appearance');
 
     // Subscription settings
-    Route::get('settings/subscription', [SubscriptionController::class, 'edit'])->name('subscription.edit');
-    Route::put('settings/subscription', [SubscriptionController::class, 'update'])->name('subscription.update');
-    Route::post('settings/subscription/checkout', [SubscriptionController::class, 'checkout'])->name('subscription.checkout');
-    Route::get('billing/portal', [SubscriptionController::class, 'portal'])->name('subscription.portal');
+    Route::get('settings/subscription', [BillingSubscriptionController::class, 'edit'])->name('subscription.edit');
+    Route::put('settings/subscription', [BillingSubscriptionController::class, 'update'])->name('subscription.update');
+    Route::post('settings/subscription/checkout', [BillingSubscriptionController::class, 'checkout'])->name('subscription.checkout');
+    Route::get('billing/portal', [BillingSubscriptionController::class, 'portal'])->name('subscription.portal');
+
+    // Transactions settings
+    Route::get('settings/transactions', [TransactionsController::class, 'index'])->name('settings.transactions');
+    Route::get('settings/transactions/invoices/{invoice}', [TransactionsController::class, 'downloadInvoice'])->name('settings.transactions.invoice.download');
 });

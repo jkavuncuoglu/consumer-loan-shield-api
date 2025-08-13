@@ -25,6 +25,10 @@ const sidebarNavItems: NavItem[] = [
     {
         title: 'Subscription',
         href: '/settings/subscription',
+    },
+    {
+        title: 'Transactions',
+        href: '/settings/transactions',
     }
 ];
 

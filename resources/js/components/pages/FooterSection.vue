@@ -1,0 +1,16 @@
+<template>
+  <footer class="border-t border-zinc-200 bg-white py-8 text-sm text-zinc-600 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-400">
+    <div class="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-4 md:flex-row lg:px-8">
+      <p>© {{ new Date().getFullYear() }} Consumer Loan Shield. All rights reserved.</p>
+      <div class="flex gap-5">
+        <a href="#" class="hover:text-zinc-900 dark:hover:text-white">Privacy</a>
+        <a href="#" class="hover:text-zinc-900 dark:hover:text-white">Terms</a>
+        <a href="#" class="hover:text-zinc-900 dark:hover:text-white">Support</a>
+      </div>
+    </div>
+  </footer>
+</template>
+
+<script setup lang="ts">
+defineOptions({ name: 'FooterSection' });
+</script>

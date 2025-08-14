@@ -19,6 +19,13 @@ class LoanAnalyzerController extends Controller
     {
     }
 
+    public function view(Request $request): Response
+    {
+        return Inertia::render('website/Analyze', [
+            'result' => null,
+        ]);
+    }
+
     public function create(Request $request): Response
     {
         return Inertia::render('application/tools/LoanAnalyzer', [

@@ -30,5 +30,7 @@ class AppServiceProvider extends ServiceProvider
         $this->loadMigrationsFrom(app_path('Domains/Garage/Database/migrations'));
         // Load domain-specific migrations for Billing domain
         $this->loadMigrationsFrom(app_path('Domains/Billing/Database/migrations'));
+        // Load domain-specific migrations for Cars domain
+        $this->loadMigrationsFrom(app_path('Domains/Cars/Database/migrations'));
     }
 }

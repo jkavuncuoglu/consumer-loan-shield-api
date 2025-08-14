@@ -56,10 +56,10 @@ onMounted(() => {
     type="button"
     @click="cycleAppearance"
     :title="`Switch theme (current: ${appearance})`"
-    class="inline-flex items-center justify-center rounded-md text-[#1b1b18] dark:text-[#EDEDEC]"
+    class="inline-flex items-center justify-center rounded-full text-[#1b1b18] dark:text-[#EDEDEC] hover:border hover:border-neutral-200 dark:hover:border-neutral-700"
   >
-    <SunIcon v-if="appearance === 'light'" :size="16" />
-    <MoonIcon v-else-if="appearance === 'dark'" :size="16" />
+    <SunIcon v-if="appearance === 'light'" :size="12" />
+    <MoonIcon v-else-if="appearance === 'dark'" :size="12" />
     <MonitorCogIcon v-else :size="16" />
   </button>
 </template>

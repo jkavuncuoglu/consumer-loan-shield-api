@@ -174,7 +174,7 @@
     html,
     body,
     #app {
-        @apply h-full bg-background text-foreground;
+        @apply h-full;
     }
 }
 

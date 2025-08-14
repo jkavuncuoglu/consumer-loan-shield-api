@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { Link } from '@inertiajs/vue3';
-import { ref } from 'vue';
-import { ShieldIcon, MenuIcon, XIcon } from 'lucide-vue-next';
 import ThemeToggle from '@/components/ThemeToggle.vue';
 import type { BreadcrumbItemType } from '@/types';
+import { Link } from '@inertiajs/vue3';
+import { MenuIcon, ShieldIcon, XIcon } from 'lucide-vue-next';
+import { ref } from 'vue';
 
 interface Props {
     breadcrumbs?: BreadcrumbItemType[];
@@ -12,7 +12,6 @@ interface Props {
 withDefaults(defineProps<Props>(), {
     breadcrumbs: () => [],
 });
-
 
 const isMobileMenuOpen = ref(false);
 function toggleMobileMenu() {
@@ -23,120 +22,34 @@ const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
 </script>
 
 <template>
-    <div class="w-full flex flex-col items-center p-6 lg:p-8">
-        <header class="mb-6 w-full max-w-[335px] text-sm not-has-[nav]:hidden lg:max-w-4xl flex flex-col lg:flex-row lg:items-center lg:justify-between">
-            <nav class="flex items-center justify-between gap-4 w/full lg:w-auto">
+    <header class="sticky top-0 z-40 w-full border-b border-zinc-200/70 bg-white/80 backdrop-blur-md dark:border-zinc-800/60 dark:bg-zinc-950/70">
+        <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 md:px-6 lg:px-8">
+            <div class="flex items-center gap-3">
+          <span class="inline-flex h-7 w-7 items-center justify-center rounded-full border border-zinc-300 text-zinc-900 dark:border-zinc-700 dark:text-zinc-100">
+            <!-- simple shield icon -->
+            <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.7">
+              <path d="M12 3l7 3v5c0 5-3.5 9-7 10-3.5-1-7-5-7-10V6l7-3z" />
+            </svg>
+          </span>
+                <span class="font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">ConsumerLoanShield Auto</span>
+            </div>
+
+            <nav class="hidden items-center gap-6 text-sm md:flex">
+                <Link href="#" class="text-zinc-700 hover:text-zinc-900 dark:text-zinc-300 dark:hover:text-white">Analyze</Link>
+                <Link href="#" class="text-zinc-700 hover:text-zinc-900 dark:text-zinc-300 dark:hover:text-white">FAQ</Link>
+                <Link href="#" class="text-zinc-700 hover:text-zinc-900 dark:text-zinc-300 dark:hover:text-white">Blog</Link>
+                <Link href="#" class="text-zinc-700 hover:text-zinc-900 dark:text-zinc-300 dark:hover:text-white">Contact</Link>
                 <Link
-                    :href="route('home')"
-                    class="rounded-sm border border-transparent px-5 py-1.5 text-sm leading-normal text-[#1b1b18] dark:text-[#EDEDEC] flex justify-around"
+                    href="#get-started"
+                    class="rounded-full border border-zinc-300 px-4 py-1.5 text-sm font-medium text-zinc-900 shadow-sm hover:border-zinc-400 dark:border-zinc-700 dark:text-white dark:hover:border-zinc-600"
+                >Sign In</Link
                 >
-                    <ShieldIcon :size="16" class="text-black dark:text-white mt-0.5 mr-2"/> {{ appName }}
-                </Link>
-                <!-- Mobile hamburger toggle -->
-                <button
-                    type="button"
-                    class="lg:hidden inline-flex items-center justify-center rounded-md border border-[#19140035] px-3 py-2 text-sm text-[#1b1b18] dark:border-[#3E3E3A] dark:text-[#EDEDEC]"
-                    :aria-expanded="isMobileMenuOpen ? 'true' : 'false'"
-                    aria-controls="mobile-menu"
-                    :title="isMobileMenuOpen ? 'Close menu' : 'Open menu'"
-                    @click="toggleMobileMenu"
-                >
-                    <XIcon v-if="isMobileMenuOpen" :size="18" />
-                    <MenuIcon v-else :size="18" />
-                </button>
-            </nav>
-            <!-- Desktop navigation (visible on lg and up) -->
-            <nav class="hidden lg:flex items-center justify-end gap-4">
-                <Link
-                    :href="route('faq')"
-                    class="inline-block rounded-sm border border-transparent px-5 py-1.5 text-sm leading-normal text-[#1b1b18] hover:border-[#19140035] dark:text-[#EDEDEC] dark:hover:border-[#3E3E3A]"
-                >
-                    FAQ
-                </Link>
-                <Link
-                    :href="route('blog')"
-                    class="inline-block rounded-sm border border-transparent px-5 py-1.5 text-sm leading-normal text-[#1b1b18] hover:border-[#19140035] dark:text-[#EDEDEC] dark:hover:border-[#3E3E3A]"
-                >
-                    Blog
-                </Link>
-                <Link
-                    :href="route('faq')"
-                    class="inline-block rounded-sm border border-transparent px-5 py-1.5 text-sm leading-normal text-[#1b1b18] hover;border-[#19140035] dark:text-[#EDEDEC] dark:hover:border-[#3E3E3A]"
-                >
-                    Contact Us
-                </Link>
-                <Link
-                    v-if="$page.props.auth.user"
-                    :href="route('dashboard')"
-                    class="inline-block rounded-sm border border-[#19140035] px-5 py-1.5 text-sm leading-normal text-[#1b1b18] hover:border-[#1915014a] dark:border-[#3E3E3A] dark:text-[#EDEDEC] dark:hover:border-[#62605b]"
-                >
-                    Dashboard
-                </Link>
-                <template v-else>
-                    <Link
-                        :href="route('login')"
-                        class="inline-block rounded-full border border-blue-600 px-5 py-1.5 text-sm leading-normal text-blue-600
-         transition-colors duration-200 ease-in-out delay-0 hover:delay-200
-         hover:border-blue-700 hover:bg-blue-700 hover:text-white
-         focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/50
-         motion-reduce:transition-none"
-                    >
-                        Login
-                    </Link>
-                </template>
                 <ThemeToggle
-                class="inline-flex items-center gap-2 rounded-sm px-3 py-1.5 text-sm leading-normal text-[#1b1b18] dark:border-[#3E3E3A] dark:text-[#EDEDEC]"
-            />
+                    class="inline-flex h-10 w-10 items-center justify-center text-[#1b1b18] dark:text-[#EDEDEC]"
+                />
             </nav>
-
-            <!-- Mobile-only menu for the second nav (visible below lg) -->
-            <nav id="mobile-menu" class="lg:hidden mt-4 flex w-full flex-col gap-2" v-show="isMobileMenuOpen">
-                <Link
-                    :href="route('faq')"
-                    class="block rounded-sm border border-transparent px-4 py-2 text-sm leading-normal text-[#1b1b18] hover:border-[#19140035] dark:text-[#EDEDEC] dark:hover:border-[#3E3E3A]"
-                >
-                    FAQ
-                </Link>
-                <Link
-                    :href="route('blog')"
-                    class="block rounded-sm border border-transparent px-4 py-2 text-sm leading-normal text-[#1b1b18] hover:border-[#19140035] dark:text-[#EDEDEC] dark:hover:border-[#3E3E3A]"
-                >
-                    Blog
-                </Link>
-                <Link
-                    :href="route('faq')"
-                    class="block rounded-sm border border-transparent px-4 py-2 text-sm leading-normal text-[#1b1b18] hover:border-[#19140035] dark:text-[#EDEDEC] dark:hover;border-[#3E3E3A]"
-                >
-                    Contact Us
-                </Link>
-                <Link
-                    v-if="$page.props.auth.user"
-                    :href="route('dashboard')"
-                    class="block rounded-sm border border-[#19140035] px-4 py-2 text-sm leading-normal text-[#1b1b18] hover:border-[#1915014a] dark;border-[#3E3E3A] dark:text-[#EDEDEC] dark:hover:border-[#62605b]"
-                >
-                    Dashboard
-                </Link>
-
-                <!-- Bottom row: Login (if guest) + Theme toggle square -->
-                <div class="mt-2 flex items-center gap-2">
-                    <template v-if="$page.props.auth.user">
-                        <div class="flex-1"></div>
-                    </template>
-                    <template v-else>
-                        <Link
-                            :href="route('login')"
-                            class="flex-1 inline-flex items-center justify-start rounded-full border border-blue-600 px-5 py-2 text-sm leading-normal text-blue-600 transition-colors duration-200 ease-in-out delay-0 hover:delay-200 hover:border-blue-700 hover:bg-blue-700 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/50 motion-reduce:transition-none"
-                        >
-                            Login
-                        </Link>
-                    </template>
-                    <ThemeToggle
-                        class="w-10 h-10 inline-flex items-center justify-center rounded-md border border-[#19140035] text-[#1b1b18] dark:border-[#3E3E3A] dark:text-[#EDEDEC]"
-                    />
-                </div>
-            </nav>
-        </header>
-    </div>
+        </div>
+    </header>
 </template>
 
 <style scoped></style>

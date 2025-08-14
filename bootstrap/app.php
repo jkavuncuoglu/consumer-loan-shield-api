@@ -1,5 +1,6 @@
 <?php
 
+use App\Domains\Cars\Console\Commands\ImportEpaFuelEconomy;
 use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
 use Illuminate\Foundation\Application;
@@ -25,4 +26,7 @@ return Application::configure(basePath: dirname(__DIR__))
     })
     ->withExceptions(function (Exceptions $exceptions) {
         //
-    })->create();
+    })->withCommands([
+        ImportEpaFuelEconomy::class,
+    ])
+    ->create();

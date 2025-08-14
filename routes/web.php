@@ -18,6 +18,10 @@ Route::get('/blog', function () {
     return Inertia::render('Blog');
 })->name('blog');
 
+Route::get('/analyze', function () {
+    return Inertia::render('website/Analyze');
+})->name('blog');
+
 Route::get('/pricing', function () {
     return Inertia::render('Pricing');
 })->name('pricing');
@@ -25,6 +29,10 @@ Route::get('/pricing', function () {
 Route::get('/about', function () {
     return Inertia::render('About');
 })->name('about');
+
+Route::get('/about-us', function () {
+    return Inertia::render('AboutUs');
+})->name('about-us');
 
 Route::get('/contact', function () {
     return Inertia::render('Contact');

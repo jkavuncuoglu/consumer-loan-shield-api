@@ -4,6 +4,7 @@ import PageLayout from '@/layouts/PageLayout.vue';
 
 // Section components
 import Hero from '@/components/pages/Hero.vue';
+import WhatWeDo from '@/components/pages/WhatWeDo.vue';
 import ValueProps from '@/components/pages/ValueProps.vue';
 import Analyzer from '@/components/pages/Analyzer.vue';
 import HowItWorks from '@/components/pages/HowItWorks.vue';
@@ -90,6 +91,9 @@ import FooterSection from '@/components/pages/FooterSection.vue';
 
         <!-- Email capture -->
         <EmailCapture />
+
+        <!-- What we do -->
+        <WhatWeDo />
 
         <!-- FAQ -->
         <Faq />

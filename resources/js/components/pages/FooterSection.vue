@@ -3,14 +3,17 @@
     <div class="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-4 md:flex-row lg:px-8">
       <p>© {{ new Date().getFullYear() }} Consumer Loan Shield. All rights reserved.</p>
       <div class="flex gap-5">
-        <a href="#" class="hover:text-zinc-900 dark:hover:text-white">Privacy</a>
-        <a href="#" class="hover:text-zinc-900 dark:hover:text-white">Terms</a>
-        <a href="#" class="hover:text-zinc-900 dark:hover:text-white">Support</a>
+          <Link href="/about-us" class="hover:text-zinc-900 dark:hover:text-white">About</Link>
+          <a href="#" class="hover:text-zinc-900 dark:hover:text-white">Privacy</a>
+          <a href="#" class="hover:text-zinc-900 dark:hover:text-white">CCPA</a>
+          <a href="#" class="hover:text-zinc-900 dark:hover:text-white">Terms</a>
       </div>
     </div>
   </footer>
 </template>
 
 <script setup lang="ts">
+import { Link } from '@inertiajs/vue3';
+
 defineOptions({ name: 'FooterSection' });
 </script>

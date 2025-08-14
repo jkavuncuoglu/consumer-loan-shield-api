@@ -14,6 +14,10 @@ Route::get('/faq', function () {
     return Inertia::render('Faq');
 })->name('faq');
 
+Route::get('/faqs', function () {
+    return Inertia::render('Faq');
+})->name('faqs');
+
 Route::get('/blog', function () {
     return Inertia::render('Blog');
 })->name('blog');
@@ -38,14 +42,38 @@ Route::get('/contact', function () {
     return Inertia::render('Contact');
 })->name('contact');
 
+Route::get('/contact-us', function () {
+    return Inertia::render('Contact');
+})->name('contact-us');
+
+Route::post('/contact', function (Request $request) {
+    $validated = $request->validate([
+        'name' => ['required', 'string', 'max:255'],
+        'email' => ['required', 'email', 'max:255'],
+        'subject' => ['nullable', 'string', 'max:255'],
+        'message' => ['required', 'string', 'max:5000'],
+    ]);
+
+    // TODO: Dispatch a job/send an email/store the message as needed.
+    return response()->json(['status' => 'ok']);
+})->name('contact.submit');
+
 
 Route::get('/privacy-policy', function () {
-    return Inertia::render('PrivacyPolicy');
+    return Inertia::render('legal/PrivacyPolicy');
 })->name('privacy-policy');
 
 Route::get('/terms-of-service', function () {
-    return Inertia::render('TermsOfService');
+    return Inertia::render('legal/TermsOfService');
 })->name('terms-of-service');
+
+Route::get('/ccpa', function () {
+    return Inertia::render('legal/Ccpa');
+})->name('ccpa');
+
+Route::get('/affiliate-disclosure', function () {
+    return Inertia::render('legal/AffiliateDisclosure');
+})->name('affiliate-disclosure');
 
 Route::get('dashboard', function () {
     return Inertia::render('application/Dashboard');

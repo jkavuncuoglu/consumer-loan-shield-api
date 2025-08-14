@@ -39,9 +39,9 @@ const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
 
             <nav class="hidden items-center gap-6 text-sm md:flex">
                 <Link href="/analyze" class="text-zinc-700 hover:text-zinc-900 dark:text-zinc-300 dark:hover:text-white">Analyze</Link>
-                <Link href="#" class="text-zinc-700 hover:text-zinc-900 dark:text-zinc-300 dark:hover:text-white">FAQ</Link>
+                <Link href="/faq" class="text-zinc-700 hover:text-zinc-900 dark:text-zinc-300 dark:hover:text-white">FAQ</Link>
                 <Link href="#" class="text-zinc-700 hover:text-zinc-900 dark:text-zinc-300 dark:hover:text-white">Blog</Link>
-                <Link href="#" class="text-zinc-700 hover:text-zinc-900 dark:text-zinc-300 dark:hover:text-white">Contact</Link>
+                <Link href="/contact" class="text-zinc-700 hover:text-zinc-900 dark:text-zinc-300 dark:hover:text-white">Contact</Link>
                 <Link
                     href="/login"
                     class="rounded-full border border-blue-600 bg-blue-600 px-4 py-1.5 text-sm font-medium text-white shadow-sm hover:border-zinc-400 dark:border-zinc-700 dark:text-zinc-900 dark:hover:border-blue-600"

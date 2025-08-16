@@ -20,6 +20,7 @@
         "laravel/pulse": "^1.4",
         "laravel/reverb": "^1.0",
         "laravel/tinker": "^2.10.1",
+        "league/flysystem-aws-s3-v3": "^3.29",
         "predis/predis": "^3.2",
         "spatie/laravel-image-optimizer": "^1.8",
         "spatie/laravel-permission": "^6.21",

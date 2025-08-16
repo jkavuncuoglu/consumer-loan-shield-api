@@ -5,7 +5,7 @@ import { ref, onMounted, onBeforeUnmount, watch, computed, nextTick } from 'vue'
 import MarkdownIt from 'markdown-it';
 import EasyMDE from 'easymde';
 import 'easymde/dist/easymde.min.css';
-import { createIcons } from 'lucide';
+import { createIcons, icons } from 'lucide';
 import { Maximize2, Minimize2, XCircle, Save as SaveIcon } from 'lucide-vue-next';
 import SeoPanel from './SeoPanel.vue';
 
@@ -59,7 +59,54 @@ const md = new MarkdownIt({
 const mdTextAreaRef = ref<HTMLTextAreaElement | null>(null);
 let easyMde: EasyMDE | null = null;
 
-onMounted(() => {
+// Image SEO modal state
+const showImageMetaModal = ref(false);
+const imageMetaUrl = ref<string | null>(null);
+const imageAlt = ref('');
+const imageTitle = ref('');
+const imageCaption = ref('');
+
+// Open modal after successful upload
+function openImageMetaModal(url: string) {
+  imageMetaUrl.value = url;
+  imageAlt.value = '';
+  imageTitle.value = '';
+  imageCaption.value = '';
+  showImageMetaModal.value = true;
+}
+
+function cancelImageMeta() {
+  showImageMetaModal.value = false;
+  imageMetaUrl.value = null;
+}
+
+// Insert markdown with alt/title and optional caption
+function confirmImageMeta() {
+  if (!easyMde || !imageMetaUrl.value) {
+    showImageMetaModal.value = false;
+    return;
+  }
+  const cm = (easyMde as any).codemirror;
+  const alt = imageAlt.value?.trim() || 'image';
+  const title = imageTitle.value?.trim();
+  const caption = imageCaption.value?.trim();
+
+  const titlePart = title ? ` "${title.replace(/"/g, '\\"')}"` : '';
+  const md = `![${alt}](${imageMetaUrl.value}${titlePart})`;
+
+  let finalInsert = md;
+  if (caption) {
+    finalInsert += `\n\n*${caption}*\n`;
+  }
+
+  cm.replaceSelection(finalInsert);
+
+  // Reset modal
+  showImageMetaModal.value = false;
+  imageMetaUrl.value = null;
+}
+
+onMounted(async () => {
   if (!mdTextAreaRef.value) return;
 
   // Helper to create a Lucide placeholder element for the toolbar
@@ -77,29 +124,157 @@ onMounted(() => {
     placeholder: 'Write your story in Markdown...',
     spellChecker: false,
     toolbar: [
-      { name: 'bold', action: EasyMDE.toggleBold, title: 'Bold', children: lucideIcon('bold') },
-      { name: 'italic', action: EasyMDE.toggleItalic, title: 'Italic', children: lucideIcon('italic') },
-      { name: 'heading', action: EasyMDE.toggleHeadingSmaller, title: 'Heading', children: lucideIcon('heading-2') },
+      // Inline/formatting
+      { name: 'bold', action: EasyMDE.toggleBold, title: 'Bold' },
+      { name: 'italic', action: EasyMDE.toggleItalic, title: 'Italic' },
+      { name: 'strikethrough', action: EasyMDE.toggleStrikethrough, title: 'Strikethrough' },
       '|',
-      { name: 'quote', action: EasyMDE.toggleBlockquote, title: 'Quote', children: lucideIcon('quote') },
-      { name: 'unordered-list', action: EasyMDE.toggleUnorderedList, title: 'Bulleted list', children: lucideIcon('list') },
-      { name: 'ordered-list', action: EasyMDE.toggleOrderedList, title: 'Numbered list', children: lucideIcon('list-ordered') },
+      // Headings
+      { name: 'heading-bigger', action: EasyMDE.toggleHeadingBigger, title: 'Heading Bigger' },
+      { name: 'heading-smaller', action: EasyMDE.toggleHeadingSmaller, title: 'Heading Smaller' },
       '|',
-      { name: 'link', action: EasyMDE.drawLink, title: 'Insert link', children: lucideIcon('link') },
-      { name: 'image', action: EasyMDE.drawImage, title: 'Insert image', children: lucideIcon('image') },
-      { name: 'table', action: EasyMDE.drawTable, title: 'Insert table', children: lucideIcon('table') },
+      // Blocks
+      { name: 'quote', action: EasyMDE.toggleBlockquote, title: 'Quote' },
+      { name: 'horizontal-rule', action: EasyMDE.drawHorizontalRule, title: 'Horizontal rule' },
+      { name: 'clean-block', action: EasyMDE.cleanBlock, title: 'Clean block' },
       '|',
-      { name: 'horizontal-rule', action: EasyMDE.drawHorizontalRule, title: 'Horizontal rule', children: lucideIcon('minus') },
-      { name: 'preview', action: EasyMDE.togglePreview, title: 'Preview', children: lucideIcon('eye') },
-      { name: 'guide', action: 'https://www.markdownguide.org/basic-syntax/', title: 'Markdown guide', children: lucideIcon('book-open') },
-      { name: 'undo', action: EasyMDE.undo, title: 'Undo', children: lucideIcon('undo') },
-      { name: 'redo', action: EasyMDE.redo, title: 'Redo', children: lucideIcon('redo') },
+      // Lists
+      { name: 'unordered-list', action: EasyMDE.toggleUnorderedList, title: 'Bulleted list' },
+      { name: 'ordered-list', action: EasyMDE.toggleOrderedList, title: 'Numbered list' },
+      { name: 'task-list', action: (editor: any) => {
+          if (typeof (EasyMDE as any).toggleTaskList === 'function') {
+            (EasyMDE as any).toggleTaskList(editor);
+          } else {
+            const cm = editor.codemirror;
+            cm.replaceSelection('- [ ] ' + cm.getSelection());
+          }
+        }, title: 'Task list' },
+      '|',
+      // Media/links/tables
+      { name: 'link', action: EasyMDE.drawLink, title: 'Insert link' },
+      {
+        name: 'image',
+        title: 'Insert image',
+        action: async (_editor: any) => {
+          const picker = document.createElement('input');
+          picker.type = 'file';
+          picker.accept = 'image/*';
+          picker.onchange = async () => {
+            const file = picker.files?.[0];
+            if (!file) return;
+
+            const fd = new FormData();
+            fd.append('image', file);
+            const token = (document.querySelector('meta[name="csrf-token"]') as HTMLMetaElement)?.content;
+
+            const resp = await fetch('/admin/content/images/upload', {
+              method: 'POST',
+              headers: {
+                'X-Requested-With': 'XMLHttpRequest',
+                ...(token ? { 'X-CSRF-TOKEN': token } : {}),
+              },
+              body: fd,
+              credentials: 'same-origin',
+            });
+
+            if (!resp.ok) return;
+            const data = await resp.json().catch(() => null);
+            const url = data?.url;
+            if (!url) return;
+
+            // Open SEO modal to collect alt/title/caption, then insert markdown
+            openImageMetaModal(url);
+          };
+          picker.click();
+        },
+      },
+      { name: 'table', action: EasyMDE.drawTable, title: 'Insert table' },
+      '|',
+      // View and help
+      { name: 'fullscreen', action: EasyMDE.toggleFullScreen, title: 'Fullscreen' },
+      { name: 'guide', action: 'https://www.markdownguide.org/basic-syntax/', title: 'Markdown guide' },
+      '|',
+      // History
+      // { name: 'undo', action: EasyMDE.undo, title: 'Undo' },
+      // { name: 'redo', action: EasyMDE.redo, title: 'Redo' },
     ] as any,
   });
 
-  // Replace placeholders with Lucide SVGs
+  // Replace toolbar icons with Lucide SVGs (no await needed)
+  const replaceToolbarIcons = () => {
+    const toolbar = document.querySelector('.editor-toolbar');
+    if (!toolbar) return;
+
+    const iconMap: Record<string, string> = {
+      'bold': 'bold',
+      'italic': 'italic',
+      'strikethrough': 'strikethrough',
+      'inline code': 'code',
+      'code block': 'code',
+      'heading': 'heading-2',
+      'heading smaller': 'heading-3',
+      'heading bigger': 'heading-1',
+      'quote': 'quote',
+      'bulleted list': 'list',
+      'numbered list': 'list-ordered',
+      'task list': 'check-square',
+      'insert link': 'link',
+      'insert image': 'image',
+      'insert table': 'table',
+      'horizontal rule': 'minus',
+      'preview': 'eye',
+      'side by side': 'columns-2',
+      'fullscreen': 'maximize-2',
+      'markdown guide': 'book-open',
+      'clean block': 'eraser',
+      'undo': 'undo-2',
+      'redo': 'redo-2',
+    };
+
+    toolbar.querySelectorAll('button, a').forEach((btn) => {
+      const title = (btn.getAttribute('title') || '').toLowerCase().trim();
+
+      // Exact match, then fuzzy fallback for various locales/cases
+      let name = iconMap[title];
+      if (!name) {
+        if (title.includes('bold')) name = 'bold';
+        else if (title.includes('italic')) name = 'italic';
+        else if (title.includes('strike')) name = 'strikethrough';
+        else if ((title.includes('inline') && title.includes('code')) || title === 'code block' || title.includes('code')) name = 'code';
+        else if (title.includes('heading bigger')) name = 'heading-1';
+        else if (title.includes('heading smaller')) name = 'heading-3';
+        else if (title.includes('heading')) name = 'heading-2';
+        else if (title.includes('quote')) name = 'quote';
+        else if (title.includes('bulleted') || title.includes('unordered')) name = 'list';
+        else if (title.includes('numbered') || title.includes('ordered')) name = 'list-ordered';
+        else if (title.includes('task')) name = 'check-square';
+        else if (title.includes('link')) name = 'link';
+        else if (title.includes('image')) name = 'image';
+        else if (title.includes('table')) name = 'table';
+        else if (title.includes('horizontal')) name = 'minus';
+        else if (title.includes('side')) name = 'columns-2';
+        else if (title.includes('full')) name = 'maximize-2';
+        else if (title.includes('preview')) name = 'eye';
+        else if (title.includes('guide') || title.includes('markdown')) name = 'book-open';
+        else if (title.includes('clean')) name = 'eraser';
+        else if (title.includes('undo')) name = 'undo-2';
+        else if (title.includes('redo')) name = 'redo-2';
+      }
+
+      if (name) {
+        // Replace only inner content, preserve the element and its listeners
+        (btn as HTMLElement).innerHTML = `<i data-lucide="${name}"></i>`;
+        (btn as HTMLElement).style.width = 'auto';
+        (btn as HTMLElement).style.minWidth = '0';
+      }
+    });
+
+    createIcons({ icons, attrs: { width: '16', height: '16' } });
+  };
+
+  // Ensure DOM is updated, then replace toolbar icons with Lucide
   await nextTick();
-  createIcons();
+  replaceToolbarIcons();
 
   // Set initial height
   easyMde.codemirror.setSize('100%', sidebarOpen.value ? '48vh' : '75vh');
@@ -307,6 +482,69 @@ const previewHtml = computed(() => md.render(form.content || ''));
         </aside>
       </form>
 
+      <!-- Image SEO Modal -->
+      <div
+        v-if="showImageMetaModal"
+        class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+        role="dialog"
+        aria-modal="true"
+      >
+        <div class="w-full max-w-lg rounded-lg border border-zinc-200 bg-white p-4 shadow-lg dark:border-zinc-800 dark:bg-zinc-950">
+          <h3 class="text-base font-semibold text-zinc-900 dark:text-zinc-100">Image details</h3>
+          <p class="mt-1 text-xs text-zinc-600 dark:text-zinc-400">Add alt text, title, and an optional caption for SEO and accessibility.</p>
+
+          <div class="mt-4 space-y-3">
+            <div class="flex flex-col gap-1.5">
+              <label class="text-sm font-medium text-zinc-800 dark:text-zinc-200">Alt text</label>
+              <input
+                v-model="imageAlt"
+                type="text"
+                class="rounded-md border border-zinc-300 bg-white p-2 text-zinc-900 focus:outline-none focus:ring-2 focus:ring-zinc-500/30 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
+                placeholder="Describe the image"
+              />
+            </div>
+            <div class="flex flex-col gap-1.5">
+              <label class="text-sm font-medium text-zinc-800 dark:text-zinc-200">Title (optional)</label>
+              <input
+                v-model="imageTitle"
+                type="text"
+                class="rounded-md border border-zinc-300 bg-white p-2 text-zinc-900 focus:outline-none focus:ring-2 focus:ring-zinc-500/30 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
+                placeholder="Shown as tooltip in some renderers"
+              />
+            </div>
+            <div class="flex flex-col gap-1.5">
+              <label class="text-sm font-medium text-zinc-800 dark:text-zinc-200">Caption (optional)</label>
+              <input
+                v-model="imageCaption"
+                type="text"
+                class="rounded-md border border-zinc-300 bg-white p-2 text-zinc-900 focus:outline-none focus:ring-2 focus:ring-zinc-500/30 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
+                placeholder="Short caption below the image"
+              />
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="truncate text-xs text-zinc-500 dark:text-zinc-400">{{ imageMetaUrl }}</span>
+            </div>
+          </div>
+
+          <div class="mt-4 flex items-center justify-end gap-2">
+            <button
+              type="button"
+              @click="cancelImageMeta"
+              class="inline-flex items-center gap-2 rounded border border-zinc-300 bg-white px-3 py-1.5 text-sm text-zinc-800 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              @click="confirmImageMeta"
+              class="inline-flex items-center gap-2 rounded bg-primary px-3 py-1.5 text-sm text-white"
+            >
+              Insert
+            </button>
+          </div>
+        </div>
+      </div>
+
       <!-- Floating open button when hidden (small helper) -->
       <button
         v-if="!sidebarOpen"
@@ -412,8 +650,23 @@ html.dark .blog-content code {
 .preview-scale li {
   font-size: 0.9rem;
 }
-/* Size Lucide icons inside EasyMDE toolbar */
-:deep(.editor-toolbar button svg) {
+/* Normalize EasyMDE toolbar to avoid oversized buttons (e.g., table) */
+:deep(.editor-toolbar) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+}
+:deep(.editor-toolbar a, .editor-toolbar button) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  padding: 4px 6px;
+}
+:deep(.editor-toolbar a i), :deep(.editor-toolbar a svg),
+:deep(.editor-toolbar button i), :deep(.editor-toolbar button svg) {
   width: 16px;
   height: 16px;
   stroke-width: 2;

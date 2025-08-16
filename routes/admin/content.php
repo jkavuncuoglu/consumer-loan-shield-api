@@ -3,6 +3,7 @@
 use App\Domains\Content\Http\Controllers\Admin\CategoriesController;
 use App\Domains\Content\Http\Controllers\Admin\PostsController;
 use App\Domains\Content\Http\Controllers\Admin\TagsController;
+use App\Domains\Content\Http\Controllers\Admin\ImageUploadController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('admin/content')
@@ -16,4 +17,7 @@ Route::prefix('admin/content')
 
         Route::resource('categories', CategoriesController::class);
         Route::resource('tags', TagsController::class);
+
+        // Media uploads
+        Route::post('images/upload', [ImageUploadController::class, 'store'])->name('images.upload');
     });

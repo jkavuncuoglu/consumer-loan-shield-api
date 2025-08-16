@@ -36,6 +36,7 @@ class CategoriesController extends Controller
             'meta_description' => ['nullable','string'],
             'meta_keywords' => ['nullable','string','max:255'],
             'canonical_url' => ['nullable','url'],
+            'parent_id' => ['nullable','exists:categories,id'],
         ]);
         if (empty($data['slug'])) {
             $data['slug'] = str(\Str::slug($data['name']))->limit(255, '');
@@ -61,6 +62,7 @@ class CategoriesController extends Controller
             'meta_description' => ['nullable','string'],
             'meta_keywords' => ['nullable','string','max:255'],
             'canonical_url' => ['nullable','url'],
+            'parent_id' => ['nullable','exists:categories,id'],
         ]);
         if (empty($data['slug'])) {
             $data['slug'] = str(\Str::slug($data['name']))->limit(255, '');

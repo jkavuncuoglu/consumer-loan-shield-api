@@ -50,7 +50,13 @@ class PostsController extends Controller
         return Inertia::render('admin/content/posts/Edit', [
             'post' => null,
             'statuses' => PostStatus::values(),
-            'categories' => Category::select('id','name')->orderBy('name')->get(),
+            'categories' => Category::with(['children' => function ($q) {
+                    $q->select('id','name','parent_id')->orderBy('name');
+                }])
+                ->whereNull('parent_id')
+                ->select('id','name')
+                ->orderBy('name')
+                ->get(),
             'tags' => Tag::select('id','name')->orderBy('name')->get(),
         ]);
     }
@@ -87,7 +93,13 @@ class PostsController extends Controller
         return Inertia::render('admin/content/posts/Edit', [
             'post' => $post,
             'statuses' => PostStatus::values(),
-            'categories' => Category::select('id','name')->orderBy('name')->get(),
+            'categories' => Category::with(['children' => function ($q) {
+                    $q->select('id','name','parent_id')->orderBy('name');
+                }])
+                ->whereNull('parent_id')
+                ->select('id','name')
+                ->orderBy('name')
+                ->get(),
             'tags' => Tag::select('id','name')->orderBy('name')->get(),
         ]);
     }

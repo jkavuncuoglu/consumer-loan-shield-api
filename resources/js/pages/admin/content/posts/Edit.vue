@@ -6,14 +6,14 @@ import MarkdownIt from 'markdown-it';
 import EasyMDE from 'easymde';
 import 'easymde/dist/easymde.min.css';
 import { createIcons, icons } from 'lucide';
-import { Maximize2, Minimize2, XCircle, Save as SaveIcon } from 'lucide-vue-next';
+import { Maximize2, Minimize2, XCircle, Save as SaveIcon, PlusSquare, MinusSquare } from 'lucide-vue-next';
 import SeoPanel from './SeoPanel.vue';
 import { titleCase } from '@/utils/string';
 
 const props = defineProps<{
     post: any | null;
     statuses: string[];
-    categories: { id: number; name: string }[];
+    categories: { id: number; name: string; children?: { id: number; name: string; parent_id: number }[] }[];
     tags: { id: number; name: string }[];
 }>();
 
@@ -22,7 +22,7 @@ const form = useForm({
     slug: props.post?.slug ?? '',
     excerpt: props.post?.excerpt ?? '',
     content: props.post?.content ?? '',
-    status: props.post?.status ?? props.statuses[0],
+    status: props.post?.status ?? 'draft',
     category_id: props.post?.category_id ?? null,
     tags: (props.post?.tags ?? []).map((t: any) => t.id),
     scheduled_at: props.post?.scheduled_at ?? null,
@@ -53,6 +53,49 @@ function toggleSidebar() {
 const openSeoBasics = ref(true);
 const openStatus = ref(true);
 const openScheduling = ref(true);
+
+// Categories tree state and modal management
+const expanded = ref<Set<number>>(new Set());
+const showCategoriesModal = ref(false);
+const newCategoryName = ref('');
+const newCategoryParentId = ref<number | null>(null);
+
+function toggleExpand(id: number) {
+    const s = new Set(expanded.value);
+    if (s.has(id)) s.delete(id);
+    else s.add(id);
+    expanded.value = s;
+}
+
+async function createCategory() {
+    if (!newCategoryName.value.trim()) return;
+    const fd = new FormData();
+    fd.append('name', newCategoryName.value.trim());
+    if (newCategoryParentId.value) fd.append('parent_id', String(newCategoryParentId.value));
+    const token = (document.querySelector('meta[name="csrf-token"]') as HTMLMetaElement)?.content;
+
+    const resp = await fetch('/admin/content/categories', {
+        method: 'POST',
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest',
+            ...(token ? { 'X-CSRF-TOKEN': token } : {}),
+        },
+        body: fd,
+        credentials: 'same-origin',
+    });
+    if (resp.ok) {
+        newCategoryName.value = '';
+        newCategoryParentId.value = null;
+        showCategoriesModal.value = false;
+        // Refresh categories list on the page
+        const anyRouter: any = router as any;
+        if (anyRouter?.reload) {
+            anyRouter.reload({ only: ['categories'] });
+        } else {
+            window.location.reload();
+        }
+    }
+}
 
 // Editor: Markdown-only (EasyMDE). Live preview is shown in the sidebar.
 const md = new MarkdownIt({
@@ -148,10 +191,34 @@ function extractFirstImageUrl(md: string): string | null {
     return null;
 }
 
-// Build canonical URL from slug and current origin
+// Build canonical URL from slug and current origin, including category/subcategory if selected
 function buildCanonical(slug: string): string {
     const origin = window.location.origin.replace(/\/$/, '');
-    return `${origin}/blog/${slug}`;
+
+    // Build category path segments based on selected category_id
+    const segments: string[] = ['blog'];
+
+    const selectedId = (form.category_id as any) ?? null;
+    if (selectedId) {
+        const roots = (props.categories as any[]) || [];
+        for (const root of roots) {
+            const rootSlug = root.slug || slugify(root.name || '');
+            if (root.id === selectedId) {
+                segments.push(rootSlug);
+                break;
+            }
+            const children = (root.children as any[]) || [];
+            const child = children.find((c) => c.id === selectedId);
+            if (child) {
+                const childSlug = child.slug || slugify(child.name || '');
+                segments.push(rootSlug, childSlug);
+                break;
+            }
+        }
+    }
+
+    segments.push(slug);
+    return `${origin}/${segments.join('/')}`;
 }
 
 // Watch title -> generate slug and canonical if not manually set
@@ -165,6 +232,16 @@ watch(
             if (!userEditedCanonical.value && (!form.canonical_url || form.canonical_url.trim() === '')) {
                 form.canonical_url = buildCanonical(s);
             }
+        }
+    },
+);
+
+// When category selection changes, refresh canonical if user hasn't overridden it
+watch(
+    () => form.category_id,
+    () => {
+        if (!userEditedCanonical.value && (form.slug || '').trim() !== '') {
+            form.canonical_url = buildCanonical(form.slug);
         }
     },
 );
@@ -307,6 +384,7 @@ onMounted(async () => {
             {
                 name: 'image',
                 title: 'Insert image',
+                // eslint-disable-next-line @typescript-eslint/no-unused-vars
                 action: async (_editor: any) => {
                     const picker = document.createElement('input');
                     picker.type = 'file';
@@ -482,7 +560,12 @@ function submitForm() {
         <div class="space-y-4 p-6 text-zinc-900 dark:text-zinc-100">
             <!-- Header -->
             <div class="flex items-center justify-between gap-3">
-                <h1 class="text-xl font-semibold">{{ props.post ? 'Edit Post' : 'New Post' }}</h1>
+                <h1 class="text-xl font-semibold">
+                    <span v-if="props.post">
+                        Edit Post <span class="ml-2 text-sm font-normal text-zinc-500">({{ titleCase((props.post?.status ?? form.status ?? 'draft')) }})</span>
+                    </span>
+                    <span v-else>New Post</span>
+                </h1>
                 <div class="flex items-center gap-2">
                     <button
                         type="button"
@@ -728,10 +811,137 @@ function submitForm() {
                         ></textarea>
                     </div>
 
-                    <!-- Status / Category / Tags -->
+                    <!-- Categories (hierarchical) -->
+                    <div class="rounded-lg border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-950">
+                        <div class="mb-2 flex items-center justify-between">
+                            <h2 class="text-sm font-semibold text-zinc-700 dark:text-zinc-300">Categories</h2>
+                            <button
+                                type="button"
+                                class="inline-flex items-center gap-2 rounded border border-zinc-300 bg-white px-2 py-1 text-xs text-zinc-800 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
+                                @click="showCategoriesModal = true"
+                            >
+                                Manage Categories
+                            </button>
+                        </div>
+
+                        <div class="mb-3">
+                            <button
+                                type="button"
+                                class="text-xs text-blue-600 underline dark:text-blue-400"
+                                @click="form.category_id = null"
+                            >
+                                Clear selection (No category)
+                            </button>
+                        </div>
+
+                        <ul class="space-y-1">
+                            <li v-for="cat in props.categories" :key="cat.id" class="space-y-1">
+                                <div class="flex items-center gap-2">
+                                    <button
+                                        v-if="(cat.children?.length || 0) > 0"
+                                        type="button"
+                                        class="inline-flex items-center rounded p-1 hover:bg-zinc-100 dark:hover:bg-zinc-900"
+                                        @click="toggleExpand(cat.id)"
+                                        :aria-expanded="expanded.has(cat.id)"
+                                    >
+                                        <MinusSquare v-if="expanded.has(cat.id)" class="h-4 w-4" />
+                                        <PlusSquare v-else class="h-4 w-4" />
+                                    </button>
+                                    <span v-else class="inline-block w-4"></span>
+
+                                    <label class="flex cursor-pointer items-center gap-2">
+                                        <input
+                                            type="radio"
+                                            name="category"
+                                            :value="cat.id"
+                                            v-model="form.category_id"
+                                            class="h-4 w-4 text-primary focus:ring-primary"
+                                        />
+                                        <span class="text-sm text-zinc-800 dark:text-zinc-200">{{ cat.name }}</span>
+                                    </label>
+                                </div>
+
+                                <ul
+                                    v-if="(cat.children?.length || 0) > 0 && expanded.has(cat.id)"
+                                    class="ml-6 mt-1 space-y-1 border-l border-zinc-200 pl-3 dark:border-zinc-800"
+                                >
+                                    <li v-for="sub in cat.children" :key="sub.id" class="flex items-center gap-2">
+                                        <span class="inline-block w-4"></span>
+                                        <label class="flex cursor-pointer items-center gap-2">
+                                            <input
+                                                type="radio"
+                                                name="category"
+                                                :value="sub.id"
+                                                v-model="form.category_id"
+                                                class="h-4 w-4 text-primary focus:ring-primary"
+                                            />
+                                            <span class="text-sm text-zinc-800 dark:text-zinc-200">{{ sub.name }}</span>
+                                        </label>
+                                    </li>
+                                </ul>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- Categories Modal -->
+                    <div
+                        v-if="showCategoriesModal"
+                        class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+                        role="dialog"
+                        aria-modal="true"
+                    >
+                        <div class="w-full max-w-lg rounded-lg border border-zinc-200 bg-white p-4 shadow-lg dark:border-zinc-800 dark:bg-zinc-950">
+                            <h3 class="text-base font-semibold text-zinc-900 dark:text-zinc-100">Manage Categories</h3>
+                            <p class="mt-1 text-xs text-zinc-600 dark:text-zinc-400">
+                                Add a new category or subcategory.
+                            </p>
+
+                            <div class="mt-4 space-y-3">
+                                <div class="flex flex-col gap-1.5">
+                                    <label class="text-sm font-medium text-zinc-800 dark:text-zinc-200">Name</label>
+                                    <input
+                                        v-model="newCategoryName"
+                                        type="text"
+                                        class="rounded-md border border-zinc-300 bg-white p-2 text-zinc-900 focus:ring-2 focus:ring-zinc-500/30 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
+                                        placeholder="Category name"
+                                    />
+                                </div>
+
+                                <div class="flex flex-col gap-1.5">
+                                    <label class="text-sm font-medium text-zinc-800 dark:text-zinc-200">Parent (optional)</label>
+                                    <select
+                                        v-model="newCategoryParentId"
+                                        class="rounded-md border border-zinc-300 bg-white p-2 text-zinc-900 focus:border-zinc-400 focus:ring-2 focus:ring-zinc-500/30 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
+                                    >
+                                        <option :value="null">No parent (top-level)</option>
+                                        <option v-for="c in props.categories" :key="c.id" :value="c.id">{{ c.name }}</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="mt-4 flex items-center justify-end gap-2">
+                                <button
+                                    type="button"
+                                    @click="showCategoriesModal = false"
+                                    class="inline-flex items-center gap-2 rounded border border-zinc-300 bg-white px-3 py-1.5 text-sm text-zinc-800 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
+                                >
+                                    Close
+                                </button>
+                                <button
+                                    type="button"
+                                    @click="createCategory"
+                                    class="inline-flex items-center gap-2 rounded bg-primary px-3 py-1.5 text-sm text-white"
+                                >
+                                    Add
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tags -->
                     <div class="rounded-lg border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-950">
                       <div class="mb-2 flex items-center justify-between">
-                        <h2 class="text-sm font-semibold text-zinc-700 dark:text-zinc-300">Status / Category / Tags</h2>
+                        <h2 class="text-sm font-semibold text-zinc-700 dark:text-zinc-300">Tags</h2>
                         <button
                           type="button"
                           class="inline-flex items-center rounded px-2 py-1 text-zinc-700 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-900"
@@ -742,27 +952,6 @@ function submitForm() {
                         </button>
                       </div>
                       <div v-show="openStatus" class="grid gap-3">
-                            <div>
-                                <label class="mb-1 block text-sm font-medium text-zinc-800 dark:text-zinc-200">Status</label>
-                                <select
-                                    v-model="form.status"
-                                    class="w-full rounded-md border border-zinc-300 bg-white p-2 text-zinc-900 focus:border-zinc-400 focus:ring-2 focus:ring-zinc-500/30 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
-                                >
-                                    <option v-for="s in props.statuses" :key="s" :value="s">{{ titleCase(s) }}</option>
-                                </select>
-                            </div>
-
-                            <div>
-                                <label class="mb-1 block text-sm font-medium text-zinc-800 dark:text-zinc-200">Category</label>
-                                <select
-                                    v-model="form.category_id"
-                                    class="w-full rounded-md border border-zinc-300 bg-white p-2 text-zinc-900 focus:border-zinc-400 focus:ring-2 focus:ring-zinc-500/30 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
-                                >
-                                    <option :value="null">No category</option>
-                                    <option v-for="c in props.categories" :key="c.id" :value="c.id">{{ c.name }}</option>
-                                </select>
-                            </div>
-
                             <div>
                                 <label class="mb-1 block text-sm font-medium text-zinc-800 dark:text-zinc-200">Tags</label>
                                 <select
@@ -798,49 +987,11 @@ function submitForm() {
                                     class="w-full rounded-md border border-zinc-300 bg-white p-2 text-zinc-900 focus:border-zinc-400 focus:ring-2 focus:ring-zinc-500/30 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
                                 />
                             </div>
-                            <div v-if="form.status === 'published' && form.published_at">
-                                <label class="mb-1 block text-sm font-medium text-zinc-800 dark:text-zinc-200">Published at</label>
-                                <input
-                                    v-model="form.published_at"
-                                    type="datetime-local"
-                                    class="w-full rounded-md border border-zinc-300 bg-white p-2 text-zinc-900 focus:border-zinc-400 focus:ring-2 focus:ring-zinc-500/30 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
-                                />
-                            </div>
+                            <!-- Published at is set automatically when publishing -->
                         </div>
                     </div>
 
-                    <!-- Publishing -->
-                    <div class="rounded-lg border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-950" v-if="form.status === 'published'">
-                        <div class="mb-2 flex items-center justify-between">
-                            <h2 class="text-sm font-semibold text-zinc-700 dark:text-zinc-300">Published</h2>
-                            <button
-                                type="button"
-                                class="inline-flex items-center rounded px-2 py-1 text-zinc-700 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-900"
-                                @click="openSPublishing = !openPublishing"
-                            >
-                                <Minimize2 v-if="openPublishing" class="h-4 w-4" />
-                                <Maximize2 v-else class="h-4 w-4" />
-                            </button>
-                        </div>
-                        <div v-show="openPublishing" class="grid grid-cols-1 gap-3">
-                            <div>
-                                <label class="mb-1 block text-sm font-medium text-zinc-800 dark:text-zinc-200">Schedule at</label>
-                                <input
-                                    v-model="form.published_at"
-                                    type="datetime-local"
-                                    class="w-full rounded-md border border-zinc-300 bg-white p-2 text-zinc-900 focus:border-zinc-400 focus:ring-2 focus:ring-zinc-500/30 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
-                                />
-                            </div>
-                            <div>
-                                <label class="mb-1 block text-sm font-medium text-zinc-800 dark:text-zinc-200">Published at</label>
-                                <input
-                                    v-model="form.published_at"
-                                    type="datetime-local"
-                                    class="w-full rounded-md border border-zinc-300 bg-white p-2 text-zinc-900 focus:border-zinc-400 focus:ring-2 focus:ring-zinc-500/30 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
-                                />
-                            </div>
-                        </div>
-                    </div>
+                    <!-- Publishing panel removed -->
 
                     <!-- SEO -->
                     <SeoPanel

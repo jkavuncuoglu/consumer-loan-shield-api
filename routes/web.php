@@ -72,6 +72,9 @@ Route::get('dashboard', function () {
     return Inertia::render('application/Dashboard');
 })->middleware(['auth', 'verified'])->name('dashboard');
 
+// Sitemap
+Route::get('/sitemap.xml', [\App\Http\Controllers\SitemapController::class, 'index'])->name('sitemap');
+
 // Stripe webhook endpoint (handled by Cashier)
 Route::post('stripe/webhook', [StripeWebhookController::class, 'handleWebhook'])->name('cashier.webhook');
 

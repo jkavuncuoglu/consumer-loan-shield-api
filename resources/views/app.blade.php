@@ -44,6 +44,57 @@
         @routes
         @vite(['resources/js/app.ts', "resources/js/pages/{$page['component']}.vue"])
         @inertiaHead
+
+        <!-- Canonical -->
+        <link rel="canonical" href="{{ url()->current() }}" />
+
+        <!-- Basic SEO -->
+        <meta name="description" content="{{ env('SEO_DESCRIPTION', 'Insights, product news, and guides from '.config('app.name')) }}">
+        <meta name="robots" content="{{ app()->environment('production') ? 'index,follow' : 'noindex,nofollow' }}">
+
+        <!-- Open Graph -->
+        <meta property="og:site_name" content="{{ config('app.name') }}" />
+        <meta property="og:type" content="website" />
+        <meta property="og:url" content="{{ url()->current() }}" />
+        <meta property="og:title" content="{{ config('app.name') }}" />
+        <meta property="og:description" content="{{ env('SEO_DESCRIPTION', 'Insights, product news, and guides from '.config('app.name')) }}" />
+        <meta property="og:image" content="{{ env('SEO_DEFAULT_IMAGE', url('/og-image.png')) }}" />
+
+        <!-- Twitter -->
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:site" content="{{ env('TWITTER_HANDLE', '') }}" />
+        <meta name="twitter:title" content="{{ config('app.name') }}" />
+        <meta name="twitter:description" content="{{ env('SEO_DESCRIPTION', 'Insights, product news, and guides from '.config('app.name')) }}" />
+        <meta name="twitter:image" content="{{ env('SEO_DEFAULT_IMAGE', url('/og-image.png')) }}" />
+
+        <!-- JSON-LD Schema (Organization + WebSite) -->
+        @php
+            $org = Spatie\SchemaOrg\Schema::organization()
+                ->name(config('app.name'))
+                ->url(config('app.url'))
+                ->logo(env('SEO_DEFAULT_IMAGE', url('/og-image.png')));
+            $site = Spatie\SchemaOrg\Schema::webSite()
+                ->name(config('app.name'))
+                ->url(config('app.url'))
+                ->potentialAction(
+                    Spatie\SchemaOrg\Schema::searchAction()
+                        ->target(url('/search').'?q={query}')
+                        ->setProperty('query-input', 'required name=query')
+                );
+        @endphp
+        {!! $org->toScript() !!}
+        {!! $site->toScript() !!}
+
+        <!-- Google Analytics (GA4) -->
+        @if (env('GA_MEASUREMENT_ID'))
+            <script async src="https://www.googletagmanager.com/gtag/js?id={{ env('GA_MEASUREMENT_ID') }}"></script>
+            <script>
+                window.dataLayer = window.dataLayer || [];
+                function gtag(){dataLayer.push(arguments);}
+                gtag('js', new Date());
+                gtag('config', '{{ env('GA_MEASUREMENT_ID') }}', { 'anonymize_ip': true });
+            </script>
+        @endif
     </head>
     <body class="font-sans antialiased">
         @inertia

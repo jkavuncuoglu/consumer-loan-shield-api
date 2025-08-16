@@ -11,6 +11,7 @@ import HowItWorks from '@/components/pages/HowItWorks.vue';
 import EmailCapture from '@/components/pages/EmailCapture.vue';
 import Faq from '@/components/pages/Faq.vue';
 import FooterSection from '@/components/pages/FooterSection.vue';
+import TopStoriesRail from '@/pages/blog/components/TopStoriesRail.vue';
 </script>
 
 <template>
@@ -97,6 +98,9 @@ import FooterSection from '@/components/pages/FooterSection.vue';
 
         <!-- FAQ -->
         <Faq />
+
+        <!-- Top Stories -->
+        <TopStoriesRail :posts="[]" />
 
         <!-- Footer -->
         <FooterSection />

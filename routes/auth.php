@@ -60,3 +60,8 @@ Route::middleware('auth')->group(function () {
     Route::post('logout', [AuthenticatedSessionController::class, 'destroy'])
         ->name('logout');
 });
+
+// Invite verification without requiring authentication; signed and throttled
+Route::get('invite/verify/{id}/{hash}', \App\Domains\Users\Http\Controllers\Auth\InviteVerificationController::class)
+    ->middleware(['signed', 'throttle:6,1'])
+    ->name('invite.verify');

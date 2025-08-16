@@ -10,6 +10,13 @@ Route::get('/', function () {
     return Inertia::render('Welcome');
 })->name('home');
 
+// Application area accessible to subscriber|admin
+Route::prefix('app')->middleware(['auth', 'role:subscriber|admin'])->group(function () {
+    Route::get('/', function () {
+        return Inertia::render('application/Dashboard');
+    })->name('app.dashboard');
+});
+
 Route::get('/faq', function () {
     return Inertia::render('website/Faq');
 })->name('faq');

@@ -1,12 +1,19 @@
 <?php
 
 use App\Domains\Cars\Console\Commands\ImportEpaFuelEconomy;
+use App\Domains\Users\Console\Commands\CreateUser;
 use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
+use Illuminate\Auth\AuthenticationException;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets;
+use Inertia\Inertia;
+use Spatie\Permission\Middleware\RoleMiddleware;
+use Spatie\Permission\Middlewares\PermissionMiddleware;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -23,10 +30,33 @@ return Application::configure(basePath: dirname(__DIR__))
             HandleInertiaRequests::class,
             AddLinkHeadersForPreloadedAssets::class,
         ]);
+
+        // Register middleware aliases for roles & permissions
+        $middleware->alias([
+            'role' => RoleMiddleware::class,
+            'permission' => PermissionMiddleware::class,
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
-        //
+        // Render unauthorized and unauthenticated as Inertia pages
+        $exceptions->renderable(function (AuthorizationException|AccessDeniedHttpException $e, $request) {
+            if ($request->expectsJson()) {
+                return response()->json(['message' => 'Forbidden'], 403);
+            }
+            return Inertia::render('errors/Unauthorized', [
+                'title' => 'Forbidden',
+                'message' => 'You do not have permission to access this page.',
+            ])->toResponse($request)->setStatusCode(403);
+        });
+
+        $exceptions->renderable(function (AuthenticationException $e, $request) {
+            if ($request->expectsJson()) {
+                return response()->json(['message' => 'Unauthenticated'], 401);
+            }
+            return redirect()->guest(route('login'));
+        });
     })->withCommands([
         ImportEpaFuelEconomy::class,
+        CreateUser::class,
     ])
     ->create();

@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Domains\Users\UserService;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -22,6 +23,15 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        $appUrl = config('app.url');
+
+        if ($appUrl) {
+            URL::forceRootUrl($appUrl);
+
+            $scheme = parse_url($appUrl, PHP_URL_SCHEME) ?: 'http';
+            URL::forceScheme($scheme);
+        }
+
         // Load domain-specific migrations for Users domain
         $this->loadMigrationsFrom(app_path('Domains/Users/Database/migrations'));
         // Load domain-specific migrations for Loans domain

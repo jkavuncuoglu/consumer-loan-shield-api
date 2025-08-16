@@ -11,7 +11,7 @@ class UserSeeder extends Seeder
     public function run(): void
     {
         // Create a known test user
-        User::factory()->create([
+        $user = User::factory()->create([
             'first_name' => 'test',
             'last_name' => 'user',
             'username' => 'test.user',
@@ -22,6 +22,8 @@ class UserSeeder extends Seeder
             'password' => 'password', // will be hashed by model cast
             'email_verified_at' => now(),
         ]);
+
+        $user->attachRole('subscriber');
 
         // And some additional random users
         User::factory()->count(10)->create();

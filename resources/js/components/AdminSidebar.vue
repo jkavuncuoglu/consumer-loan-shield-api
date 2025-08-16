@@ -1,0 +1,48 @@
+<script setup lang="ts">
+import NavFooter from '@/components/NavFooter.vue';
+import NavMain from '@/components/NavMain.vue';
+import NavUser from '@/components/NavUser.vue';
+import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar';
+import { type NavItem } from '@/types';
+import { Link } from '@inertiajs/vue3';
+import { UsersIcon, LayoutGrid, Settings2Icon, FileTextIcon, FolderKanban } from 'lucide-vue-next';
+import AppLogo from './AppLogo.vue';
+
+const mainNavItems: NavItem[] = [
+  { title: 'Dashboard', href: '/admin', icon: LayoutGrid },
+  { title: 'Manage Users', href: '/admin/users', icon: UsersIcon },
+  { title: 'Content', href: '/admin/content', icon: FolderKanban },
+  { title: 'Reports', href: '/admin/reports', icon: FileTextIcon },
+  { title: 'Settings', href: '/admin/settings', icon: Settings2Icon },
+];
+
+const footerNavItems: NavItem[] = [];
+</script>
+
+<template>
+  <Sidebar collapsible="icon" variant="inset">
+    <SidebarHeader>
+      <SidebarMenu>
+        <SidebarMenuItem>
+          <SidebarMenuButton size="lg" as-child>
+            <Link :href="route('admin.dashboard')">
+              <AppLogo />
+            </Link>
+          </SidebarMenuButton>
+        </SidebarMenuItem>
+      </SidebarMenu>
+    </SidebarHeader>
+
+    <SidebarContent>
+      <NavMain :items="mainNavItems" />
+    </SidebarContent>
+
+    <SidebarFooter>
+      <NavFooter :items="footerNavItems" />
+      <div class="flex justify-between">
+        <NavUser />
+      </div>
+    </SidebarFooter>
+  </Sidebar>
+  <slot />
+</template>

@@ -11,7 +11,16 @@ import AppLogo from './AppLogo.vue';
 const mainNavItems: NavItem[] = [
   { title: 'Dashboard', href: '/admin', icon: LayoutGrid },
   { title: 'Manage Users', href: '/admin/users', icon: UsersIcon },
-  { title: 'Content', href: '/admin/content', icon: FolderKanban },
+  {
+    title: 'Content',
+    href: '/admin/content',
+    icon: FolderKanban,
+    children: [
+      { title: 'Posts', href: '/admin/content/posts' },
+      { title: 'Categories', href: '/admin/content/categories' },
+      { title: 'Tags', href: '/admin/content/tags' },
+    ],
+  },
   { title: 'Reports', href: '/admin/reports', icon: FileTextIcon },
   { title: 'Settings', href: '/admin/settings', icon: Settings2Icon },
 ];

@@ -25,7 +25,7 @@ class TwoFactorLoginController extends Controller
 
         $canResetPassword = Route::has('password.request');
 
-        return Inertia::render('application/auth/TwoFactorChallenge', [
+        return Inertia::render('auth/TwoFactorChallenge', [
             'canResetPassword' => $canResetPassword,
         ]);
     }

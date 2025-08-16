@@ -17,7 +17,7 @@ class ConfirmablePasswordController extends Controller
      */
     public function show(): Response
     {
-        return Inertia::render('application/auth/ConfirmPassword');
+        return Inertia::render('auth/ConfirmPassword');
     }
 
     /**

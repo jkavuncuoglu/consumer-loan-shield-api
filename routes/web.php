@@ -11,15 +11,11 @@ Route::get('/', function () {
 })->name('home');
 
 Route::get('/faq', function () {
-    return Inertia::render('Faq');
+    return Inertia::render('website/Faq');
 })->name('faq');
 
-Route::get('/faqs', function () {
-    return Inertia::render('Faq');
-})->name('faqs');
-
 Route::get('/blog', function () {
-    return Inertia::render('Blog');
+    return Inertia::render('website/Blog');
 })->name('blog');
 
 Route::get('/analyze', function () {
@@ -27,23 +23,15 @@ Route::get('/analyze', function () {
 })->name('blog');
 
 Route::get('/pricing', function () {
-    return Inertia::render('Pricing');
+    return Inertia::render('website/Pricing');
 })->name('pricing');
 
-Route::get('/about', function () {
-    return Inertia::render('About');
+Route::get('/about-us', function () {
+    return Inertia::render('website/AboutUs');
 })->name('about');
 
-Route::get('/about-us', function () {
-    return Inertia::render('AboutUs');
-})->name('about-us');
-
-Route::get('/contact', function () {
-    return Inertia::render('Contact');
-})->name('contact');
-
 Route::get('/contact-us', function () {
-    return Inertia::render('Contact');
+    return Inertia::render('website/Contact');
 })->name('contact-us');
 
 Route::post('/contact', function (Request $request) {
@@ -87,3 +75,5 @@ require __DIR__.'/auth.php';
 require __DIR__.'/loans.php';
 require __DIR__.'/car_value.php';
 require __DIR__.'/garage.php';
+
+require __DIR__.'/admin.php';

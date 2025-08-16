@@ -1,19 +1,34 @@
 <script setup lang="ts">
+import { computed } from 'vue';
 import BlogLayout from '@/layouts/BlogLayout.vue';
 import AuthorCard from '@/components/blog/AuthorCard.vue';
+import MarkdownIt from 'markdown-it';
 
-defineProps<{
+const props = defineProps<{
     post: {
         title: string;
-        author: { name: string };
+        author: { name: string; avatar?: string | null; bio?: string | null; title?: string | null };
         published_at: string;
         read_time: number;
-        content: string; // HTML string
+        content: string; // Markdown string (or legacy HTML)
         tags?: Array<{ name: string; slug: string }>;
     }
 }>();
 
 const formatDate = (d: string) => new Date(d).toLocaleDateString();
+
+const md = new MarkdownIt({
+  html: false,
+  linkify: true,
+  breaks: true,
+});
+
+// Render markdown to HTML. If legacy HTML is stored, render as-is.
+const contentHtml = computed(() => {
+  const raw = props.post?.content || '';
+  const looksLikeHtml = raw.trim().startsWith('<');
+  return looksLikeHtml ? raw : md.render(raw);
+});
 </script>
 
 <template>
@@ -30,7 +45,7 @@ const formatDate = (d: string) => new Date(d).toLocaleDateString();
             </div>
 
             <div class="blog-content">
-                <div v-html="post.content" />
+                <div v-html="contentHtml" />
             </div>
 
             <div v-if="post.tags?.length" class="mt-10 flex flex-wrap gap-2">

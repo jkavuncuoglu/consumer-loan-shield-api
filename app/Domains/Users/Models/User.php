@@ -73,6 +73,8 @@ class User extends Authenticatable implements MustVerifyEmail
         ];
     }
 
+    protected $with = ['roles'];
+
     public function garageVehicles()
     {
         return $this->hasMany(\App\Domains\Garage\Models\GarageVehicle::class);

@@ -31,7 +31,7 @@ class RolesAndPermissionsSeeder extends Seeder
         // Superadmin gets all permissions
         $superadmin->givePermissionTo(Permission::all());
 
-        // Admin gets a defined subset (all current listed permissions)
+        // Admin also gets all permissions
         $admin->givePermissionTo($permissions);
         $subscriber->givePermissionTo(['view-reports']);
         // guest has no special permissions by default

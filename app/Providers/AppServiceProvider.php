@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Domains\Users\UserService;
 use Illuminate\Support\Facades\URL;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -31,6 +32,14 @@ class AppServiceProvider extends ServiceProvider
             $scheme = parse_url($appUrl, PHP_URL_SCHEME) ?: 'http';
             URL::forceScheme($scheme);
         }
+
+        // Grant all abilities to admin and superadmin
+        Gate::before(function ($user, $ability) {
+            if (method_exists($user, 'hasRole') && ($user->hasRole('superadmin'))) {
+                return true;
+            }
+            return null;
+        });
 
         // Load domain-specific migrations for Users domain
         $this->loadMigrationsFrom(app_path('Domains/Users/Database/migrations'));

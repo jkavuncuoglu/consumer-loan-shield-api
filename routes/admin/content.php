@@ -1,0 +1,19 @@
+<?php
+
+use App\Domains\Content\Http\Controllers\Admin\CategoriesController;
+use App\Domains\Content\Http\Controllers\Admin\PostsController;
+use App\Domains\Content\Http\Controllers\Admin\TagsController;
+use Illuminate\Support\Facades\Route;
+
+Route::prefix('admin/content')
+    ->name('admin.content.')
+    ->middleware(['auth', 'role:admin|superadmin|editor'])
+    ->group(function () {
+        Route::get('/', [PostsController::class, 'index'])->name('index');
+
+        Route::resource('posts', PostsController::class);
+        Route::post('posts/{post}/restore', [PostsController::class, 'restore'])->name('posts.restore');
+
+        Route::resource('categories', CategoriesController::class);
+        Route::resource('tags', TagsController::class);
+    });

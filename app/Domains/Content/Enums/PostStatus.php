@@ -1,0 +1,16 @@
+<?php
+
+namespace App\Domains\Content\Enums;
+
+enum PostStatus: string
+{
+    case Draft = 'draft';
+    case Scheduled = 'scheduled';
+    case Published = 'published';
+    case Archived = 'archived';
+
+    public static function values(): array
+    {
+        return array_map(fn(self $s) => $s->value, self::cases());
+    }
+}

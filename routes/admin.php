@@ -17,3 +17,5 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:admin|superadm
 
     Route::get('/reports', [ReportsController::class, 'index'])->name('reports.index');
 });
+
+require __DIR__.'/admin/content.php';

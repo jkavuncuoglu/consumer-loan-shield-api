@@ -21,9 +21,7 @@ Route::get('/faq', function () {
     return Inertia::render('website/Faq');
 })->name('faq');
 
-Route::get('/blog', function () {
-    return Inertia::render('website/Blog');
-})->name('blog');
+// Blog routes moved to routes/web/content.php
 
 Route::get('/analyze', function () {
     return Inertia::render('website/Analyze');
@@ -83,4 +81,5 @@ require __DIR__.'/loans.php';
 require __DIR__.'/car_value.php';
 require __DIR__.'/garage.php';
 
+require __DIR__.'/web/content.php';
 require __DIR__.'/admin.php';

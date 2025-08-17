@@ -63,9 +63,79 @@ class Post extends Model
 
     public function registerMediaConversions(Media|null $media = null): void
     {
-        $this->addMediaConversion('thumb')
+        // WebP thumbnail
+        $this
+            ->addMediaConversion('thumb')
             ->width(368)
             ->height(232)
-            ->sharpen(10);
+            ->format('webp')
+            ->sharpen(10)
+            ->nonQueued();
+
+        // Web delivery conversion with responsive images (WebP)
+        $this
+            ->addMediaConversion('web')
+            ->format('webp')
+            ->withResponsiveImages()
+            ->nonQueued();
+    }
+
+    protected static function booted(): void
+    {
+        static::saving(function (Post $post) {
+            if (is_string($post->content) && $post->content !== '') {
+                $post->content = static::rewriteContentToResponsive($post->content);
+            }
+        });
+    }
+
+    /**
+     * Replace Markdown and HTML <img> tags with responsive WebP <img> using media-library.
+     */
+    private static function rewriteContentToResponsive(string $content): string
+    {
+        $rewrite = function (array $m): string {
+            $url = $m[1] ?? '';
+            $path = parse_url($url, PHP_URL_PATH) ?? '';
+            $basename = $path !== '' ? basename($path) : '';
+
+            if ($basename === '') {
+                return $m[0];
+            }
+
+            /** @var Media|null $media */
+            $media = Media::query()
+                ->where('file_name', $basename)
+                ->latest('id')
+                ->first();
+
+            if (!$media) {
+                return $m[0];
+            }
+
+            $src = $media->getUrl('web');
+            $srcset = method_exists($media, 'getSrcset') ? $media->getSrcset('web') : '';
+            $sizes = '(max-width: 768px) 100vw, 768px';
+
+            $imgTag = '<img src="' . e($src) . '"' . ($srcset ? ' srcset="' . e($srcset) . '" sizes="' . e($sizes) . '"' : '') . ' alt="">';
+
+            return $imgTag;
+        };
+
+        // Replace Markdown image syntax
+        $content = preg_replace_callback(
+            '/!\[[^\]]*]\((https?:\/\/[^\s\)]+)(?:\s+"[^"]*")?\)/i',
+            $rewrite,
+            $content
+        ) ?? $content;
+
+        // Replace HTML <img> tags
+        $content = preg_replace_callback(
+            '/<img\s+[^>]*src=[\'"]([^\'"]+)[\'"][^>]*>/i',
+            $rewrite,
+            $content
+        ) ?? $content;
+
+        return $content;
     }
 }

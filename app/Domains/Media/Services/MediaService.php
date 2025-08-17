@@ -49,6 +49,7 @@ class MediaService
         /** @var Media $media */
         $media = $item
             ->addMedia($file)
+            ->withResponsiveImages()
             ->usingName($this->buildName($title ?: $file->getClientOriginalName()))
             ->toMediaCollection($collection, config('media-library.disk_name', 'media'));
 

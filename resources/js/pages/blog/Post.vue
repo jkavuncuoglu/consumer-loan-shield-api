@@ -104,8 +104,9 @@ const rendered = computed(() => {
         }
       }
     }
-    // Pass the slug sequence to renderer so ids match
-    env.__slugNext = slugNext;
+    // Use a fresh counter for the renderer so ids start from 1; TOC used its own counters.
+    // Do NOT reuse the TOC's slugNext here to avoid double-incrementing.
+    env.__slugNext = new Map();
     const html = md.render(raw, env);
     return { html, toc };
   } else {

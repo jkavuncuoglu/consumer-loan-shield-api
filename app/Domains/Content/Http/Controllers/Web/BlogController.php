@@ -132,12 +132,20 @@ class BlogController extends Controller
         // Track visit
         $post->incrementVisits();
 
+        // Top 3 related posts in the same category ordered by visits (desc)
+        $driver = DB::connection()->getDriverName();
+        $jsonVisits = $driver === 'pgsql'
+            ? "COALESCE((stats->>'visits')::int, 0)"
+            : "COALESCE(CAST(JSON_UNQUOTE(JSON_EXTRACT(stats, '$.visits')) AS UNSIGNED), 0)";
+
         $related = Post::where('id', '<>', $post->id)
             ->where('category_id', $post->category_id)
             ->where('status', PostStatus::Published)
-            ->latest('published_at')
+            ->orderByRaw($jsonVisits . ' desc')
+            ->orderBy('published_at', 'desc')
             ->limit(3)
-            ->get();
+            ->with(['author'])
+            ->get(['id','slug','title','excerpt','published_at','author_id','stats']);
 
         return Inertia::render('blog/Post', [
             'post' => $post,

@@ -1,7 +1,14 @@
-TODO: Show title above TOC when page is scrolled so title is no longer visible
+Show title above TOC when page is scrolled so title is no longer visible
+Add Affiliate / Advertising cards below TOC
+TODO: Add a CTA management section allowing for easy management of ads and affiliate links
 TODO: Automatically Add CTA sections to blog posts
-TODO: Add Affiliate / Advertising cards below TOC
+
 TODO: Add a social media posting and blog post publishing manager section
 TODO: Add Blog Post Editorial section with links
 TODO: Add admin Keyword Research Section... with crawler and keyword collection
 TODO: Add list of blog topics based on keywords
+
+TODO: Create comments section for each blog
+TODO: Add a blacklist of keywords that should not be used in the blog content
+TODO: Create comment moderation section in admin panel, each comment submitted should be reviewed before being published.
+

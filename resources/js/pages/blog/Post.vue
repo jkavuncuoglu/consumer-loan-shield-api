@@ -13,7 +13,16 @@ const props = defineProps<{
         read_time?: number; // legacy field, not used anymore for display
         content: string; // Markdown string (or legacy HTML)
         tags?: Array<{ name: string; slug: string }>;
-    }
+    },
+    related?: Array<{
+        id: number;
+        slug: string;
+        title: string;
+        excerpt?: string | null;
+        published_at?: string | null;
+        stats?: Record<string, any> | null;
+        author?: { first_name?: string; last_name?: string } | null;
+    }>
 }>();
 
 const formatDate = (d: string) => new Date(d).toLocaleDateString();
@@ -145,6 +154,11 @@ const articleRoot = ref<HTMLElement | null>(null);
 const activeId = ref<string>('');
 let observer: IntersectionObserver | null = null;
 
+// Sticky mini title above TOC when main title scrolls out
+const mainTitleEl = ref<HTMLElement | null>(null);
+const showStickyTitle = ref<boolean>(false);
+let titleObserver: IntersectionObserver | null = null;
+
 // Smoothly scroll to a heading id and update active state
 const scrollToHeading = (id: string, pushHistory = true) => {
   const el = document.getElementById(id);
@@ -160,6 +174,14 @@ const scrollToHeading = (id: string, pushHistory = true) => {
     if (pushHistory) window.history.pushState({}, '', url.toString());
     else window.history.replaceState({}, '', url.toString());
   } catch {}
+};
+
+const scrollToTop = () => {
+  try {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  } catch {
+    window.scrollTo(0, 0);
+  }
 };
 
 const onTocClick = (id: string) => {
@@ -214,10 +236,23 @@ onMounted(() => {
     const id = decodeURIComponent(window.location.hash.replace(/^#/, ''));
     setTimeout(() => scrollToHeading(id, false), 0);
   }
+  // Observe main title to toggle sticky mini-title above TOC
+  const titleEl = mainTitleEl.value;
+  if (titleEl) {
+    titleObserver = new IntersectionObserver(
+      (entries) => {
+        const e = entries[0];
+        showStickyTitle.value = !(e && e.isIntersecting && e.intersectionRatio > 0.01);
+      },
+      { root: null, threshold: [0, 0.01, 1] }
+    );
+    titleObserver.observe(titleEl);
+  }
 });
 
 onBeforeUnmount(() => {
   if (observer) observer.disconnect();
+  if (titleObserver) titleObserver.disconnect();
 });
 
 // Reinitialize observer when toc changes (content rendered)
@@ -242,7 +277,7 @@ watch(activeId, (id) => {
 <template>
     <BlogLayout>
         <article ref="articleRoot">
-            <h1 class="mb-6 text-4xl font-bold tracking-tight md:text-5xl">
+            <h1 ref="mainTitleEl" class="mb-6 text-4xl font-bold tracking-tight md:text-5xl">
                 {{ post.title }}
             </h1>
 
@@ -276,32 +311,65 @@ watch(activeId, (id) => {
 
                 <!-- Sidebar: 30% (3/10 columns) -->
                 <aside class="md:col-span-3 mt-10 md:mt-0">
-                    <div v-if="toc.length" class="md:sticky md:top-24">
-                        <div class="mb-2 text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Table of Content</div>
-                        <nav aria-label="Table of contents" class="max-h-[80vh] overflow-auto rounded-lg border border-gray-200 bg-white p-3 text-sm shadow-sm dark:border-gray-800 dark:bg-zinc-900">
-                            <ul class="space-y-1">
-                                <li
-                                  v-for="item in toc"
-                                  :key="item.id"
-                                  :class="[
-                                    item.level === 1 ? 'ml-0' : item.level === 2 ? 'ml-3' : 'ml-6',
-                                  ]"
-                                >
-                                    <a
-                                      :href="`#${item.id}`"
-                                      @click.prevent="onTocClick(item.id)"
+                    <div class="md:sticky md:top-24">
+                        <div v-if="toc.length">
+                            <div v-if="showStickyTitle" class="mb-2">
+                                <button type="button" @click="scrollToTop" class="w-full text-left text-sm font-semibold leading-snug line-clamp-2 text-gray-900 dark:text-gray-100">
+                                    {{ post.title }}
+                                </button>
+                            </div>
+                            <div class="mb-2 text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Table of Content</div>
+                            <nav aria-label="Table of contents" class="max-h-[80vh] overflow-auto rounded-lg border border-gray-200 bg-white p-3 text-sm shadow-sm dark:border-gray-800 dark:bg-zinc-900">
+                                <ul class="space-y-1">
+                                    <li
+                                      v-for="item in toc"
+                                      :key="item.id"
                                       :class="[
-                                        'block rounded px-2 py-1 transition',
-                                        activeId === item.id
-                                          ? 'bg-blue-50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-300'
-                                          : 'text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-800',
+                                        item.level === 1 ? 'ml-0' : item.level === 2 ? 'ml-3' : 'ml-6',
                                       ]"
                                     >
-                                      {{ item.text }}
-                                    </a>
+                                        <a
+                                          :href="`#${item.id}`"
+                                          @click.prevent="onTocClick(item.id)"
+                                          :class="[
+                                            'block rounded px-2 py-1 transition',
+                                            activeId === item.id
+                                              ? 'bg-blue-50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-300'
+                                              : 'text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-800',
+                                          ]"
+                                        >
+                                          {{ item.text }}
+                                        </a>
+                                    </li>
+                                </ul>
+                            </nav>
+                        </div>
+
+                        <!-- Related posts card -->
+                        <div class="mt-6 rounded-lg border border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-zinc-900">
+                            <div class="px-3 py-2 border-b border-gray-200 text-xs font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-800 dark:text-gray-400">Related posts</div>
+                            <ul class="divide-y divide-gray-200 dark:divide-gray-800">
+                                <li v-for="r in related" :key="r.id" class="p-3">
+                                    <Link :href="`/blog/${r.slug}`" class="block">
+                                        <div class="font-medium text-gray-900 dark:text-gray-100 line-clamp-2">{{ r.title }}</div>
+                                        <div class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                                            <span v-if="r.author && (r.author.first_name || r.author.last_name)">{{ r.author.first_name }} {{ r.author.last_name }}</span>
+                                            <span v-if="r.published_at"> · {{ formatDate(String(r.published_at)) }}</span>
+                                        </div>
+                                    </Link>
                                 </li>
                             </ul>
-                        </nav>
+                        </div>
+
+                        <!-- Affiliate Ad Card (3:4 aspect ratio) -->
+                        <div class="mt-6 rounded-lg border border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-zinc-900 overflow-hidden">
+                            <div class="px-3 py-2 border-b border-gray-200 text-xs font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-800 dark:text-gray-400">Sponsored</div>
+                            <div class="relative w-full pb-[133%] bg-gray-100 dark:bg-gray-800">
+                                <a href="#" rel="nofollow sponsored noopener" class="absolute inset-0 flex items-center justify-center">
+                                    <span class="text-sm text-gray-600 dark:text-gray-300">Your Ad Here (3:4)</span>
+                                </a>
+                            </div>
+                        </div>
                     </div>
                 </aside>
             </div>

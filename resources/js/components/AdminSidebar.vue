@@ -5,7 +5,7 @@ import NavUser from '@/components/NavUser.vue';
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar';
 import { type NavItem } from '@/types';
 import { Link } from '@inertiajs/vue3';
-import { UsersIcon, LayoutGrid, Settings2Icon, FileTextIcon, FolderKanban } from 'lucide-vue-next';
+import { UsersIcon, LayoutGrid, Settings2Icon, FileTextIcon, FolderKanban, Image as ImageIcon } from 'lucide-vue-next';
 import AppLogo from './AppLogo.vue';
 
 const mainNavItems: NavItem[] = [
@@ -21,6 +21,7 @@ const mainNavItems: NavItem[] = [
       { title: 'Tags', href: '/admin/content/tags' },
     ],
   },
+  { title: 'Media', href: '/admin/media', icon: ImageIcon },
   { title: 'Reports', href: '/admin/reports', icon: FileTextIcon },
   { title: 'Settings', href: '/admin/settings', icon: Settings2Icon },
 ];

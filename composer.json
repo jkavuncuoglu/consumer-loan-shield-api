@@ -23,9 +23,11 @@
         "league/flysystem-aws-s3-v3": "^3.29",
         "predis/predis": "^3.2",
         "spatie/laravel-image-optimizer": "^1.8",
+        "spatie/laravel-medialibrary": "^11.13",
         "spatie/laravel-permission": "^6.21",
         "spatie/laravel-sitemap": "^7.2",
         "spatie/schema-org": "^3.23",
+        "symfony/filesystem": "^7.3",
         "tightenco/ziggy": "^2.4"
     },
     "require-dev": {

@@ -19,3 +19,4 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:admin|superadm
 });
 
 require __DIR__.'/admin/content.php';
+require __DIR__.'/admin/media.php';

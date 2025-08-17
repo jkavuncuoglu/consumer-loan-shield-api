@@ -56,14 +56,15 @@ class ImageUploadController extends Controller
 
         $filename = "{$slug}-{$shortId}.{$ext}";
 
-        $s3 = Storage::disk('s3');
+        $diskName = config('media-library.disk_name', 's3');
+        $primaryDisk = Storage::disk($diskName);
         $path = null;
         $url = null;
-        $usedDisk = 's3';
+        $usedDisk = $diskName;
 
         try {
             // 1) Try putFileAs with driver-agnostic options
-            $path = $s3->putFileAs($dir, $file, $filename, [
+            $path = $primaryDisk->putFileAs($dir, $file, $filename, [
                 'visibility' => 'public',
                 'mimetype' => $file->getMimeType() ?: 'application/octet-stream',
                 'cacheControl' => 'public, max-age=31536000',
@@ -73,7 +74,7 @@ class ImageUploadController extends Controller
             if (empty($path)) {
                 $path = $dir.'/'.$filename;
                 $stream = fopen($file->getRealPath(), 'rb');
-                $ok = $s3->put($path, $stream, [
+                $ok = $primaryDisk->put($path, $stream, [
                     'visibility' => 'public',
                     'mimetype' => $file->getMimeType() ?: 'application/octet-stream',
                     'cacheControl' => 'public, max-age=31536000',
@@ -102,7 +103,7 @@ class ImageUploadController extends Controller
 
                 $url = $public->url($path);
             } else {
-                $url = $s3->url($path);
+                $url = $primaryDisk->url($path);
             }
         } catch (\Throwable $e) {
             return response([

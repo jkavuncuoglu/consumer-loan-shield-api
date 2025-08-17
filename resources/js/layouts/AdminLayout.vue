@@ -20,7 +20,7 @@ withDefaults(defineProps<Props>(), {
   <Head :title="title" />
   <AppShell variant="sidebar">
     <AdminSidebar />
-    <AppContent variant="sidebar" class="overflow-x-hidden">
+    <AppContent variant="sidebar" class="overflow-x-hidden bg-zinc-50 text-zinc-900 dark:bg-zinc-900 dark:text-zinc-100">
       <slot />
     </AppContent>
   </AppShell>

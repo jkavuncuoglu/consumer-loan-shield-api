@@ -96,4 +96,57 @@ class MediaController extends Controller
 
         return back()->with('success', 'Media deleted');
     }
+
+    public function list(Request $request): JsonResponse
+    {
+        $query = MediaItem::query()->with('media')->latest();
+
+        if ($search = $request->string('q')->toString()) {
+            $query->where('title', 'like', '%'.$search.'%');
+        }
+
+        $perPage = max(1, min((int) $request->integer('per_page', 24), 100));
+        $items = $query->paginate($perPage)->through(function (MediaItem $item) {
+            $first = $item->getFirstMedia('uploads') ?? $item->getFirstMedia();
+            return [
+                'id' => $item->id,
+                'title' => $item->title,
+                'type' => $item->type,
+                'mime_type' => $item->mime_type,
+                'size' => $item->size,
+                'url' => $first?->getUrl(),
+                'created_at' => $item->created_at?->toDateTimeString(),
+            ];
+        });
+
+        return response()->json($items);
+    }
+
+    public function import(Request $request): JsonResponse|RedirectResponse
+    {
+        $data = $request->validate([
+            'url' => ['required','url'],
+            'title' => ['nullable','string','max:255'],
+            'collection' => ['nullable','string','max:64'],
+        ]);
+
+        try {
+            $result = $this->media->importFromUrl(
+                $data['url'],
+                $data['title'] ?? null,
+                $data['collection'] ?? 'uploads'
+            );
+        } catch (\Throwable $e) {
+            if ($request->expectsJson() || $request->ajax()) {
+                return response()->json(['message' => $e->getMessage()], 422);
+            }
+            return back()->withErrors(['url' => $e->getMessage()]);
+        }
+
+        if ($request->expectsJson() || $request->ajax()) {
+            return response()->json($result, 201);
+        }
+
+        return back()->with('success', 'Media imported');
+    }
 }

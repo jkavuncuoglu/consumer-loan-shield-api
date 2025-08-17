@@ -55,10 +55,10 @@ function previewFor(p: Post): string | null {
                 <div
                     v-for="post in props.posts.data"
                     :key="post.id"
-                    class="flex items-center justify-between rounded border p-4"
+                    class="flex items-center justify-between rounded border border-zinc-200 bg-zinc-50 p-4 dark:border-zinc-700 dark:bg-zinc-900"
                 >
                     <div class="flex items-center gap-4">
-                        <div class="h-14 w-24 overflow-hidden rounded border">
+                        <div class="h-14 w-24 overflow-hidden rounded border border-zinc-200 dark:border-zinc-700">
                             <img
                                 v-if="previewFor(post)"
                                 :src="previewFor(post)!"
@@ -66,7 +66,7 @@ function previewFor(p: Post): string | null {
                                 class="h-full w-full object-cover"
                                 loading="lazy"
                             />
-                            <div v-else class="flex h-full w-full items-center justify-center bg-gray-100 text-xs text-gray-400">
+                            <div v-else class="flex h-full w-full items-center justify-center bg-zinc-100 text-xs text-zinc-400 dark:bg-zinc-800 dark:text-zinc-500">
                                 No image
                             </div>
                         </div>
@@ -78,7 +78,7 @@ function previewFor(p: Post): string | null {
                         </div>
                     </div>
                     <div class="flex gap-2">
-                        <Link :href="route('admin.content.posts.edit', post.id)" class="rounded border px-2 py-1">Edit</Link>
+                        <Link :href="route('admin.content.posts.edit', post.id)" class="rounded border border-zinc-200 px-2 py-1 text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800">Edit</Link>
                     </div>
                 </div>
             </div>

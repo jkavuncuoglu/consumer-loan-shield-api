@@ -180,6 +180,7 @@ class PostsController extends Controller
             'og_title' => ['nullable', 'string', 'max:255'],
             'og_description' => ['nullable', 'string', 'max:1000'],
             'og_image_url' => ['nullable', 'string', 'max:2048'],
+            'twitter_card' => ['nullable', 'string', 'max:255'],
             'twitter_title' => ['nullable', 'string', 'max:255'],
             'twitter_description' => ['nullable', 'string', 'max:1000'],
             'twitter_image_url' => ['nullable', 'string', 'max:2048'],

@@ -10,7 +10,7 @@ defineProps<{ title?: string }>();
     <Head title="Admin Dashboard" />
     <section class="p-6">
       <h1 class="text-2xl font-semibold">Admin Dashboard</h1>
-      <p class="mt-2 text-muted-foreground">Welcome to the administration panel.</p>
+      <p class="mt-2 text-zinc-600 dark:text-zinc-400">Welcome to the administration panel.</p>
     </section>
   </AdminLayout>
 </template>

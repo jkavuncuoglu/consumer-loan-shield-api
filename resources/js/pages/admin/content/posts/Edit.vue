@@ -38,6 +38,11 @@ const form = useForm({
     twitter_title: props.post?.twitter_title ?? props.post?.title ?? '',
     twitter_description: props.post?.twitter_description ?? props.post?.excerpt ?? '',
 
+    // Social/primary images
+    primary_image: props.post?.primary_image ?? '',
+    og_image_url: props.post?.og_image_url ?? props.post?.og_image ?? '',
+    twitter_image_url: props.post?.twitter_image_url ?? props.post?.twitter_image ?? '',
+
     // Schema handling
     auto_schema: props.post?.auto_schema ?? true,
     schema_json: props.post?.schema_json ?? '',
@@ -47,10 +52,7 @@ const form = useForm({
     userEditedCanonical: false,
 });
 
-// Extend form with additional SEO/social fields dynamically
-(form as any).primary_image = props.post?.primary_image ?? '';
-(form as any).og_image_url = props.post?.og_image_url ?? props.post?.og_image ?? '';
-(form as any).twitter_image_url = props.post?.twitter_image_url ?? props.post?.twitter_image ?? '';
+// Optional extra payload not typed on the form
 (form as any).schema = props.post?.schema ?? '';
 
 // Tabs and preview modal state
@@ -330,9 +332,9 @@ async function ensureInLibrary(url: string | null | undefined) {
 }
 
 // Watch individual image fields for auto-import
-watch(() => (form as any).primary_image, (v) => ensureInLibrary(v));
-watch(() => (form as any).og_image_url ?? (form as any).og_image, (v) => ensureInLibrary(v));
-watch(() => (form as any).twitter_image_url ?? (form as any).twitter_image, (v) => ensureInLibrary(v));
+watch(() => form.primary_image, (v) => ensureInLibrary(v));
+watch(() => form.og_image_url, (v) => ensureInLibrary(v));
+watch(() => form.twitter_image_url, (v) => ensureInLibrary(v));
 
 function openImagePicker(target: 'primary' | 'og' | 'twitter') {
     imagePickerTarget.value = target;
@@ -341,10 +343,10 @@ function openImagePicker(target: 'primary' | 'og' | 'twitter') {
     // Ensure current selection appears in list
     const current =
         target === 'primary'
-            ? (form as any).primary_image
+            ? form.primary_image
             : target === 'og'
-            ? (form as any).og_image_url
-            : (form as any).twitter_image_url;
+            ? form.og_image_url
+            : form.twitter_image_url;
 
     const base = extractAllImageUrlsFromContent(form.content || '');
     const list = current && current.length ? [current, ...base] : base.slice();
@@ -390,13 +392,13 @@ function closeImagePicker() {
 function choosePickerImage(url: string) {
     if (!url) return;
     if (imagePickerTarget.value === 'primary') {
-        (form as any).primary_image = url;
+        form.primary_image = url;
         userEditedPrimaryImage.value = true;
     } else if (imagePickerTarget.value === 'og') {
-        (form as any).og_image_url = url;
+        form.og_image_url = url;
         userEditedOgImageUrl.value = true;
     } else {
-        (form as any).twitter_image_url = url;
+        form.twitter_image_url = url;
         userEditedTwitterImageUrl.value = true;
     }
     closeImagePicker();
@@ -585,23 +587,23 @@ watch(
         if (!first) return;
 
         // URL override fields — only set if empty
-        if (!userEditedOgImageUrl.value && !(form as any).og_image_url) {
-            (form as any).og_image_url = first;
+        if (!userEditedOgImageUrl.value && !form.og_image_url) {
+            form.og_image_url = first;
         }
-        if (!userEditedTwitterImageUrl.value && !(form as any).twitter_image_url) {
-            (form as any).twitter_image_url = first;
+        if (!userEditedTwitterImageUrl.value && !form.twitter_image_url) {
+            form.twitter_image_url = first;
         }
 
         // Primary image default from first image — only if empty
-        if (!userEditedPrimaryImage.value && !(form as any).primary_image) {
-            (form as any).primary_image = first;
+        if (!userEditedPrimaryImage.value && !form.primary_image) {
+            form.primary_image = first;
 
             // Align social previews only if they are still unset
-            if (!userEditedOgImageUrl.value && !(form as any).og_image_url) {
-                (form as any).og_image_url = first;
+            if (!userEditedOgImageUrl.value && !form.og_image_url) {
+                form.og_image_url = first;
             }
-            if (!userEditedTwitterImageUrl.value && !(form as any).twitter_image_url) {
-                (form as any).twitter_image_url = first;
+            if (!userEditedTwitterImageUrl.value && !form.twitter_image_url) {
+                form.twitter_image_url = first;
             }
         }
 
@@ -611,7 +613,7 @@ watch(
 
 // Mark URL overrides as user-edited when they diverge from auto-picked value
 watch(
-    () => (form as any).og_image_url,
+    () => form.og_image_url,
     (val) => {
         if (val && val !== lastAutoSocialImage.value) {
             userEditedOgImageUrl.value = true;
@@ -619,7 +621,7 @@ watch(
     },
 );
 watch(
-    () => (form as any).twitter_image_url,
+    () => form.twitter_image_url,
     (val) => {
         if (val && val !== lastAutoSocialImage.value) {
             userEditedTwitterImageUrl.value = true;
@@ -629,8 +631,8 @@ watch(
 
 // Schema.org BlogPosting preview
 const schemaPreview = computed(() => {
-    const imgPrimary = (form as any).primary_image;
-    const image = imgPrimary || (form as any).og_image_url || (form as any).twitter_image_url || extractFirstImageUrl(form.content || '') || null;
+    const imgPrimary = form.primary_image;
+    const image = imgPrimary || form.og_image_url || form.twitter_image_url || extractFirstImageUrl(form.content || '') || null;
     const url = form.canonical_url || (form.slug ? buildCanonical(form.slug) : null);
     const obj: any = {
         '@context': 'https://schema.org',
@@ -655,17 +657,15 @@ const schemaPreview = computed(() => {
 });
 
 async function copySchema() {
-    try {
-        await navigator.clipboard.writeText(schemaPreview.value);
-    } catch (_) {}
+    await navigator.clipboard.writeText(schemaPreview.value);
 }
 
 // Manually set social images from first image if needed
 function useFirstImageForSocial() {
     const first = extractFirstImageUrl(form.content || '');
     if (!first) return;
-    (form as any).og_image_url = first;
-    (form as any).twitter_image_url = first;
+    form.og_image_url = first;
+    form.twitter_image_url = first;
     lastAutoSocialImage.value = first;
 }
 
@@ -681,13 +681,6 @@ const schemaObj = computed<any | null>(() => {
 
 onMounted(async () => {
     if (!mdTextAreaRef.value) return;
-
-    // Helper to create a Lucide placeholder element for the toolbar
-    const lucideIcon = (name: string) => {
-        const i = document.createElement('i');
-        i.setAttribute('data-lucide', name);
-        return i;
-    };
 
     easyMde = new EasyMDE({
         element: mdTextAreaRef.value,
@@ -891,17 +884,20 @@ const previewHtml = computed(() => md.render(form.content || ''));
 
 // Redirect to index when save succeeds
 function submitForm() {
-    // Ensure fallbacks and schema set before submit
-    const first = extractFirstImageUrl(form.content || '');
-    if (!(form as any).og_image_url && !userEditedOgImageUrl.value && first) {
-        (form as any).og_image_url = first;
+    // Ensure submission includes social/primary images:
+    // if any are missing, fill from first image in content.
+    const first = extractFirstImageUrl(form.content || '') || '';
+
+    if (!form.og_image_url && first) {
+        form.og_image_url = first;
     }
-    if (!(form as any).twitter_image_url && !userEditedTwitterImageUrl.value && first) {
-        (form as any).twitter_image_url = first;
+    if (!form.twitter_image_url && first) {
+        form.twitter_image_url = first;
     }
-    if (!(form as any).primary_image) {
-        (form as any).primary_image = (form as any).og_image_url || (form as any).twitter_image_url || first || '';
+    if (!form.primary_image && first) {
+        form.primary_image = first;
     }
+
     (form as any).schema = schemaPreview.value;
 
     if (props.post) {
@@ -1217,17 +1213,17 @@ function submitForm() {
                     <!-- Image previews -->
                     <ImagePreviewCard
                         label="Primary image"
-                        :src="(form as any).primary_image"
+                        :src="form.primary_image"
                         @click="openImagePicker('primary')"
                     />
                     <ImagePreviewCard
                         label="Open Graph image"
-                        :src="(form as any).og_image_url"
+                        :src="form.og_image_url"
                         @click="openImagePicker('og')"
                     />
                     <ImagePreviewCard
                         label="Twitter image"
-                        :src="(form as any).twitter_image_url"
+                        :src="form.twitter_image_url"
                         @click="openImagePicker('twitter')"
                     />
 
@@ -1417,8 +1413,8 @@ function submitForm() {
                     <SeoPanel
                         :form="form"
                         @twitter-desc-edited="userEditedTwitterDesc = true"
-                        @og-image-edited="userEditedOgImage = true"
-                        @twitter-image-edited="userEditedTwitterImage = true"
+                        @og-image-edited="userEditedOgImageUrl = true"
+                        @twitter-image-edited="userEditedTwitterImageUrl = true"
                     />
                 </aside>
             </form>

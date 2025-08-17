@@ -20,13 +20,13 @@ const props = defineProps<{ tags: { data: Tag[] } }>();
             </div>
 
             <div class="grid gap-2">
-                <div v-for="t in props.tags.data" :key="t.id" class="flex items-center justify-between rounded border p-4">
+                <div v-for="t in props.tags.data" :key="t.id" class="flex items-center justify-between rounded border border-zinc-200 bg-zinc-50 p-4 dark:border-zinc-700 dark:bg-zinc-900">
                     <div>
                         <div class="font-medium">{{ t.name }}</div>
                         <div class="text-xs text-muted-foreground">Slug: {{ t.slug }}</div>
                     </div>
                     <div class="flex gap-2">
-                        <Link :href="route('admin.content.tags.edit', t.id)" class="rounded border px-2 py-1">Edit</Link>
+                        <Link :href="route('admin.content.tags.edit', t.id)" class="rounded border border-zinc-200 px-2 py-1 text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800">Edit</Link>
                     </div>
                 </div>
             </div>

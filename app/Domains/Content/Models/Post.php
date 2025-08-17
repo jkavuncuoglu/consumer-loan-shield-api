@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\DB;
 use Spatie\MediaLibrary\InteractsWithMedia;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
@@ -39,6 +40,7 @@ class Post extends Model
         'published_at' => 'datetime',
         'scheduled_at' => 'datetime',
         'status' => PostStatus::class,
+        'stats' => 'array',
     ];
 
     public function category(): BelongsTo
@@ -87,6 +89,48 @@ class Post extends Model
                 $post->content = static::rewriteContentToResponsive($post->content);
             }
         });
+    }
+
+    public function getVisitsAttribute(): int
+    {
+        $stats = $this->stats ?? [];
+        return (int)($stats['visits'] ?? 0);
+    }
+
+    public function scopeOrderBySort($query, string $sort = null)
+    {
+        $sort = $sort ?: 'newest';
+        $driver = DB::connection()->getDriverName();
+        $jsonVisits = $driver === 'pgsql'
+            ? "COALESCE((stats->>'visits')::int, 0)"
+            : "COALESCE(CAST(JSON_UNQUOTE(JSON_EXTRACT(stats, '$.visits')) AS UNSIGNED), 0)";
+
+        return match ($sort) {
+            'oldest' => $query->orderBy('published_at', 'asc'),
+            'title_az' => $query->orderBy('title', 'asc'),
+            'title_za' => $query->orderBy('title', 'desc'),
+            'most_read' => $query->orderByRaw($jsonVisits . ' desc')->orderBy('published_at', 'desc'),
+            default => $query->orderBy('published_at', 'desc'), // newest
+        };
+    }
+
+    public function incrementVisits(): void
+    {
+        $driver = DB::connection()->getDriverName();
+        if ($driver === 'pgsql') {
+            DB::update(
+                "update posts set stats = jsonb_set(COALESCE(stats, '{}'::jsonb), '{visits}', to_jsonb(COALESCE((stats->>'visits')::int,0)+1), true) where id = ?",
+                [$this->id]
+            );
+        } else {
+            // MySQL / MariaDB
+            DB::update(
+                "update posts set stats = JSON_SET(COALESCE(stats, JSON_OBJECT()), '$.visits', COALESCE(CAST(JSON_UNQUOTE(JSON_EXTRACT(stats, '$.visits')) AS UNSIGNED), 0) + 1) where id = ?",
+                [$this->id]
+            );
+        }
+        // Sync in-memory value (optional)
+        $this->refresh();
     }
 
     /**

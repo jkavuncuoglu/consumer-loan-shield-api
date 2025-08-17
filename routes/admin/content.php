@@ -16,6 +16,7 @@ Route::prefix('admin/content')
         Route::post('posts/{post}/restore', [PostsController::class, 'restore'])->name('posts.restore');
 
         Route::resource('categories', CategoriesController::class);
+        Route::post('categories/move', [CategoriesController::class, 'move'])->name('categories.move');
         Route::resource('tags', TagsController::class);
 
         // Revisions (JSON)

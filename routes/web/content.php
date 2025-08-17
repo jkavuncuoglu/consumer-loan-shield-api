@@ -6,11 +6,6 @@ use Illuminate\Support\Facades\Route;
 Route::prefix('blog')->name('blog.')->group(function () {
     Route::get('/', [BlogController::class, 'index'])->name('index');
 
-    // Specific routes first to avoid collisions
-    Route::get('/search', [BlogController::class, 'search'])->name('search');
-    Route::get('/categories', [BlogController::class, 'categories'])->name('categories');
-    Route::get('/tags', [BlogController::class, 'tags'])->name('tags');
-
     // Feed API for infinite scroll
     Route::get('/api/posts', [BlogController::class, 'postsFeed'])->name('posts.feed');
 

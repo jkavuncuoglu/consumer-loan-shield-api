@@ -63,7 +63,7 @@ const builtCrumbs = computed<Crumb[]>(() => {
     <PageLayout>
         <div class="min-h-screen bg-white text-gray-900 transition-colors
               dark:bg-[#0b0f17] dark:text-gray-100">
-            <main class="mx-auto max-w-7xl px-4 py-10">
+            <main class="mx-auto px-4 py-10">
                 <div class="mb-6">
                     <Breadcrumbs :breadcrumbs="builtCrumbs" />
                 </div>

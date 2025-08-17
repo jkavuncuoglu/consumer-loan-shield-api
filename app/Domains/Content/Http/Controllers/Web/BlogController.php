@@ -9,6 +9,7 @@ use App\Domains\Content\Models\Tag;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response as HttpResponse;
+use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -17,22 +18,107 @@ class BlogController extends Controller
     public function index(Request $request): Response
     {
         $sort = $request->string('sort')->toString();
+        $search = $request->string('q')->toString();
 
-        $posts = Post::query()
+        $baseQuery = Post::query()
             ->where('status', PostStatus::Published)
-            ->when($request->string('q')->toString(), function ($q, $search) {
+            ->when($search, function ($q) use ($search) {
                 $q->where(function ($w) use ($search) {
                     $w->where('title', 'like', "%$search%")
                       ->orWhere('content', 'like', "%$search%");
                 });
-            })
+            });
+
+        $posts = (clone $baseQuery)
             ->with(['category', 'tags', 'author'])
             ->orderBySort($sort)
             ->paginate(10)
             ->withQueryString();
 
+        // Facets: categories (hierarchical) and tags (by count desc) based on current search filter
+        // Category counts
+        $categoryCounts = DB::table('posts')
+            ->select('category_id', DB::raw('count(*) as cnt'))
+            ->whereNotNull('category_id')
+            ->where('status', PostStatus::Published->value)
+            ->when($search, function ($q) use ($search) {
+                $q->where(function ($w) use ($search) {
+                    $w->where('title', 'like', "%$search%")
+                      ->orWhere('content', 'like', "%$search%");
+                });
+            })
+            ->groupBy('category_id')
+            ->pluck('cnt', 'category_id');
+
+        $categories = Category::query()
+            ->select(['id', 'name', 'slug', 'parent_id'])
+            ->orderBy('name')
+            ->get();
+
+        $nodes = [];
+        $byParent = [];
+        foreach ($categories as $cat) {
+            $nodes[$cat->id] = [
+                'id' => $cat->id,
+                'name' => $cat->name,
+                'slug' => $cat->slug,
+                'parent_id' => $cat->parent_id,
+                'count' => (int)($categoryCounts[$cat->id] ?? 0),
+                'total_count' => 0,
+                'children' => [],
+            ];
+            $byParent[$cat->parent_id ?? 0][] = $cat->id;
+        }
+        // Build children links
+        foreach ($nodes as $id => $_) {
+            $pid = $nodes[$id]['parent_id'] ?? null;
+            if ($pid && isset($nodes[$pid])) {
+                $nodes[$pid]['children'][] = &$nodes[$id];
+            }
+        }
+        // Compute totals via post-order traversal
+        $computeTotals = function (&$node) use (&$computeTotals) {
+            $total = (int)$node['count'];
+            foreach ($node['children'] as &$child) {
+                $total += $computeTotals($child);
+            }
+            $node['total_count'] = $total;
+            return $total;
+        };
+        $tree = [];
+        foreach ($nodes as $id => &$node) {
+            if (!$node['parent_id']) {
+                $computeTotals($node);
+                $tree[] = $node;
+            }
+        }
+
+        // Tags with counts based on current search
+        $tags = Tag::query()
+            ->select(['tags.id', 'tags.name', 'tags.slug'])
+            ->selectRaw('COUNT(DISTINCT posts.id) as posts_count')
+            ->join('post_tag', 'tags.id', '=', 'post_tag.tag_id')
+            ->join('posts', 'posts.id', '=', 'post_tag.post_id')
+            ->where('posts.status', PostStatus::Published->value)
+            ->when($search, function ($q) use ($search) {
+                $q->where(function ($w) use ($search) {
+                    $w->where('posts.title', 'like', "%$search%")
+                      ->orWhere('posts.content', 'like', "%$search%");
+                });
+            })
+            ->groupBy('tags.id', 'tags.name', 'tags.slug')
+            ->orderByDesc('posts_count')
+            ->orderBy('tags.name')
+            ->get();
+
         return Inertia::render('blog/Home', [
             'posts' => $posts,
+            'q' => $search,
+            'sort' => $sort ?: 'newest',
+            'facets' => [
+                'categories' => $tree,
+                'tags' => $tags,
+            ],
         ]);
     }
 
@@ -162,6 +248,7 @@ class BlogController extends Controller
         $search = $request->string('q')->toString();
         $categoryIds = $request->input('category_ids', []);
         $tagIds = $request->input('tag_ids', []);
+        $withFacets = $request->boolean('with_facets');
 
         $posts = Post::query()
             ->where('status', PostStatus::Published)
@@ -184,7 +271,87 @@ class BlogController extends Controller
             ->paginate(10)
             ->withQueryString();
 
-        return response()->json($posts);
+        if (!$withFacets) {
+            return response()->json($posts);
+        }
+
+        // Compute facets based on search only (not category/tag filters), per requirements
+        $categoryCounts = DB::table('posts')
+            ->select('category_id', DB::raw('count(*) as cnt'))
+            ->whereNotNull('category_id')
+            ->where('status', PostStatus::Published->value)
+            ->when($search, function ($q) use ($search) {
+                $q->where(function ($w) use ($search) {
+                    $w->where('title', 'like', "%$search%")
+                      ->orWhere('content', 'like', "%$search%");
+                });
+            })
+            ->groupBy('category_id')
+            ->pluck('cnt', 'category_id');
+
+        $categories = Category::query()
+            ->select(['id', 'name', 'slug', 'parent_id'])
+            ->orderBy('name')
+            ->get();
+
+        $nodes = [];
+        foreach ($categories as $cat) {
+            $nodes[$cat->id] = [
+                'id' => $cat->id,
+                'name' => $cat->name,
+                'slug' => $cat->slug,
+                'parent_id' => $cat->parent_id,
+                'count' => (int)($categoryCounts[$cat->id] ?? 0),
+                'total_count' => 0,
+                'children' => [],
+            ];
+        }
+        foreach ($nodes as $id => $_) {
+            $pid = $nodes[$id]['parent_id'] ?? null;
+            if ($pid && isset($nodes[$pid])) {
+                $nodes[$pid]['children'][] = &$nodes[$id];
+            }
+        }
+        $computeTotals = function (&$node) use (&$computeTotals) {
+            $total = (int)$node['count'];
+            foreach ($node['children'] as &$child) {
+                $total += $computeTotals($child);
+            }
+            $node['total_count'] = $total;
+            return $total;
+        };
+        $tree = [];
+        foreach ($nodes as $id => &$node) {
+            if (!$node['parent_id']) {
+                $computeTotals($node);
+                $tree[] = $node;
+            }
+        }
+
+        $tags = Tag::query()
+            ->select(['tags.id', 'tags.name', 'tags.slug'])
+            ->selectRaw('COUNT(DISTINCT posts.id) as posts_count')
+            ->join('post_tag', 'tags.id', '=', 'post_tag.tag_id')
+            ->join('posts', 'posts.id', '=', 'post_tag.post_id')
+            ->where('posts.status', PostStatus::Published->value)
+            ->when($search, function ($q) use ($search) {
+                $q->where(function ($w) use ($search) {
+                    $w->where('posts.title', 'like', "%$search%")
+                      ->orWhere('posts.content', 'like', "%$search%");
+                });
+            })
+            ->groupBy('tags.id', 'tags.name', 'tags.slug')
+            ->orderByDesc('posts_count')
+            ->orderBy('tags.name')
+            ->get();
+
+        return response()->json([
+            'posts' => $posts,
+            'facets' => [
+                'categories' => $tree,
+                'tags' => $tags,
+            ],
+        ]);
     }
 
     public function sitemap(): HttpResponse

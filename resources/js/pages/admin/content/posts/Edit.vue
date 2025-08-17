@@ -6,7 +6,7 @@ import MarkdownIt from 'markdown-it';
 import EasyMDE from 'easymde';
 import 'easymde/dist/easymde.min.css';
 import { createIcons, icons } from 'lucide';
-import { Maximize2, Minimize2, XCircle, Save as SaveIcon, PlusSquare, MinusSquare } from 'lucide-vue-next';
+import { Maximize2, Minimize2, XCircle, Save as SaveIcon, PlusSquare, MinusSquare, X as XIcon } from 'lucide-vue-next';
 import SeoPanel from './SeoPanel.vue';
 import { titleCase } from '@/utils/string';
 
@@ -42,7 +42,107 @@ const form = useForm({
     // Schema handling
     auto_schema: props.post?.auto_schema ?? true,
     schema_json: props.post?.schema_json ?? '',
+
+    // Front-end flags to inform backend about manual edits this session
+    userEditedSlug: false,
+    userEditedCanonical: false,
 });
+
+// Extend form with additional SEO/social fields dynamically
+(form as any).primary_image = props.post?.primary_image ?? '';
+(form as any).og_image_url = props.post?.og_image_url ?? props.post?.og_image ?? '';
+(form as any).twitter_image_url = props.post?.twitter_image_url ?? props.post?.twitter_image ?? '';
+(form as any).schema = props.post?.schema ?? '';
+
+// Tabs and preview modal state
+const activeTab = ref<'edit' | 'revisions'>('edit');
+const showPreviewModal = ref(false);
+function openPreview() {
+    showPreviewModal.value = true;
+}
+function closePreview() {
+    showPreviewModal.value = false;
+}
+function onPreviewKeydown(e: KeyboardEvent) {
+    if (e.key === 'Escape') {
+        e.preventDefault();
+        closePreview();
+    }
+}
+
+// Revisions state (lazy-loaded)
+const revisionsLoaded = ref(false);
+const revisionsSummary = ref<{ last?: any; count: number }>({ count: 0 });
+const revisions = ref<any[]>([]);
+const selectedRevisionIndex = ref(0);
+const selectedRevision = computed(() => revisions.value[selectedRevisionIndex.value] || null);
+const selectedRevisionHtml = computed(() => md.render((selectedRevision.value?.content ?? '') || ''));
+
+async function loadRevisionsSummary() {
+    if (!props.post?.id) return;
+    try {
+        const resp = await fetch(`/admin/content/posts/${props.post.id}/revisions/summary`, {
+            headers: { 'X-Requested-With': 'XMLHttpRequest' },
+            credentials: 'same-origin',
+        });
+        if (resp.ok) {
+            const data = await resp.json().catch(() => null);
+            if (data) {
+                revisionsSummary.value = { last: data.last ?? undefined, count: data.count ?? 0 };
+            }
+        }
+    } catch {}
+}
+
+async function loadRevisions() {
+    if (!props.post?.id || revisionsLoaded.value) return;
+    try {
+        const resp = await fetch(`/admin/content/posts/${props.post.id}/revisions`, {
+            headers: { 'X-Requested-With': 'XMLHttpRequest' },
+            credentials: 'same-origin',
+        });
+        if (resp.ok) {
+            const data = await resp.json().catch(() => null);
+            if (Array.isArray(data)) {
+                revisions.value = data;
+                selectedRevisionIndex.value = Math.max(0, data.length - 1);
+                revisionsLoaded.value = true;
+            }
+        }
+    } catch {}
+}
+
+async function restoreSelectedRevision() {
+    const rev = selectedRevision.value;
+    if (!props.post?.id || !rev?.id) return; // only actual stored revisions can be restored
+
+    const token = (document.querySelector('meta[name=\"csrf-token\"]') as HTMLMetaElement)?.content;
+    const resp = await fetch(`/admin/content/posts/${props.post.id}/revisions/${rev.id}/restore`, {
+        method: 'POST',
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest',
+            ...(token ? { 'X-CSRF-TOKEN': token } : {}),
+            'Accept': 'application/json',
+        },
+        credentials: 'same-origin',
+    });
+
+    if (resp.ok) {
+        // Reload current page to show restored content and refresh revisions
+        window.location.reload();
+    }
+}
+
+// Lazy-load revisions when tab is opened
+watch(
+    () => activeTab.value,
+    async (t) => {
+        if (t === 'revisions') {
+            await loadRevisionsSummary();
+            await loadRevisions();
+        }
+    },
+);
 
 const sidebarOpen = ref(true);
 function toggleSidebar() {
@@ -163,6 +263,8 @@ const userEditedExcerpt = ref(false);
 const userEditedCanonical = ref(false);
 const userEditedOgImage = ref(false);
 const userEditedTwitterImage = ref(false);
+const userEditedOgImageUrl = ref(false);
+const userEditedTwitterImageUrl = ref(false);
 
 // Track last auto-picked social image so user changes won't be overridden
 const lastAutoSocialImage = ref<string | null>(null);
@@ -191,43 +293,54 @@ function extractFirstImageUrl(md: string): string | null {
     return null;
 }
 
-// Build canonical URL from slug and current origin, including category/subcategory if selected
-function buildCanonical(slug: string): string {
-    const origin = window.location.origin.replace(/\/$/, '');
+// Build category path segments from current selection
+function categoryPathSegments(selectedId: number | null): string[] {
+    const segments: string[] = [];
+    if (!selectedId) return segments;
 
-    // Build category path segments based on selected category_id
-    const segments: string[] = ['blog'];
-
-    const selectedId = (form.category_id as any) ?? null;
-    if (selectedId) {
-        const roots = (props.categories as any[]) || [];
-        for (const root of roots) {
-            const rootSlug = root.slug || slugify(root.name || '');
-            if (root.id === selectedId) {
-                segments.push(rootSlug);
-                break;
-            }
-            const children = (root.children as any[]) || [];
-            const child = children.find((c) => c.id === selectedId);
-            if (child) {
-                const childSlug = child.slug || slugify(child.name || '');
-                segments.push(rootSlug, childSlug);
-                break;
-            }
+    const roots = (props.categories as any[]) || [];
+    for (const root of roots) {
+        const rootSlug = root.slug || slugify(root.name || '');
+        if (root.id === selectedId) {
+            segments.push(rootSlug);
+            break;
+        }
+        const children = (root.children as any[]) || [];
+        const child = children.find((c) => c.id === selectedId);
+        if (child) {
+            const childSlug = child.slug || slugify(child.name || '');
+            segments.push(rootSlug, childSlug);
+            break;
         }
     }
-
-    segments.push(slug);
-    return `${origin}/${segments.join('/')}`;
+    return segments;
 }
 
-// Watch title -> generate slug and canonical if not manually set
+// Build a path-style slug: category/subcategory/title-slug
+function buildPathStyleSlug(title: string): string {
+    const segs = categoryPathSegments((form.category_id as any) ?? null);
+    const t = slugify(title || '');
+    return [...segs, t].filter(Boolean).join('/');
+}
+
+// Build canonical URL using a full path slug when available
+function buildCanonical(slug: string): string {
+    const origin = window.location.origin.replace(/\/$/, '');
+    // If slug already contains '/', treat it as a full path
+    const path = slug.includes('/')
+        ? slug
+        : [...categoryPathSegments((form.category_id as any) ?? null), slug].filter(Boolean).join('/');
+
+    return `${origin}/blog/${path}`;
+}
+
+// Watch title -> generate path-style slug and canonical if not manually set
 watch(
     () => form.title,
     (val) => {
         if (!val) return;
-        if (!userEditedSlug.value && (!form.slug || form.slug.trim() === '' || form.slug === slugify(val))) {
-            const s = slugify(val);
+        if (!userEditedSlug.value) {
+            const s = buildPathStyleSlug(val);
             form.slug = s;
             if (!userEditedCanonical.value && (!form.canonical_url || form.canonical_url.trim() === '')) {
                 form.canonical_url = buildCanonical(s);
@@ -236,10 +349,14 @@ watch(
     },
 );
 
-// When category selection changes, refresh canonical if user hasn't overridden it
+// When category selection changes, refresh slug and canonical if user hasn't overridden them
 watch(
     () => form.category_id,
     () => {
+        if (!userEditedSlug.value) {
+            const titleForSlug = (form.title || '').trim() || (form.slug || '').split('/').pop() || '';
+            form.slug = buildPathStyleSlug(titleForSlug);
+        }
         if (!userEditedCanonical.value && (form.slug || '').trim() !== '') {
             form.canonical_url = buildCanonical(form.slug);
         }
@@ -269,13 +386,46 @@ watch(
     (val) => {
         const first = extractFirstImageUrl(val || '');
         if (!first) return;
+
+        // Legacy fields (keep compatibility)
         if (!userEditedOgImage.value && (!form.og_image || form.og_image === lastAutoSocialImage.value)) {
             form.og_image = first;
-            lastAutoSocialImage.value = first;
         }
         if (!userEditedTwitterImage.value && (!form.twitter_image || form.twitter_image === lastAutoSocialImage.value)) {
             form.twitter_image = first;
-            lastAutoSocialImage.value = first;
+        }
+
+        // URL override fields (new)
+        if (!userEditedOgImageUrl.value && (!(form as any).og_image_url || (form as any).og_image_url === lastAutoSocialImage.value)) {
+            (form as any).og_image_url = first;
+        }
+        if (!userEditedTwitterImageUrl.value && (!(form as any).twitter_image_url || (form as any).twitter_image_url === lastAutoSocialImage.value)) {
+            (form as any).twitter_image_url = first;
+        }
+
+        // Primary image fallback
+        if (!(form as any).primary_image) {
+            (form as any).primary_image = (form as any).og_image_url || (form as any).twitter_image_url || first;
+        }
+
+        lastAutoSocialImage.value = first;
+    },
+);
+
+// Mark URL overrides as user-edited when they diverge from auto-picked value
+watch(
+    () => (form as any).og_image_url,
+    (val) => {
+        if (val && val !== lastAutoSocialImage.value) {
+            userEditedOgImageUrl.value = true;
+        }
+    },
+);
+watch(
+    () => (form as any).twitter_image_url,
+    (val) => {
+        if (val && val !== lastAutoSocialImage.value) {
+            userEditedTwitterImageUrl.value = true;
         }
     },
 );
@@ -543,6 +693,19 @@ const previewHtml = computed(() => md.render(form.content || ''));
 
 // Redirect to index when save succeeds
 function submitForm() {
+    // Ensure fallbacks and schema set before submit
+    const first = extractFirstImageUrl(form.content || '');
+    if (!(form as any).og_image_url && !userEditedOgImageUrl.value && first) {
+        (form as any).og_image_url = first;
+    }
+    if (!(form as any).twitter_image_url && !userEditedTwitterImageUrl.value && first) {
+        (form as any).twitter_image_url = first;
+    }
+    if (!(form as any).primary_image) {
+        (form as any).primary_image = (form as any).og_image_url || (form as any).twitter_image_url || first || '';
+    }
+    (form as any).schema = schemaPreview.value;
+
     if (props.post) {
         form.put(route('admin.content.posts.update', props.post.id), {
             onSuccess: () => router.visit(route('admin.content.posts.index')),
@@ -595,8 +758,31 @@ function submitForm() {
                 </div>
             </div>
 
+            <!-- Tabs -->
+            <div class="border-b border-zinc-200 dark:border-zinc-800">
+                <nav class="-mb-px flex gap-6">
+                    <button
+                        type="button"
+                        class="border-b-2 px-2 py-2 text-sm"
+                        :class="activeTab === 'edit' ? 'border-primary text-primary' : 'border-transparent text-zinc-500 hover:text-zinc-700 dark:text-zinc-400 dark:hover:text-zinc-200'"
+                        @click="activeTab = 'edit'"
+                    >
+                        Edit Post
+                    </button>
+                    <button
+                        type="button"
+                        class="border-b-2 px-2 py-2 text-sm"
+                        :class="activeTab === 'revisions' ? 'border-primary text-primary' : 'border-transparent text-zinc-500 hover:text-zinc-700 dark:text-zinc-400 dark:hover:text-zinc-200'"
+                        @click="activeTab = 'revisions'"
+                    >
+                        Revisions
+                    </button>
+                </nav>
+            </div>
+
             <!-- Form -->
             <form
+                v-show="activeTab === 'edit'"
                 id="postEditForm"
                 :class="['grid grid-cols-1 gap-6', sidebarOpen ? 'md:grid-cols-10' : 'md:grid-cols-1']"
                 @submit.prevent="submitForm"
@@ -729,11 +915,29 @@ function submitForm() {
                         </div>
                     </div>
 
-                    <!-- Live preview -->
+                    <!-- Live preview (miniature, clickable) -->
                     <div class="rounded-lg border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-950">
                         <div class="mb-2 text-sm font-medium text-zinc-800 dark:text-zinc-200">Preview</div>
-                        <div class="blog-content preview-scale prose-sm max-h-80 overflow-auto">
-                            <div v-html="previewHtml" />
+                        <div
+                            class="group rounded-md border border-transparent p-2 transition hover:border-zinc-300 hover:bg-zinc-50 dark:hover:border-zinc-700 dark:hover:bg-zinc-900"
+                            role="button"
+                            tabindex="0"
+                            @click="openPreview"
+                            @keydown.enter.prevent="openPreview"
+                            @keydown.space.prevent="openPreview"
+                            title="Click to enlarge preview"
+                        >
+                            <div class="blog-content preview-scale prose-sm max-h-80 overflow-auto preview-clickable">
+                                <h1 v-if="form.title" class="mb-2 text-2xl font-extrabold leading-tight">
+                                    {{ form.title }}
+                                </h1>
+                                <div v-html="previewHtml" />
+                            </div>
+                            <div class="mt-2 flex items-center justify-end">
+                                <span class="inline-flex items-center gap-1 text-xs text-blue-600 underline decoration-dotted group-hover:decoration-solid dark:text-blue-400">
+                                    Open large preview
+                                </span>
+                            </div>
                         </div>
                     </div>
 
@@ -742,7 +946,7 @@ function submitForm() {
                         <label class="mb-1 block text-sm font-medium text-zinc-800 dark:text-zinc-200">Slug</label>
                         <input
                             v-model="form.slug"
-                            @input="userEditedSlug = true"
+                            @input="userEditedSlug = true; (form as any).userEditedSlug = true"
                             type="text"
                             placeholder="Slug (optional)"
                             class="w-full rounded-md border border-zinc-300 bg-white p-2 text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-400 focus:ring-2 focus:ring-zinc-500/30 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:placeholder:text-zinc-500"
@@ -767,7 +971,7 @@ function submitForm() {
                                 <label class="text-sm font-medium text-zinc-800 dark:text-zinc-200">Canonical URL</label>
                                 <input
                                     v-model="form.canonical_url"
-                                    @input="userEditedCanonical = true"
+                                    @input="userEditedCanonical = true; (form as any).userEditedCanonical = true"
                                     type="url"
                                     placeholder="https://example.com/your-post"
                                     class="rounded-md border border-zinc-300 bg-white p-2 text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-400 focus:ring-2 focus:ring-zinc-500/30 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:placeholder:text-zinc-500"
@@ -1003,6 +1207,96 @@ function submitForm() {
                 </aside>
             </form>
 
+            <!-- XL Preview Modal -->
+            <div
+                v-if="showPreviewModal"
+                class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+                role="dialog"
+                aria-modal="true"
+                @click.self="closePreview"
+                @keydown="onPreviewKeydown"
+                tabindex="0"
+            >
+                <div class="w-full max-w-5xl rounded-xl border border-zinc-200 bg-white shadow-2xl dark:border-zinc-800 dark:bg-zinc-950">
+                    <div class="flex items-center justify-between border-b border-zinc-200 p-3 dark:border-zinc-800">
+                        <h3 class="text-sm font-semibold text-zinc-900 dark:text-zinc-100">Post Preview</h3>
+                        <button
+                            type="button"
+                            class="inline-flex items-center rounded p-1 text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 focus:outline-none dark:text-zinc-300 dark:hover:bg-zinc-900 dark:hover:text-zinc-100"
+                            @click="closePreview"
+                            aria-label="Close preview"
+                            title="Close"
+                        >
+                            <XIcon class="h-5 w-5" />
+                        </button>
+                    </div>
+                    <div class="max-h-[80vh] overflow-auto p-5">
+                        <article class="blog-content prose lg:prose-lg dark:prose-invert">
+                            <h1 v-if="form.title" class="mb-3 text-3xl font-extrabold leading-tight">
+                                {{ form.title }}
+                            </h1>
+                            <div v-html="previewHtml" />
+                        </article>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Revisions Tab Content -->
+            <div v-if="activeTab === 'revisions'" class="space-y-4">
+                <div class="rounded-lg border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-950">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <div class="text-sm font-medium text-zinc-800 dark:text-zinc-200">Revision History</div>
+                            <div class="text-xs text-zinc-500 dark:text-zinc-400">
+                                <span v-if="revisionsSummary.count">{{ revisionsSummary.count }} total</span>
+                                <span v-else>Loading…</span>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <div class="text-xs text-zinc-500 dark:text-zinc-400" v-if="revisionsSummary.last">
+                                Latest: {{ revisionsSummary.last?.created_at ?? '' }}
+                            </div>
+                            <button
+                                type="button"
+                                class="inline-flex items-center rounded bg-primary px-3 py-1.5 text-xs font-medium text-white disabled:cursor-not-allowed disabled:opacity-60"
+                                @click="restoreSelectedRevision"
+                                :disabled="!revisions.length || selectedRevisionIndex >= revisions.length - 1 || !selectedRevision?.id"
+                                v-if="revisions.length"
+                                title="Restore this revision"
+                            >
+                                Restore this revision
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Slider -->
+                    <div class="mt-4">
+                        <input
+                            v-if="revisions.length > 0"
+                            type="range"
+                            :min="0"
+                            :max="Math.max(0, revisions.length - 1)"
+                            v-model.number="selectedRevisionIndex"
+                            class="w-full"
+                        />
+                        <div v-else class="text-sm text-zinc-500 dark:text-zinc-400">No revisions yet.</div>
+                        <div v-if="revisions.length" class="mt-2 text-xs text-zinc-600 dark:text-zinc-400">
+                            Showing revision {{ selectedRevisionIndex + 1 }} of {{ revisions.length }}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Revision preview -->
+                <div class="rounded-lg border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-950">
+                    <article class="blog-content prose dark:prose-invert">
+                        <h1 v-if="selectedRevision?.title" class="mb-3 text-2xl font-extrabold leading-tight">
+                            {{ selectedRevision?.title }}
+                        </h1>
+                        <div v-html="selectedRevisionHtml" />
+                    </article>
+                </div>
+            </div>
+
             <!-- Image SEO Modal -->
             <div
                 v-if="showImageMetaModal"
@@ -1182,6 +1476,11 @@ html.dark .blog-content code {
     display: flex;
     flex-wrap: wrap;
     gap: 2px;
+}
+
+/* Make miniature preview clearly clickable */
+.preview-clickable {
+    cursor: zoom-in;
 }
 :deep(.editor-toolbar a, .editor-toolbar button) {
     display: inline-flex;

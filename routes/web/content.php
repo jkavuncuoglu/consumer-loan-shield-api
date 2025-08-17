@@ -6,9 +6,16 @@ use Illuminate\Support\Facades\Route;
 Route::prefix('blog')->name('blog.')->group(function () {
     Route::get('/', [BlogController::class, 'index'])->name('index');
 
+    // Specific routes first to avoid collisions
+    Route::get('/search', [BlogController::class, 'search'])->name('search');
     Route::get('/category/{slug}', [BlogController::class, 'category'])->name('category');
     Route::get('/tag/{slug}', [BlogController::class, 'tag'])->name('tag');
-    Route::get('/search', [BlogController::class, 'search'])->name('search');
+
+    // Post show with path supporting optional category/subcategory segments
+    // Exclude reserved prefixes to avoid collisions with other routes
+    Route::get('/{path}', [BlogController::class, 'show'])
+        ->where('path', '^(?!(category|tag|search)(/|$)).+')
+        ->name('post');
 });
 
 Route::get('/sitemap.xml', [BlogController::class, 'sitemap'])->name('sitemap');

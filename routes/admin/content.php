@@ -18,6 +18,11 @@ Route::prefix('admin/content')
         Route::resource('categories', CategoriesController::class);
         Route::resource('tags', TagsController::class);
 
+        // Revisions (JSON)
+        Route::get('posts/{post}/revisions', [PostsController::class, 'revisions'])->name('posts.revisions');
+        Route::get('posts/{post}/revisions/summary', [PostsController::class, 'revisionsSummary'])->name('posts.revisions.summary');
+        Route::post('posts/{post}/revisions/{revision}/restore', [PostsController::class, 'restoreRevision'])->name('posts.revisions.restore');
+
         // Media uploads
         Route::post('images/upload', [ImageUploadController::class, 'store'])->name('images.upload');
     });

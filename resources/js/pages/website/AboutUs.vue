@@ -160,8 +160,6 @@ import Hero from '@/components/pages/Hero.vue';
         </div>
       </div>
     </section>
-
-    <FooterSection />
   </PageLayout>
 </template>
 

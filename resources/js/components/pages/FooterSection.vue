@@ -7,6 +7,7 @@
           <a href="/privacy-policy" class="hover:text-zinc-900 dark:hover:text-white">Privacy</a>
           <a href="/ccpa" class="hover:text-zinc-900 dark:hover:text-white">CCPA</a>
           <a href="/terms-of-service" class="hover:text-zinc-900 dark:hover:text-white">Terms</a>
+          <a href="/legal-disclaimer" class="hover:text-zinc-900 dark:hover:text-white">Legal Disclaimer</a>
           <a href="/affiliate-disclosure" class="hover:text-zinc-900 dark:hover:text-white">Affiliate Disclosure</a>
       </div>
     </div>

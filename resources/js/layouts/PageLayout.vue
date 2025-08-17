@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import PageHeader from '@/layouts/page/PageHeaderLayout.vue';
-import PageFooter from '@/layouts/page/PageFooterLayout.vue';
 import ScrollUp from '@/components/ScrollUp.vue';
 import type { BreadcrumbItemType } from '@/types';
+import FooterSection from '@/components/pages/FooterSection.vue';
 
 interface Props {
     breadcrumbs?: BreadcrumbItemType[];
@@ -20,5 +20,5 @@ const props = withDefaults(defineProps<Props>(), {
     <PageHeader :breadcrumbs="breadcrumbs" :fixed="props.headerFixed" />
     <slot />
     <ScrollUp />
-    <PageFooter />
+    <FooterSection />
 </template>

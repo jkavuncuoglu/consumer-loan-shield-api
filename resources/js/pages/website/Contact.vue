@@ -168,7 +168,5 @@ async function onSubmit() {
         </div>
       </div>
     </section>
-
-    <FooterSection />
   </PageLayout>
 </template>

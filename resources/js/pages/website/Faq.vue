@@ -12,6 +12,5 @@ import FooterSection from '@/components/pages/FooterSection.vue';
 
   <PageLayout>
     <FaqSection />
-    <FooterSection />
   </PageLayout>
 </template>

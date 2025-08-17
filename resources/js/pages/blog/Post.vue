@@ -4,9 +4,11 @@ import BlogLayout from '@/layouts/BlogLayout.vue';
 import AuthorCard from '@/components/blog/AuthorCard.vue';
 import MarkdownIt from 'markdown-it';
 import { Link } from '@inertiajs/vue3';
+import CommentsSection from '@/pages/blog/components/CommentsSection.vue';
 
 const props = defineProps<{
     post: {
+        slug: string;
         title: string;
         author: { name?: string; first_name?: string; last_name?: string; avatar?: string | null; bio?: string | null; title?: string | null };
         published_at: string;
@@ -280,7 +282,10 @@ watch(activeId, (id) => {
             <h1 ref="mainTitleEl" class="mb-6 text-4xl font-bold tracking-tight md:text-5xl">
                 {{ post.title }}
             </h1>
-
+            <p class="-mt-4 mb-6 text-xs text-gray-500 dark:text-gray-400">
+                This content is for educational purposes only and is not financial or legal advice —
+                <Link href="/legal-disclaimer" class="underline">read the full disclaimer</Link>.
+            </p>
             <div class="mb-8 flex flex-wrap items-center gap-3 text-sm text-gray-600 dark:text-gray-400">
                 <span>{{ post.author.first_name }} {{ post.author.last_name }}</span><span>·</span>
                 <span>{{ formatDate(post.published_at) }}</span><span>·</span>
@@ -306,6 +311,10 @@ watch(activeId, (id) => {
                     <section class="mt-12 border-t border-gray-200 pt-8 dark:border-gray-800">
                         <h3 class="mb-4 text-lg font-semibold">About the author</h3>
                         <AuthorCard :author="post.author" />
+                    </section>
+
+                    <section class="mt-12">
+                        <CommentsSection :postSlug="post.slug" />
                     </section>
                 </div>
 

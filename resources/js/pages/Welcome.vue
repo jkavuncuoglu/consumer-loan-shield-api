@@ -101,9 +101,6 @@ import TopStoriesRail from '@/pages/blog/components/TopStoriesRail.vue';
 
         <!-- Top Stories -->
         <TopStoriesRail :posts="[]" />
-
-        <!-- Footer -->
-        <FooterSection />
     </PageLayout>
 </template>
 

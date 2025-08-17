@@ -4,6 +4,8 @@ import type { BreadcrumbItemType } from '@/types';
 import { Link } from '@inertiajs/vue3';
 import { ref } from 'vue';
 
+import { HomeIcon } from 'lucide-vue-next';
+
 interface Props {
     breadcrumbs?: BreadcrumbItemType[];
 }
@@ -38,6 +40,9 @@ const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
             </div>
 
             <nav class="hidden items-center gap-6 text-sm md:flex">
+                <Link href="/" class="text-zinc-700 hover:text-zinc-900 dark:text-zinc-300 dark:hover:text-white">
+                    <HomeIcon class="h-4 w-4" />
+                </Link>
                 <Link href="/analyze" class="text-zinc-700 hover:text-zinc-900 dark:text-zinc-300 dark:hover:text-white">Analyze</Link>
                 <Link href="/faq" class="text-zinc-700 hover:text-zinc-900 dark:text-zinc-300 dark:hover:text-white">FAQ</Link>
                 <Link href="/blog" class="text-zinc-700 hover:text-zinc-900 dark:text-zinc-300 dark:hover:text-white">Blog</Link>

@@ -31,6 +31,13 @@ Route::get('/pricing', function () {
     return Inertia::render('website/Pricing');
 })->name('pricing');
 
+// Comment Guidelines static page
+Route::get('/comment-guidelines', function () {
+    return Inertia::render('website/CommentGuidelines', [
+        'snippet' => "Be respectful, stay on topic, avoid profanity or hate speech, and don’t post links or ads. We moderate for safety and quality.",
+    ]);
+})->name('comment-guidelines');
+
 Route::get('/about-us', function () {
     return Inertia::render('website/AboutUs');
 })->name('about');
@@ -67,6 +74,10 @@ Route::get('/ccpa', function () {
 Route::get('/affiliate-disclosure', function () {
     return Inertia::render('legal/AffiliateDisclosure');
 })->name('affiliate-disclosure');
+
+Route::get('/legal-disclaimer', function () {
+    return Inertia::render('legal/Disclaimer');
+})->name('legal-disclaimer');
 
 Route::get('dashboard', function () {
     return Inertia::render('application/Dashboard');

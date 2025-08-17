@@ -3,16 +3,21 @@
 namespace App\Domains\Content\Models;
 
 use App\Domains\Content\Enums\PostStatus;
+use App\Domains\Users\Models\User;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Spatie\MediaLibrary\InteractsWithMedia;
+use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
 class Post extends Model
 {
-    use HasFactory, SoftDeletes;
+    use HasFactory;
+    use SoftDeletes;
+    use InteractsWithMedia;
 
     protected $fillable = [
         'title',
@@ -53,6 +58,14 @@ class Post extends Model
 
     public function author(): BelongsTo
     {
-        return $this->belongsTo(\App\Domains\Users\Models\User::class, 'author_id');
+        return $this->belongsTo(User::class, 'author_id');
+    }
+
+    public function registerMediaConversions(Media|null $media = null): void
+    {
+        $this->addMediaConversion('thumb')
+            ->width(368)
+            ->height(232)
+            ->sharpen(10);
     }
 }

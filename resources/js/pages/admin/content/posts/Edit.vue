@@ -249,6 +249,9 @@ function confirmImageMeta() {
 
     cm.replaceSelection(finalInsert);
 
+    // Ensure the inserted image is captured by media library
+    ensureInLibrary(imageMetaUrl.value);
+
     // Reset modal
     showImageMetaModal.value = false;
     imageMetaUrl.value = null;
@@ -300,6 +303,36 @@ function refreshAllContentImages() {
 }
 watch(() => form.content, () => refreshAllContentImages());
 onMounted(() => refreshAllContentImages());
+
+// --- Import any pasted/typed image URLs into media library ---
+const importedUrls = new Set<string>();
+async function ensureInLibrary(url: string | null | undefined) {
+    const u = (url || '').trim();
+    if (!u || importedUrls.has(u)) return;
+    try {
+        const token = (document.querySelector('meta[name="csrf-token"]') as HTMLMetaElement)?.content;
+        const resp = await fetch('/admin/media/import', {
+            method: 'POST',
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest',
+                'Content-Type': 'application/json',
+                ...(token ? { 'X-CSRF-TOKEN': token } : {}),
+            },
+            credentials: 'same-origin',
+            body: JSON.stringify({ url: u }),
+        });
+        if (resp.ok) {
+            importedUrls.add(u);
+        }
+    } catch {
+        // swallow - non-blocking UX
+    }
+}
+
+// Watch individual image fields for auto-import
+watch(() => (form as any).primary_image, (v) => ensureInLibrary(v));
+watch(() => (form as any).og_image_url ?? (form as any).og_image, (v) => ensureInLibrary(v));
+watch(() => (form as any).twitter_image_url ?? (form as any).twitter_image, (v) => ensureInLibrary(v));
 
 function openImagePicker(target: 'primary' | 'og' | 'twitter') {
     imagePickerTarget.value = target;

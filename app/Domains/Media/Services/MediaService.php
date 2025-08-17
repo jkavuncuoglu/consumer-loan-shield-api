@@ -3,12 +3,14 @@
 namespace App\Domains\Media\Services;
 
 use App\Domains\Media\Models\MediaItem;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Spatie\ImageOptimizer\OptimizerChainFactory;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
+use GuzzleHttp\Client;
 
 class MediaService
 {
@@ -165,7 +167,67 @@ class MediaService
         return $this->details($item);
     }
 
-    public function delete(MediaItem $item)
+    /**
+     * Import a remote file by URL into the media library.
+     *
+     * @param string $url
+     * @param string|null $title
+     * @param string $collection
+     * @return array{id:int, url:string, collection:string, disk:string, mime_type:string|null, size:int}
+     */
+    public function importFromUrl(string $url, ?string $title = null, string $collection = 'uploads'): array
+    {
+        $parts = parse_url($url);
+        if (!$parts || !isset($parts['scheme']) || !in_array(strtolower($parts['scheme']), ['http', 'https'], true)) {
+            throw new \InvalidArgumentException('Invalid URL');
+        }
+
+        $client = new Client([
+            'http_errors' => false,
+            'timeout' => 30,
+        ]);
+
+        $resp = $client->get($url, ['stream' => true]);
+        if ($resp->getStatusCode() !== 200) {
+            throw new \RuntimeException('Failed to download file');
+        }
+
+        $mime = $resp->getHeaderLine('Content-Type') ?: null;
+
+        // derive filename
+        $pathName = isset($parts['path']) ? basename($parts['path']) : 'image';
+        $baseName = pathinfo($pathName, PATHINFO_FILENAME) ?: 'image';
+        $extFromPath = strtolower((string) pathinfo($pathName, PATHINFO_EXTENSION));
+        $extFromMime = match ($mime) {
+            'image/jpeg', 'image/jpg' => 'jpg',
+            'image/png' => 'png',
+            'image/gif' => 'gif',
+            'image/webp' => 'webp',
+            'image/svg+xml' => 'svg',
+            default => $extFromPath ?: 'bin',
+        };
+        $slug = $this->buildName($title ?: $baseName);
+        $originalName = $slug . '.' . $extFromMime;
+
+        // Save to temp file
+        $tmp = tempnam(sys_get_temp_dir(), 'imprt_') ?: (sys_get_temp_dir().'/imprt_'.uniqid());
+        $body = $resp->getBody();
+        $stream = fopen($tmp, 'wb');
+        while (!$body->eof()) {
+            fwrite($stream, $body->read(8192));
+        }
+        fclose($stream);
+
+        // Wrap as UploadedFile for reuse of upload()
+        $uploaded = new UploadedFile($tmp, $originalName, $mime, null, true);
+        try {
+            return $this->upload($uploaded, $title ?: $baseName, $collection);
+        } finally {
+            @unlink($tmp);
+        }
+    }
+
+    public function delete(MediaItem $item): JsonResponse
     {
         if ($item) {
             try {

@@ -11,6 +11,10 @@ Route::prefix('admin/media')
         Route::get('/', [MediaController::class, 'index'])->name('index');
         Route::post('/', [MediaController::class, 'store'])->name('store');
 
+        // JSON list for pickers and import by URL
+        Route::get('/json', [MediaController::class, 'list'])->name('list');
+        Route::post('/import', [MediaController::class, 'import'])->name('import');
+
         Route::get('/{media}', [MediaController::class, 'show'])->name('show');
         Route::patch('/{media}', [MediaController::class, 'update'])->name('update');
         Route::post('/{media}/rename', [MediaController::class, 'rename'])->name('rename');

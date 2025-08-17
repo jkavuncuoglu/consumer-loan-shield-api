@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\CarController;
 use App\Http\Controllers\Api\LoanController;
 use App\Http\Controllers\Api\CarValueController;
 use App\Http\Controllers\Api\ServiceRecallController;
+use App\Domains\CallToAction\Http\Controllers\Api\CtaTrackingController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -60,3 +61,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('service-recalls/unresolved', [ServiceRecallController::class, 'getUnresolved']);
     Route::get('service-recalls/by-severity', [ServiceRecallController::class, 'getBySeverity']);
 });
+
+// CTA tracking (public; uses settings to allow/deny)
+Route::post('/ctas/{ctaId}/impression', [CtaTrackingController::class, 'impression']);
+Route::post('/ctas/{ctaId}/click', [CtaTrackingController::class, 'click']);

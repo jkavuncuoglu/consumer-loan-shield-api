@@ -19,6 +19,7 @@ const mainNavItems: NavItem[] = [
       { title: 'Posts', href: '/admin/content/posts' },
       { title: 'Categories', href: '/admin/content/categories' },
       { title: 'Tags', href: '/admin/content/tags' },
+      { title: 'CTAs', href: '/admin/content/ctas' },
     ],
   },
   { title: 'Media', href: '/admin/media', icon: ImageIcon },

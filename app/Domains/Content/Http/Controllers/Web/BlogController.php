@@ -6,6 +6,8 @@ use App\Domains\Content\Enums\PostStatus;
 use App\Domains\Content\Models\Category;
 use App\Domains\Content\Models\Post;
 use App\Domains\Content\Models\Tag;
+use App\Domains\CallToAction\Application\Services\CtaService;
+use App\Domains\CallToAction\Infrastructure\Repositories\SettingsRepository as CtaSettingsRepository;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response as HttpResponse;
@@ -132,6 +134,47 @@ class BlogController extends Controller
         // Track visit
         $post->incrementVisits();
 
+        // CTA logic
+        $ctaService = app(CtaService::class);
+        $ctaSettings = app(CtaSettingsRepository::class)->getAll();
+        $placeholders = $ctaService->extractPlaceholders($post->content ?? '');
+        $manualCtas = [];
+        $autoByPosition = ['top' => null, 'middle' => null, 'bottom' => null];
+        if (!empty($placeholders)) {
+            $manual = $ctaService->resolvePlaceholders($placeholders);
+            $manualCtas = array_map(function ($cta) {
+                return [
+                    'id' => $cta->id,
+                    'slug' => $cta->slug,
+                    'title' => $cta->title,
+                    'description' => $cta->description,
+                    'type' => $cta->type,
+                    'cta_text' => $cta->cta_text,
+                    'cta_url' => $cta->cta_url,
+                    'image' => $cta->image,
+                    'position' => $cta->position,
+                    'priority' => $cta->priority,
+                ];
+            }, $manual);
+        } elseif (!empty($ctaSettings['auto_inject_enabled'])) {
+            $auto = $ctaService->autoForPost($post, (int)($ctaSettings['max_per_post'] ?? 3));
+            foreach (['top','middle','bottom'] as $pos) {
+                $cta = $auto[$pos] ?? null;
+                $autoByPosition[$pos] = $cta ? [
+                    'id' => $cta->id,
+                    'slug' => $cta->slug,
+                    'title' => $cta->title,
+                    'description' => $cta->description,
+                    'type' => $cta->type,
+                    'cta_text' => $cta->cta_text,
+                    'cta_url' => $cta->cta_url,
+                    'image' => $cta->image,
+                    'position' => $cta->position,
+                    'priority' => $cta->priority,
+                ] : null;
+            }
+        }
+
         // Top 3 related posts in the same category ordered by visits (desc)
         $driver = DB::connection()->getDriverName();
         $jsonVisits = $driver === 'pgsql'
@@ -150,6 +193,12 @@ class BlogController extends Controller
         return Inertia::render('blog/Post', [
             'post' => $post,
             'related' => $related,
+            'cta' => [
+                'settings' => $ctaSettings,
+                'manual' => $manualCtas,
+                'manualKeys' => $placeholders,
+                'autoByPosition' => $autoByPosition,
+            ],
         ]);
     }
 

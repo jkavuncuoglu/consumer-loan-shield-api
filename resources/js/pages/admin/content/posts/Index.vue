@@ -39,7 +39,7 @@ interface Props {
 const props = defineProps<Props>();
 
 function previewFor(p: Post): string | null {
-    return (p.og_image as string) ?? (p.image as string) ?? (p.cover_image as string) ?? null;
+    return (p.primary_image as string) ?? (p.og_image as string) ?? (p.cover_image as string) ?? null;
 }
 </script>
 

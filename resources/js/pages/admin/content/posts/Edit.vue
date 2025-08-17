@@ -31,6 +31,8 @@ const form = useForm({
 
     // SEO fields
     canonical_url: props.post?.canonical_url ?? '',
+    meta_title: props.post?.meta_title ?? props.post?.title ?? '',
+    meta_keywords: props.post?.meta_keywords ?? '',
     meta_description: props.post?.meta_description ?? props.post?.excerpt ?? '',
     og_title: props.post?.og_title ?? props.post?.title ?? '',
     og_description: props.post?.og_description ?? props.post?.excerpt ?? '',
@@ -464,6 +466,8 @@ const userEditedExcerpt = ref(false);
 const userEditedCanonical = ref(false);
 const userEditedOgImageUrl = ref(false);
 const userEditedTwitterImageUrl = ref(false);
+const userEditedMetaTitle = ref(false);
+const userEditedMetaKeywords = ref(false);
 
 // Track last auto-picked social image so user changes won't be overridden
 const lastAutoSocialImage = ref<string | null>(null);
@@ -491,6 +495,78 @@ function extractFirstImageUrl(md: string): string | null {
     }
     return null;
 }
+
+// SEO helpers: keywords and meta title normalization
+const STOP_WORDS = new Set([
+    'a','an','and','are','as','at','be','but','by','for','if','in','into','is','it','no','not','of','on','or','s','such','t','that','the','their','then','there','these','they','this','to','was','will','with','your','our','from','you','we','us','how','what','why','when','where'
+]);
+
+function deriveKeywordsFromTitle(title: string): string {
+    const words = (title || '')
+        .toLowerCase()
+        .split(/[^a-z0-9]+/)
+        .map((w) => w.trim())
+        .filter((w) => w.length >= 3 && !STOP_WORDS.has(w));
+    const dedup: string[] = [];
+    const seen = new Set<string>();
+    for (const w of words) {
+        if (!seen.has(w)) {
+            dedup.push(w);
+            seen.add(w);
+        }
+    }
+    // Limit to 8-10 keywords
+    return dedup.slice(0, 10).join(', ');
+}
+
+function normalizeKeywords(input: string): string {
+    const parts = (input || '')
+        .split(',')
+        .map((p) => p.trim())
+        .filter(Boolean);
+    const out: string[] = [];
+    const seen = new Set<string>();
+    for (const p of parts) {
+        const key = p.toLowerCase();
+        if (!seen.has(key)) {
+            out.push(p);
+            seen.add(key);
+        }
+        if (out.length >= 10) break;
+    }
+    let result = out.join(', ');
+    if (result.length > 255) {
+        // Trim to last comma under 255
+        result = result.substring(0, 255);
+        const lastComma = result.lastIndexOf(',');
+        if (lastComma > 0) result = result.substring(0, lastComma);
+    }
+    return result;
+}
+
+// SEO computed helpers for UI
+const metaTitleLen = computed(() => (form.meta_title || '').trim().length);
+const metaTitleStatus = computed(() => {
+    const l = metaTitleLen.value;
+    if (l === 0) return 'empty';
+    if (l < 30) return 'short';
+    if (l <= 60) return 'good';
+    return 'long';
+});
+
+const keywordsCount = computed(() => {
+    const parts = (form.meta_keywords || '')
+        .split(',')
+        .map((p) => p.trim())
+        .filter(Boolean);
+    return parts.length;
+});
+const keywordsStatus = computed(() => {
+    const c = keywordsCount.value;
+    if (c === 0) return 'empty';
+    if (c > 10) return 'too_many';
+    return 'good';
+});
 
 // Build category path segments from current selection
 function categoryPathSegments(selectedId: number | null): string[] {
@@ -533,7 +609,7 @@ function buildCanonical(slug: string): string {
     return `${origin}/blog/${path}`;
 }
 
-// Watch title -> generate path-style slug and canonical if not manually set
+// Watch title -> generate path-style slug and canonical if not manually set, and prefill meta fields
 watch(
     () => form.title,
     (val) => {
@@ -544,6 +620,13 @@ watch(
             if (!userEditedCanonical.value && (!form.canonical_url || form.canonical_url.trim() === '')) {
                 form.canonical_url = buildCanonical(s);
             }
+        }
+        // Prefill meta title and keywords if not edited by user
+        if (!userEditedMetaTitle.value && (!form.meta_title || form.meta_title.trim() === '')) {
+            form.meta_title = String(val).trim().substring(0, 60);
+        }
+        if (!userEditedMetaKeywords.value && (!form.meta_keywords || form.meta_keywords.trim() === '')) {
+            form.meta_keywords = deriveKeywordsFromTitle(String(val));
         }
     },
 );
@@ -898,6 +981,19 @@ function submitForm() {
         form.primary_image = first;
     }
 
+    // Ensure SEO essentials are filled with best-practice fallbacks
+    const titleStr = String(form.title || '').trim();
+    if (!form.meta_title || form.meta_title.trim() === '') {
+        form.meta_title = titleStr.substring(0, 60);
+    } else {
+        form.meta_title = form.meta_title.trim().substring(0, 60);
+    }
+    if (!form.meta_keywords || form.meta_keywords.trim() === '') {
+        form.meta_keywords = normalizeKeywords(deriveKeywordsFromTitle(titleStr));
+    } else {
+        form.meta_keywords = normalizeKeywords(form.meta_keywords);
+    }
+
     (form as any).schema = schemaPreview.value;
 
     if (props.post) {
@@ -1037,6 +1133,45 @@ function submitForm() {
                                         class="rounded-md border border-zinc-300 bg-white p-2 text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-400 focus:ring-2 focus:ring-zinc-500/30 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:placeholder:text-zinc-500"
                                     />
                                     <p class="text-xs text-zinc-500 dark:text-zinc-400">Preferred URL for search engines.</p>
+                                </div>
+
+                                <!-- Meta Title -->
+                                <div class="flex flex-col gap-2">
+                                    <label class="text-sm font-medium text-zinc-800 dark:text-zinc-200">Meta Title</label>
+                                    <input
+                                        v-model="form.meta_title"
+                                        @input="userEditedMetaTitle = true"
+                                        type="text"
+                                        maxlength="70"
+                                        placeholder="SEO title shown in SERPs (aim for 30–60 characters)."
+                                        class="rounded-md border border-zinc-300 bg-white p-2 text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-400 focus:ring-2 focus:ring-zinc-500/30 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:placeholder:text-zinc-500"
+                                    />
+                                    <div class="flex justify-between text-xs" :class="metaTitleStatus === 'good' ? 'text-zinc-500 dark:text-zinc-400' : 'text-amber-600'">
+                                        <span>
+                                            {{ metaTitleStatus === 'empty' ? 'Provide a clear, unique title.' : metaTitleStatus === 'short' ? 'Title may be too short.' : metaTitleStatus === 'long' ? 'Title may be truncated in search results.' : 'Looks good.' }}
+                                        </span>
+                                        <span>{{ metaTitleLen }}/60</span>
+                                    </div>
+                                </div>
+
+                                <!-- Meta Keywords -->
+                                <div class="flex flex-col gap-2">
+                                    <label class="text-sm font-medium text-zinc-800 dark:text-zinc-200">Meta Keywords</label>
+                                    <input
+                                        v-model="form.meta_keywords"
+                                        @input="userEditedMetaKeywords = true"
+                                        @blur="form.meta_keywords = normalizeKeywords(form.meta_keywords || '')"
+                                        type="text"
+                                        maxlength="255"
+                                        placeholder="Comma-separated keywords (1–10)."
+                                        class="rounded-md border border-zinc-300 bg-white p-2 text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-400 focus:ring-2 focus:ring-zinc-500/30 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:placeholder:text-zinc-500"
+                                    />
+                                    <div class="flex justify-between text-xs" :class="keywordsStatus === 'good' ? 'text-zinc-500 dark:text-zinc-400' : 'text-amber-600'">
+                                        <span>
+                                            {{ keywordsStatus === 'empty' ? 'Add 1–10 relevant keywords separated by commas.' : keywordsStatus === 'too_many' ? 'Limit keywords to 10 for clarity.' : 'Looks good.' }}
+                                        </span>
+                                        <span>{{ keywordsCount }} keyword{{ keywordsCount === 1 ? '' : 's' }}</span>
+                                    </div>
                                 </div>
 
                                 <div class="flex flex-col gap-2">

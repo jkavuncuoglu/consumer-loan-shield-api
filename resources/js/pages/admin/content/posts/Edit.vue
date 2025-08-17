@@ -8,6 +8,7 @@ import 'easymde/dist/easymde.min.css';
 import { createIcons, icons } from 'lucide';
 import { Maximize2, Minimize2, XCircle, Save as SaveIcon, PlusSquare, MinusSquare, X as XIcon } from 'lucide-vue-next';
 import SeoPanel from './SeoPanel.vue';
+import ImagePreviewCard from '@/components/admin/ImagePreviewCard.vue';
 import { titleCase } from '@/utils/string';
 
 const props = defineProps<{
@@ -33,11 +34,9 @@ const form = useForm({
     meta_description: props.post?.meta_description ?? props.post?.excerpt ?? '',
     og_title: props.post?.og_title ?? props.post?.title ?? '',
     og_description: props.post?.og_description ?? props.post?.excerpt ?? '',
-    og_image: props.post?.og_image ?? '',
     twitter_card: props.post?.twitter_card ?? 'summary_large_image',
     twitter_title: props.post?.twitter_title ?? props.post?.title ?? '',
     twitter_description: props.post?.twitter_description ?? props.post?.excerpt ?? '',
-    twitter_image: props.post?.twitter_image ?? '',
 
     // Schema handling
     auto_schema: props.post?.auto_schema ?? true,
@@ -255,14 +254,179 @@ function confirmImageMeta() {
     imageMetaUrl.value = null;
 }
 
+/* ---------- Primary / Social Image Picker ---------- */
+
+// Manual override for primary image selection
+const userEditedPrimaryImage = ref(false);
+
+// Picker modal state
+const imagePickerOpen = ref(false);
+const imagePickerTarget = ref<'primary' | 'og' | 'twitter'>('primary');
+const allContentImages = ref<string[]>([]);
+const pickerVisibleImages = ref<string[]>([]);
+const pickerPage = ref(1);
+const pickerPageSize = 24;
+const pickerContainerRef = ref<HTMLElement | null>(null);
+const recentlyAddedUrl = ref<string | null>(null);
+
+// Extract all image URLs from Markdown or embedded HTML
+function extractAllImageUrlsFromContent(mdText: string): string[] {
+    const urls: string[] = [];
+    if (!mdText) return urls;
+    // Markdown images: ![alt](url "title")
+    const mdRe = /!\[[^\]]*]\((\S+?)(?:\s+"[^"]*")?\)/g;
+    let m: RegExpExecArray | null;
+    while ((m = mdRe.exec(mdText)) !== null) {
+        if (m[1]) urls.push(m[1].replace(/[),]+$/, ''));
+    }
+    // HTML <img src="...">
+    const htmlRe = /<img[^>]+src=['"]([^'"]+)['"][^>]*>/gi;
+    let h: RegExpExecArray | null;
+    while ((h = htmlRe.exec(mdText)) !== null) {
+        if (h[1]) urls.push(h[1]);
+    }
+    // Deduplicate preserving order
+    const seen = new Set<string>();
+    const unique = urls.filter((u) => {
+        if (seen.has(u)) return false;
+        seen.add(u);
+        return true;
+    });
+    return unique;
+}
+
+function refreshAllContentImages() {
+    allContentImages.value = extractAllImageUrlsFromContent(form.content || '');
+}
+watch(() => form.content, () => refreshAllContentImages());
+onMounted(() => refreshAllContentImages());
+
+function openImagePicker(target: 'primary' | 'og' | 'twitter') {
+    imagePickerTarget.value = target;
+    pickerPage.value = 1;
+
+    // Ensure current selection appears in list
+    const current =
+        target === 'primary'
+            ? (form as any).primary_image
+            : target === 'og'
+            ? (form as any).og_image_url
+            : (form as any).twitter_image_url;
+
+    const base = extractAllImageUrlsFromContent(form.content || '');
+    const list = current && current.length ? [current, ...base] : base.slice();
+    // Dedup
+    const seen = new Set<string>();
+    const unique = list.filter((u) => {
+        if (seen.has(u)) return false;
+        seen.add(u);
+        return true;
+    });
+
+    allContentImages.value = unique;
+    pickerVisibleImages.value = unique.slice(0, pickerPageSize);
+    imagePickerOpen.value = true;
+
+    // After open, attach scroll listener for infinite scroll
+    setTimeout(() => {
+        const el = pickerContainerRef.value;
+        if (!el) return;
+        el.onscroll = () => {
+            if (el.scrollTop + el.clientHeight >= el.scrollHeight - 100) {
+                // near bottom, load next page
+                const next = pickerPage.value + 1;
+                const end = next * pickerPageSize;
+                if (pickerVisibleImages.value.length < allContentImages.value.length) {
+                    pickerPage.value = next;
+                    pickerVisibleImages.value = allContentImages.value.slice(0, end);
+                }
+            }
+        };
+        // Scroll to recently added if any
+        if (recentlyAddedUrl.value) {
+            const item = el.querySelector<HTMLElement>(`[data-url="${CSS.escape(recentlyAddedUrl.value)}"]`);
+            if (item) item.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+    }, 0);
+}
+
+function closeImagePicker() {
+    imagePickerOpen.value = false;
+}
+
+function choosePickerImage(url: string) {
+    if (!url) return;
+    if (imagePickerTarget.value === 'primary') {
+        (form as any).primary_image = url;
+        userEditedPrimaryImage.value = true;
+    } else if (imagePickerTarget.value === 'og') {
+        (form as any).og_image_url = url;
+        userEditedOgImageUrl.value = true;
+    } else {
+        (form as any).twitter_image_url = url;
+        userEditedTwitterImageUrl.value = true;
+    }
+    closeImagePicker();
+}
+
+async function uploadCustomPickerImage() {
+    const picker = document.createElement('input');
+    picker.type = 'file';
+    picker.accept = 'image/*';
+    picker.onchange = async () => {
+        const file = picker.files?.[0];
+        if (!file) return;
+
+        const fd = new FormData();
+        fd.append('image', file);
+        const token = (document.querySelector('meta[name="csrf-token"]') as HTMLMetaElement)?.content;
+
+        const resp = await fetch('/admin/content/images/upload', {
+            method: 'POST',
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest',
+                ...(token ? { 'X-CSRF-TOKEN': token } : {}),
+            },
+            body: fd,
+            credentials: 'same-origin',
+        });
+
+        if (!resp.ok) return;
+        const data = await resp.json().catch(() => null);
+        const url = data?.url;
+        if (!url) return;
+
+        // Prepend to lists and remember to scroll to it
+        recentlyAddedUrl.value = url;
+
+        // Ensure the image appears in the master and visible lists
+        const base = allContentImages.value.slice();
+        if (!base.includes(url)) base.unshift(url);
+        allContentImages.value = base;
+
+        // Expand visible set if needed
+        const alreadyVisible = pickerVisibleImages.value.includes(url);
+        if (!alreadyVisible) {
+            pickerVisibleImages.value = [url, ...pickerVisibleImages.value];
+        }
+
+        // Scroll into view once rendered
+        setTimeout(() => {
+            const el = pickerContainerRef.value;
+            if (!el) return;
+            const item = el.querySelector<HTMLElement>(`[data-url="${CSS.escape(url)}"]`);
+            if (item) item.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }, 50);
+    };
+    picker.click();
+}
+
 /* ---------- Auto generation & schema preview ---------- */
 
 // Manual override flags
 const userEditedSlug = ref(false);
 const userEditedExcerpt = ref(false);
 const userEditedCanonical = ref(false);
-const userEditedOgImage = ref(false);
-const userEditedTwitterImage = ref(false);
 const userEditedOgImageUrl = ref(false);
 const userEditedTwitterImageUrl = ref(false);
 
@@ -380,32 +544,32 @@ watch(
     },
 );
 
-// Watch content -> auto-pick first image as social preview if fields empty / unchanged and not manually edited
+// Watch content -> auto-pick first image only if the field has not been set yet and not manually overridden
 watch(
     () => form.content,
     (val) => {
         const first = extractFirstImageUrl(val || '');
         if (!first) return;
 
-        // Legacy fields (keep compatibility)
-        if (!userEditedOgImage.value && (!form.og_image || form.og_image === lastAutoSocialImage.value)) {
-            form.og_image = first;
-        }
-        if (!userEditedTwitterImage.value && (!form.twitter_image || form.twitter_image === lastAutoSocialImage.value)) {
-            form.twitter_image = first;
-        }
-
-        // URL override fields (new)
-        if (!userEditedOgImageUrl.value && (!(form as any).og_image_url || (form as any).og_image_url === lastAutoSocialImage.value)) {
+        // URL override fields — only set if empty
+        if (!userEditedOgImageUrl.value && !(form as any).og_image_url) {
             (form as any).og_image_url = first;
         }
-        if (!userEditedTwitterImageUrl.value && (!(form as any).twitter_image_url || (form as any).twitter_image_url === lastAutoSocialImage.value)) {
+        if (!userEditedTwitterImageUrl.value && !(form as any).twitter_image_url) {
             (form as any).twitter_image_url = first;
         }
 
-        // Primary image fallback
-        if (!(form as any).primary_image) {
-            (form as any).primary_image = (form as any).og_image_url || (form as any).twitter_image_url || first;
+        // Primary image default from first image — only if empty
+        if (!userEditedPrimaryImage.value && !(form as any).primary_image) {
+            (form as any).primary_image = first;
+
+            // Align social previews only if they are still unset
+            if (!userEditedOgImageUrl.value && !(form as any).og_image_url) {
+                (form as any).og_image_url = first;
+            }
+            if (!userEditedTwitterImageUrl.value && !(form as any).twitter_image_url) {
+                (form as any).twitter_image_url = first;
+            }
         }
 
         lastAutoSocialImage.value = first;
@@ -432,7 +596,8 @@ watch(
 
 // Schema.org BlogPosting preview
 const schemaPreview = computed(() => {
-    const image = form.og_image || form.twitter_image || extractFirstImageUrl(form.content || '') || null;
+    const imgPrimary = (form as any).primary_image;
+    const image = imgPrimary || (form as any).og_image_url || (form as any).twitter_image_url || extractFirstImageUrl(form.content || '') || null;
     const url = form.canonical_url || (form.slug ? buildCanonical(form.slug) : null);
     const obj: any = {
         '@context': 'https://schema.org',
@@ -466,8 +631,8 @@ async function copySchema() {
 function useFirstImageForSocial() {
     const first = extractFirstImageUrl(form.content || '');
     if (!first) return;
-    form.og_image = first;
-    form.twitter_image = first;
+    (form as any).og_image_url = first;
+    (form as any).twitter_image_url = first;
     lastAutoSocialImage.value = first;
 }
 
@@ -797,6 +962,18 @@ function submitForm() {
                             class="w-full rounded-md border border-zinc-300 bg-white p-3 text-lg font-semibold text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-400 focus:ring-2 focus:ring-zinc-500/30 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:placeholder:text-zinc-500"
                         />
 
+                        <!-- Slug -->
+                        <div class="rounded-lg border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-950">
+                            <label class="mb-1 block text-sm font-medium text-zinc-800 dark:text-zinc-200">Slug</label>
+                            <input
+                                v-model="form.slug"
+                                @input="userEditedSlug = true; (form as any).userEditedSlug = true"
+                                type="text"
+                                placeholder="Slug (optional)"
+                                class="w-full rounded-md border border-zinc-300 bg-white p-2 text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-400 focus:ring-2 focus:ring-zinc-500/30 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:placeholder:text-zinc-500"
+                            />
+                        </div>
+
                         <!-- Markdown editor (EasyMDE) -->
                         <textarea
                             ref="mdTextAreaRef"
@@ -805,6 +982,69 @@ function submitForm() {
                                 sidebarOpen ? 'min-h-[48vh]' : 'min-h-[75vh]',
                             ]"
                         />
+
+
+                        <!-- SEO Basics (moved below Slug) -->
+                        <div class="rounded-lg border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-950">
+                            <div class="mb-2 flex items-center justify-between">
+                                <h2 class="text-sm font-semibold text-zinc-700 dark:text-zinc-300">SEO Basics</h2>
+                                <button
+                                    type="button"
+                                    class="inline-flex items-center rounded px-2 py-1 text-zinc-700 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-900"
+                                    @click="openSeoBasics = !openSeoBasics"
+                                >
+                                    <Minimize2 v-if="openSeoBasics" class="h-4 w-4" />
+                                    <Maximize2 v-else class="h-4 w-4" />
+                                </button>
+                            </div>
+                            <div v-show="openSeoBasics" class="grid gap-3">
+                                <div class="flex flex-col gap-2">
+                                    <label class="text-sm font-medium text-zinc-800 dark:text-zinc-200">Canonical URL</label>
+                                    <input
+                                        v-model="form.canonical_url"
+                                        @input="userEditedCanonical = true; (form as any).userEditedCanonical = true"
+                                        type="url"
+                                        placeholder="https://example.com/your-post"
+                                        class="rounded-md border border-zinc-300 bg-white p-2 text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-400 focus:ring-2 focus:ring-zinc-500/30 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:placeholder:text-zinc-500"
+                                    />
+                                    <p class="text-xs text-zinc-500 dark:text-zinc-400">Preferred URL for search engines.</p>
+                                </div>
+
+                                <div class="flex flex-col gap-2">
+                                    <label class="text-sm font-medium text-zinc-800 dark:text-zinc-200"
+                                    >Meta Description <span class="text-red-600">*</span></label
+                                    >
+                                    <textarea
+                                        v-model="form.meta_description"
+                                        rows="3"
+                                        maxlength="160"
+                                        required
+                                        placeholder="Up to ~160 characters describing this post."
+                                        class="rounded-md border border-zinc-300 bg-white p-2 text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-400 focus:ring-2 focus:ring-red-500/30 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:placeholder:text-zinc-500"
+                                    />
+                                    <div
+                                        class="flex justify-between text-xs"
+                                        :class="(form.meta_description || '').length ? 'text-zinc-500 dark:text-zinc-400' : 'text-red-600'"
+                                    >
+                                    <span>{{
+                                            (form.meta_description || '').length ? 'Shown in search snippets.' : 'Meta description is required.'
+                                        }}</span>
+                                        <span>{{ (form.meta_description || '').length }}/160</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Excerpt -->
+                        <div class="rounded-lg border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-950">
+                            <label class="mb-1 block text-sm font-medium text-zinc-800 dark:text-zinc-200">Excerpt</label>
+                            <textarea
+                                v-model="form.excerpt"
+                                @input="userEditedExcerpt = true"
+                                placeholder="Short summary shown in lists and previews"
+                                class="w-full rounded-md border border-zinc-300 bg-white p-2 text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-400 focus:ring-2 focus:ring-zinc-500/30 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
+                            ></textarea>
+                        </div>
 
                         <!-- Schema preview and helpers -->
                         <div class="space-y-2 rounded-md border border-zinc-200 bg-white p-3 dark:border-zinc-800 dark:bg-zinc-950">
@@ -941,79 +1181,22 @@ function submitForm() {
                         </div>
                     </div>
 
-                    <!-- Slug -->
-                    <div class="rounded-lg border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-950">
-                        <label class="mb-1 block text-sm font-medium text-zinc-800 dark:text-zinc-200">Slug</label>
-                        <input
-                            v-model="form.slug"
-                            @input="userEditedSlug = true; (form as any).userEditedSlug = true"
-                            type="text"
-                            placeholder="Slug (optional)"
-                            class="w-full rounded-md border border-zinc-300 bg-white p-2 text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-400 focus:ring-2 focus:ring-zinc-500/30 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:placeholder:text-zinc-500"
-                        />
-                    </div>
-
-                    <!-- SEO Basics (moved below Slug) -->
-                    <div class="rounded-lg border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-950">
-                      <div class="mb-2 flex items-center justify-between">
-                        <h2 class="text-sm font-semibold text-zinc-700 dark:text-zinc-300">SEO Basics</h2>
-                        <button
-                          type="button"
-                          class="inline-flex items-center rounded px-2 py-1 text-zinc-700 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-900"
-                          @click="openSeoBasics = !openSeoBasics"
-                        >
-                          <Minimize2 v-if="openSeoBasics" class="h-4 w-4" />
-                          <Maximize2 v-else class="h-4 w-4" />
-                        </button>
-                      </div>
-                      <div v-show="openSeoBasics" class="grid gap-3">
-                            <div class="flex flex-col gap-2">
-                                <label class="text-sm font-medium text-zinc-800 dark:text-zinc-200">Canonical URL</label>
-                                <input
-                                    v-model="form.canonical_url"
-                                    @input="userEditedCanonical = true; (form as any).userEditedCanonical = true"
-                                    type="url"
-                                    placeholder="https://example.com/your-post"
-                                    class="rounded-md border border-zinc-300 bg-white p-2 text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-400 focus:ring-2 focus:ring-zinc-500/30 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:placeholder:text-zinc-500"
-                                />
-                                <p class="text-xs text-zinc-500 dark:text-zinc-400">Preferred URL for search engines.</p>
-                            </div>
-
-                            <div class="flex flex-col gap-2">
-                                <label class="text-sm font-medium text-zinc-800 dark:text-zinc-200"
-                                    >Meta Description <span class="text-red-600">*</span></label
-                                >
-                                <textarea
-                                    v-model="form.meta_description"
-                                    rows="3"
-                                    maxlength="160"
-                                    required
-                                    placeholder="Up to ~160 characters describing this post."
-                                    class="rounded-md border border-zinc-300 bg-white p-2 text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-400 focus:ring-2 focus:ring-red-500/30 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:placeholder:text-zinc-500"
-                                />
-                                <div
-                                    class="flex justify-between text-xs"
-                                    :class="(form.meta_description || '').length ? 'text-zinc-500 dark:text-zinc-400' : 'text-red-600'"
-                                >
-                                    <span>{{
-                                        (form.meta_description || '').length ? 'Shown in search snippets.' : 'Meta description is required.'
-                                    }}</span>
-                                    <span>{{ (form.meta_description || '').length }}/160</span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Excerpt -->
-                    <div class="rounded-lg border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-950">
-                        <label class="mb-1 block text-sm font-medium text-zinc-800 dark:text-zinc-200">Excerpt</label>
-                        <textarea
-                            v-model="form.excerpt"
-                            @input="userEditedExcerpt = true"
-                            placeholder="Short summary shown in lists and previews"
-                            class="w-full rounded-md border border-zinc-300 bg-white p-2 text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-400 focus:ring-2 focus:ring-zinc-500/30 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
-                        ></textarea>
-                    </div>
+                    <!-- Image previews -->
+                    <ImagePreviewCard
+                        label="Primary image"
+                        :src="(form as any).primary_image"
+                        @click="openImagePicker('primary')"
+                    />
+                    <ImagePreviewCard
+                        label="Open Graph image"
+                        :src="(form as any).og_image_url"
+                        @click="openImagePicker('og')"
+                    />
+                    <ImagePreviewCard
+                        label="Twitter image"
+                        :src="(form as any).twitter_image_url"
+                        @click="openImagePicker('twitter')"
+                    />
 
                     <!-- Categories (hierarchical) -->
                     <div class="rounded-lg border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-950">
@@ -1206,6 +1389,75 @@ function submitForm() {
                     />
                 </aside>
             </form>
+
+            <!-- Image Picker Modal -->
+            <div
+                v-if="imagePickerOpen"
+                class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+                role="dialog"
+                aria-modal="true"
+                @click.self="closeImagePicker"
+            >
+                <div class="w-full max-w-5xl overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-2xl dark:border-zinc-800 dark:bg-zinc-950">
+                    <div class="flex items-center justify-between border-b border-zinc-200 p-3 dark:border-zinc-800">
+                        <div class="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+                            Select {{ imagePickerTarget === 'primary' ? 'Primary' : imagePickerTarget === 'og' ? 'Open Graph' : 'Twitter' }} Image
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button
+                                type="button"
+                                class="rounded border border-zinc-300 bg-white px-3 py-1.5 text-xs text-zinc-800 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
+                                @click="uploadCustomPickerImage"
+                                title="Upload custom image"
+                            >
+                                Upload image
+                            </button>
+                            <button
+                                type="button"
+                                class="rounded p-1 text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-900 dark:hover:text-zinc-100"
+                                @click="closeImagePicker"
+                                aria-label="Close"
+                                title="Close"
+                            >
+                                <XIcon class="h-5 w-5" />
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="max-h-[70vh] overflow-auto p-4" ref="pickerContainerRef">
+                        <div class="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4">
+                            <button
+                                v-for="url in pickerVisibleImages"
+                                :key="url"
+                                type="button"
+                                class="group overflow-hidden rounded-lg border border-zinc-200 bg-white text-left shadow-sm hover:border-blue-400 dark:border-zinc-800 dark:bg-zinc-950"
+                                @click="choosePickerImage(url)"
+                                :data-url="url"
+                            >
+                                <div class="aspect-video w-full overflow-hidden bg-zinc-100 dark:bg-zinc-900">
+                                    <img :src="url" alt="" class="h-full w-full object-cover transition duration-200 group-hover:scale-[1.02]" />
+                                </div>
+                                <div class="truncate px-2 py-1 text-xs text-zinc-600 dark:text-zinc-400">
+                                    {{ url }}
+                                </div>
+                            </button>
+                        </div>
+
+                        <div
+                            v-if="pickerVisibleImages.length < allContentImages.length"
+                            class="mt-4 text-center text-xs text-zinc-500 dark:text-zinc-400"
+                        >
+                            Loading more…
+                        </div>
+                        <div
+                            v-else-if="!pickerVisibleImages.length"
+                            class="mt-4 text-center text-xs text-zinc-500 dark:text-zinc-400"
+                        >
+                            No images detected yet. Try uploading one.
+                        </div>
+                    </div>
+                </div>
+            </div>
 
             <!-- XL Preview Modal -->
             <div

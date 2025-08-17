@@ -12,11 +12,30 @@ class ImageUploadController extends Controller
 {
     public function store(Request $request): Response
     {
-        $validated = $request->validate([
-            'image' => ['required', 'file', 'mimes:jpg,jpeg,png,webp,gif', 'max:5120'], // 5MB
+        // Accept common image extensions and mimetypes; increase max to 10MB
+        $request->validate([
+            'image' => [
+                'required',
+                'file',
+                'max:10240', // 10MB
+                // Validate by extension and mimetype to be more permissive across browsers
+                'mimes:jpg,jpeg,png,webp,gif,svg,avif',
+                'mimetypes:image/jpeg,image/png,image/webp,image/gif,image/svg+xml,image/avif',
+            ],
         ]);
 
-        $file = $validated['image'];
+        if (!$request->hasFile('image')) {
+            return response([
+                'message' => 'No image file was uploaded.',
+            ], 422);
+        }
+
+        $file = $request->file('image');
+        if (!$file || !$file->isValid()) {
+            return response([
+                'message' => 'Uploaded image is invalid.',
+            ], 422);
+        }
 
         $dir = 'uploads/content/images/'.date('Y/m');
 

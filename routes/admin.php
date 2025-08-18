@@ -25,3 +25,4 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'permission:access-a
 
 require __DIR__.'/admin/content.php';
 require __DIR__.'/admin/media.php';
+require __DIR__.'/admin/social.php';

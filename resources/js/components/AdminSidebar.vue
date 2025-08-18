@@ -17,6 +17,7 @@ const mainNavItems: NavItem[] = [
     icon: FolderKanban,
     children: [
       { title: 'Posts', href: '/admin/content/posts' },
+      { title: 'Editorial', href: '/admin/content/editorial' },
       { title: 'Categories', href: '/admin/content/categories' },
       { title: 'Tags', href: '/admin/content/tags' },
       { title: 'CTAs', href: '/admin/content/ctas' },

@@ -6,6 +6,7 @@ use App\Domains\Content\Http\Controllers\Admin\TagsController;
 use App\Domains\Content\Http\Controllers\Admin\ImageUploadController;
 use App\Domains\CallToAction\Http\Controllers\Admin\CallToActionsController;
 use App\Domains\CallToAction\Http\Controllers\Admin\CtaSettingsController;
+use App\Domains\Editorial\Http\Controllers\Admin\EditorialController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('admin/content')
@@ -29,6 +30,18 @@ Route::prefix('admin/content')
         // CTA Settings
         Route::get('cta-settings', [CtaSettingsController::class, 'index'])->name('cta-settings.index');
         Route::post('cta-settings', [CtaSettingsController::class, 'update'])->name('cta-settings.update');
+
+        // Editorial board & APIs
+        Route::get('editorial', [EditorialController::class, 'board'])->name('editorial.board');
+        Route::get('editorial/posts/{post}/meta', [EditorialController::class, 'metaShow'])->name('editorial.meta.show');
+        Route::post('editorial/posts/{post}/meta', [EditorialController::class, 'metaUpdate'])->name('editorial.meta.update');
+        Route::post('editorial/change-status', [EditorialController::class, 'changeStatus'])->name('editorial.status');
+        Route::get('editorial/suggest-links', [EditorialController::class, 'suggestLinks'])->name('editorial.suggest-links');
+        Route::post('editorial/insert-link', [EditorialController::class, 'insertLink'])->name('editorial.insert-link');
+        Route::get('editorial/posts/{post}/references', [EditorialController::class, 'referencesIndex'])->name('editorial.references.index');
+        Route::post('editorial/posts/{post}/references', [EditorialController::class, 'referencesStore'])->name('editorial.references.store');
+        Route::put('editorial/posts/{post}/references/{reference}', [EditorialController::class, 'referencesUpdate'])->name('editorial.references.update');
+        Route::delete('editorial/posts/{post}/references/{reference}', [EditorialController::class, 'referencesDestroy'])->name('editorial.references.destroy');
 
         // Revisions (JSON)
         Route::get('posts/{post}/revisions', [PostsController::class, 'revisions'])->name('posts.revisions');

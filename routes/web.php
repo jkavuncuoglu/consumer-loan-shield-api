@@ -11,7 +11,7 @@ Route::get('/', function () {
 })->name('home');
 
 // Application area accessible to subscriber|admin
-Route::prefix('app')->middleware(['auth', 'role:subscriber|admin'])->group(function () {
+Route::prefix('app')->middleware(['auth', 'permission:subscription-view'])->group(function () {
     Route::get('/', function () {
         return Inertia::render('application/Dashboard');
     })->name('app.dashboard');
@@ -81,7 +81,7 @@ Route::get('/legal-disclaimer', function () {
 
 Route::get('dashboard', function () {
     return Inertia::render('application/Dashboard');
-})->middleware(['auth', 'verified'])->name('dashboard');
+})->middleware(['auth', 'verified', 'permission:view-dashboard'])->name('dashboard');
 
 // Sitemap
 Route::get('/sitemap.xml', [\App\Http\Controllers\SitemapController::class, 'index'])->name('sitemap');

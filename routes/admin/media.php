@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::prefix('admin/media')
     ->name('admin.media.')
-    ->middleware(['auth', 'role:admin|superadmin|editor'])
+    ->middleware(['auth', 'permission:media-manage'])
     ->group(function () {
         Route::get('/', [MediaController::class, 'index'])->name('index');
         Route::post('/', [MediaController::class, 'store'])->name('store');

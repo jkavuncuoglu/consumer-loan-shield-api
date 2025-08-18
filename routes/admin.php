@@ -6,16 +6,16 @@ use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Admin\UsersController;
 use Illuminate\Support\Facades\Route;
 
-Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:admin|superadmin'])->group(function () {
-    Route::get('/', DashboardController::class)->name('dashboard');
+Route::prefix('admin')->name('admin.')->middleware(['auth', 'permission:access-admin'])->group(function () {
+    Route::get('/', DashboardController::class)->middleware('permission:view-dashboard')->name('dashboard');
 
-    Route::get('/users', [UsersController::class, 'index'])->name('users.index');
-    Route::patch('/users/{user}/role', [UsersController::class, 'updateRole'])->name('users.updateRole');
+    Route::get('/users', [UsersController::class, 'index'])->middleware('permission:manage-users')->name('users.index');
+    Route::patch('/users/{user}/role', [UsersController::class, 'updateRole'])->middleware('permission:manage-roles')->name('users.updateRole');
 
-    Route::get('/settings', [SettingsController::class, 'index'])->name('settings.index');
-    Route::post('/settings', [SettingsController::class, 'update'])->name('settings.update');
+    Route::get('/settings', [SettingsController::class, 'index'])->middleware('permission:settings-manage')->name('settings.index');
+    Route::post('/settings', [SettingsController::class, 'update'])->middleware('permission:settings-manage')->name('settings.update');
 
-    Route::get('/reports', [ReportsController::class, 'index'])->name('reports.index');
+    Route::get('/reports', [ReportsController::class, 'index'])->middleware('permission:view-reports')->name('reports.index');
 });
 
 require __DIR__.'/admin/content.php';

@@ -12,7 +12,7 @@ Route::prefix('blog')->name('blog.')->group(function () {
     // Comments API
     Route::get('/api/posts/{slug}/comments', [\App\Domains\Content\Http\Controllers\Web\CommentsController::class, 'index'])->name('posts.comments.index');
     Route::post('/api/posts/{slug}/comments', [\App\Domains\Content\Http\Controllers\Web\CommentsController::class, 'store'])
-        ->middleware(['auth', 'throttle:3,1'])
+        ->middleware(['auth', 'permission:comment-create', 'throttle:3,1'])
         ->name('posts.comments.store');
 
     // Single taxonomy pages

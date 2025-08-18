@@ -41,7 +41,7 @@ Route::middleware('auth:sanctum')->get('/checkout/success', function (Request $r
 });
 
 // Protected API routes
-Route::middleware('auth:sanctum')->group(function () {
+Route::middleware(['auth:sanctum', 'permission:subscription-view'])->group(function () {
     // Car routes
     Route::apiResource('cars', CarController::class);
 

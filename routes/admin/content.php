@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::prefix('admin/content')
     ->name('admin.content.')
-    ->middleware(['auth', 'role:admin|superadmin|editor'])
+    ->middleware(['auth', 'permission:manage-content'])
     ->group(function () {
         Route::get('/', [PostsController::class, 'index'])->name('index');
 

@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\CarController;
 use App\Http\Controllers\Api\LoanController;
 use App\Http\Controllers\Api\CarValueController;
 use App\Http\Controllers\Api\ServiceRecallController;
+use App\Http\Controllers\Api\SecurityController;
 use App\Domains\CallToAction\Http\Controllers\Api\CtaTrackingController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -18,6 +19,9 @@ use Illuminate\Support\Facades\Route;
 | be assigned to the "api" middleware group. Make something great!
 |
 */
+
+// Public security config for CAPTCHA (no auth)
+Route::get('/security/captcha-config', [SecurityController::class, 'captchaConfig'])->name('api.security.captcha');
 
 Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
     return $request->user();

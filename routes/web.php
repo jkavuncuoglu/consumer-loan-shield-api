@@ -52,11 +52,40 @@ Route::post('/contact', function (Request $request) {
         'email' => ['required', 'email', 'max:255'],
         'subject' => ['nullable', 'string', 'max:255'],
         'message' => ['required', 'string', 'max:5000'],
+        'captcha_token' => ['nullable', 'string'],
+        'ts' => ['nullable'],
     ]);
+
+    // Anti-bot checks
+    $settings = app(\App\Support\Security\CaptchaSettingsRepository::class)->getAll();
+    // Honeypot
+    if (!empty($settings['honeypot_enabled'])) {
+        $hpField = (string)($settings['honeypot_field'] ?? 'company');
+        if ($hpField && trim((string)$request->input($hpField, '')) !== '') {
+            return response()->json(['message' => 'Spam detected (honeypot)'], 422);
+        }
+    }
+    // Min submit time
+    $minSec = (int)($settings['min_submit_seconds'] ?? 0);
+    if ($minSec > 0) {
+        $ts = (int)($validated['ts'] ?? 0);
+        $nowMs = (int) floor(microtime(true) * 1000);
+        if ($ts > 0 && ($nowMs - $ts) < ($minSec * 1000)) {
+            return response()->json(['message' => 'Form submitted too quickly'], 422);
+        }
+    }
+    // CAPTCHA verify
+    if (!empty($settings['enabled'])) {
+        $action = (string)($settings['actions']['contact'] ?? 'contact');
+        $ver = app(\App\Support\Security\CaptchaVerifier::class)->verify((string)($validated['captcha_token'] ?? ''), $action, $settings);
+        if (!($ver['ok'] ?? false)) {
+            return response()->json(['message' => 'CAPTCHA verification failed'], 422);
+        }
+    }
 
     // TODO: Dispatch a job/send an email/store the message as needed.
     return response()->json(['status' => 'ok']);
-})->name('contact.submit');
+})->middleware('throttle:5,1')->name('contact.submit');
 
 
 Route::get('/privacy-policy', function () {

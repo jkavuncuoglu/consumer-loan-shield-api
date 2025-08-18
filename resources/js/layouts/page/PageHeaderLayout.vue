@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import ThemeToggle from '@/components/ThemeToggle.vue';
+import WebsiteUserNav from '@/components/WebsiteUserNav.vue';
 import type { BreadcrumbItemType } from '@/types';
 import { Link } from '@inertiajs/vue3';
-import { ref } from 'vue';
 
 import { HomeIcon } from 'lucide-vue-next';
 
@@ -14,10 +14,6 @@ withDefaults(defineProps<Props>(), {
     breadcrumbs: () => [],
 });
 
-const isMobileMenuOpen = ref(false);
-function toggleMobileMenu() {
-    isMobileMenuOpen.value = !isMobileMenuOpen.value;
-}
 
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
 </script>
@@ -47,11 +43,7 @@ const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
                 <Link href="/faq" class="text-zinc-700 hover:text-zinc-900 dark:text-zinc-300 dark:hover:text-white">FAQ</Link>
                 <Link href="/blog" class="text-zinc-700 hover:text-zinc-900 dark:text-zinc-300 dark:hover:text-white">Blog</Link>
                 <Link href="/contact-us" class="text-zinc-700 hover:text-zinc-900 dark:text-zinc-300 dark:hover:text-white">Contact</Link>
-                <Link
-                    href="/login"
-                    class="rounded-full border border-blue-600 bg-blue-600 px-4 py-1.5 text-sm font-medium text-white shadow-sm hover:border-zinc-400 dark:border-zinc-700 dark:text-zinc-900 dark:hover:border-blue-600"
-                    >Sign In</Link
-                >
+                <WebsiteUserNav />
                 <ThemeToggle class="inline-flex h-10 w-10 items-center justify-center text-[#1b1b18] dark:text-[#EDEDEC]" />
             </nav>
         </div>

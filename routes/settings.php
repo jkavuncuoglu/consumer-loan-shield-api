@@ -3,17 +3,29 @@
 use App\Domains\Users\Http\Controllers\Settings\PasswordController;
 use App\Domains\Users\Http\Controllers\Settings\ProfileController;
 use App\Domains\Users\Http\Controllers\Settings\TwoFactorController;
+use App\Domains\Users\Http\Controllers\Settings\EmailController;
 use App\Domains\Billing\Subscriptions\Http\Controllers\Settings\SubscriptionController as BillingSubscriptionController;
 use App\Domains\Billing\Transactions\Http\Controllers\Settings\TransactionsController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
 Route::middleware('auth')->group(function () {
-    Route::redirect('settings', '/settings/profile');
+    Route::redirect('settings', '/settings/password');
 
-    Route::get('settings/profile', [ProfileController::class, 'edit'])->name('profile.edit');
-    Route::patch('settings/profile', [ProfileController::class, 'update'])->name('profile.update');
-    Route::delete('settings/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+    Route::get('profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::patch('profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::delete('profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+
+    // Email change flow
+    Route::post('settings/email/request', [EmailController::class, 'requestChange'])
+        ->middleware('throttle:6,1')
+        ->name('settings.email.request');
+    Route::get('settings/email/verify/{id}/{hash}', [EmailController::class, 'verify'])
+        ->middleware(['signed'])
+        ->name('settings.email.verify');
+    Route::post('settings/email/promote', [EmailController::class, 'promote'])
+        ->middleware('throttle:6,1')
+        ->name('settings.email.promote');
 
     Route::get('settings/password', [PasswordController::class, 'edit'])->name('password.edit');
 

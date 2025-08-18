@@ -1,7 +1,7 @@
 <template>
   <AppLayout title="Car Dashboard">
     <template #header>
-      <h2 class="font-semibold text-xl text-gray-800 leading-tight">
+      <h2 class="font-semibold text-xl text-zinc-800 leading-tight">
         Car Dashboard
       </h2>
     </template>

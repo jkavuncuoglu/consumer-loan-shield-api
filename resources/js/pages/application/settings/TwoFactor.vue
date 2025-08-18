@@ -212,7 +212,7 @@ function downloadRecoveryCodes() {
                             <div class="flex items-center gap-4">
                                 <Button :disabled="enableForm.processing || !canEnable">Enable two‑factor</Button>
                                 <Transition enter-active-class="transition ease-in-out" enter-from-class="opacity-0" leave-active-class="transition ease-in-out" leave-to-class="opacity-0">
-                                    <p v-show="enableForm.recentlySuccessful" class="text-sm text-neutral-600">Saved.</p>
+                                    <p v-show="enableForm.recentlySuccessful" class="text-sm text-zinc-600">Saved.</p>
                                 </Transition>
                             </div>
                         </form>
@@ -259,7 +259,7 @@ function downloadRecoveryCodes() {
                             <div class="flex items-center gap-4">
                                 <Button :disabled="regenForm.processing">Regenerate recovery codes</Button>
                                 <Transition enter-active-class="transition ease-in-out" enter-from-class="opacity-0" leave-active-class="transition ease-in-out" leave-to-class="opacity-0">
-                                    <p v-show="regenForm.recentlySuccessful" class="text-sm text-neutral-600">Saved.</p>
+                                    <p v-show="regenForm.recentlySuccessful" class="text-sm text-zinc-600">Saved.</p>
                                 </Transition>
                             </div>
                         </form>
@@ -276,7 +276,7 @@ function downloadRecoveryCodes() {
                             <div class="flex items-center gap-4">
                                 <Button variant="destructive" :disabled="disableForm.processing">Disable two‑factor</Button>
                                 <Transition enter-active-class="transition ease-in-out" enter-from-class="opacity-0" leave-active-class="transition ease-in-out" leave-to-class="opacity-0">
-                                    <p v-show="disableForm.recentlySuccessful" class="text-sm text-neutral-600">Saved.</p>
+                                    <p v-show="disableForm.recentlySuccessful" class="text-sm text-zinc-600">Saved.</p>
                                 </Transition>
                             </div>
                         </form>

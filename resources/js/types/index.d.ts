@@ -28,10 +28,26 @@ export type AppPageProps<T extends Record<string, unknown> = Record<string, unkn
 
 export interface User {
     id: number;
-    name: string;
+    // Optional legacy name to avoid breaking older components
+    name?: string;
+    first_name: string;
+    last_name: string;
+    username?: string | null;
     email: string;
+    pending_email?: string | null;
     avatar?: string;
     email_verified_at: string | null;
+    pending_email_verified_at?: string | null;
+    phone?: string | null;
+    date_of_birth?: string | null;
+    gender: 'male' | 'female' | 'non_binary' | 'other' | 'prefer_not_to_say';
+    address_line1?: string | null;
+    address_line2?: string | null;
+    city?: string | null;
+    state?: string | null;
+    postal_code?: string | null;
+    country?: string | null;
+    accepts_marketing?: boolean;
     created_at: string;
     updated_at: string;
 }

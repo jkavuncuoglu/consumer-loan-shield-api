@@ -5,16 +5,4 @@ TODO: Add list of blog topics based on keywords
 
 TODO: Update email template for users add cta link to it
 TODO: Update User Management to be able to create, edit, and archive users, send password reset emails, enable disable two factor authentication
-
-Update PageHeaderLayout.vue
-
-create a component for the navigation
-
-Create a component that lives in the new component for the Login and logged in user navigation. Show based on the users permission following Links
-
-a. if User is blog subscriber, show a link to their profile page (Create page if needed)
-
-b. If user is app subscriber, show dropdown menu options to go to profile, or application
-
-c. If user is Editor, Admin or SuperAdmin Show dropdown menu with options to go to Profile, Application Dashboard or Admin Area
-
+TODO: Add Roles Permissions management to Admin

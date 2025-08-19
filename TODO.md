@@ -444,3 +444,8 @@ Frontend:
 - The monthly aggregation query is driver-aware (MySQL/PostgreSQL supported).
 - To view Reports, user must have the `view-reports` permission.
 - After updating dependencies or env, restart the dev server: npm install && npm run dev
+
+
+TODO: Edit Editorial Calendar, to be based on categories, create a sidebar to list the categories, and make each editorial for each category
+TODO: Editorial Update switch between Kanban and List view
+TODO: Make Editorial a independent list of items, if a blog post with the same title exist, move the editorial item within the kanban based on its status

@@ -23,11 +23,20 @@ class NewEmailVerification extends Notification
 
     public function toMail(object $notifiable): MailMessage
     {
+        $name = trim(((string)($notifiable->first_name ?? '')) . ' ' . ((string)($notifiable->last_name ?? '')));
+        if ($name === '') {
+            $name = (string)($notifiable->name ?? $notifiable->email ?? 'there');
+        }
+
         return (new MailMessage)
             ->subject('Verify your new email address')
-            ->greeting('Hello!')
-            ->line('You requested to add this email address to your account. Please verify it by clicking the button below.')
-            ->action('Verify New Email', $this->verificationUrl)
-            ->line('If you did not request this change, you can safely ignore this email.');
+            ->view('emails.system', [
+                'name' => $name,
+                'headline' => 'Verify your new email address',
+                'intro' => 'You requested to add this email address to your account. Please verify it by clicking the button below.',
+                'ctaText' => 'Verify New Email',
+                'ctaUrl' => $this->verificationUrl,
+                'footerNote' => 'If you did not request this change, you can safely ignore this email.',
+            ]);
     }
 }

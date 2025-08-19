@@ -15,12 +15,12 @@ const props = defineProps<{ title?: string; users: { data: UserItem[]; links: an
 
 const search = ref(props.filters?.search || '');
 watch(search, (v) => {
-  router.get(route('admin.users.index'), { search: v }, { preserveState: true, replace: true });
+  router.get(route('admin.settings.users.index'), { search: v }, { preserveState: true, replace: true });
 });
 
 const changeRole = (userId: number, role: string) => {
   const form = useForm({ role });
-  form.patch(route('admin.users.updateRole', { user: userId }), { preserveScroll: true });
+  form.patch(route('admin.settings.users.updateRole', { user: userId }), { preserveScroll: true });
 };
 </script>
 
@@ -53,7 +53,7 @@ const changeRole = (userId: number, role: string) => {
                 </select>
               </td>
               <td class="py-2 pr-4">
-                <Link :href="route('admin.users.index', { search })" class="btn btn-ghost btn-sm">Refresh</Link>
+                <Link :href="route('admin.settings.users.index', { search })" class="btn btn-ghost btn-sm">Refresh</Link>
               </td>
             </tr>
           </tbody>

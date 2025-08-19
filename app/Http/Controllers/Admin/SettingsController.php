@@ -22,8 +22,8 @@ class SettingsController
             'dark_mode_default' => false,
         ];
 
-        return Inertia::render('admin/Settings', [
-            'title' => 'Admin Settings',
+        return Inertia::render('admin/settings/SiteSettings', [
+            'title' => 'Site Settings',
             'settings' => $settings,
         ]);
     }
@@ -56,8 +56,8 @@ class SettingsController
             }
 
             // Immediately render the page with the secret so the admin can access the site
-            return Inertia::render('admin/Settings', [
-                'title' => 'Admin Settings',
+            return Inertia::render('admin/settings/SiteSettings', [
+                'title' => 'Site Settings',
                 'settings' => [
                     'site_name' => $validated['site_name'],
                     'maintenance_mode' => true,

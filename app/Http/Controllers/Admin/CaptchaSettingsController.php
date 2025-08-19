@@ -16,7 +16,7 @@ class CaptchaSettingsController extends Controller
 
     public function index(): Response
     {
-        return Inertia::render('admin/security/CaptchaSettings', [
+        return Inertia::render('admin/settings/CaptchaSettings', [
             'title' => 'CAPTCHA & Anti-bot Settings',
             'settings' => $this->settings->getAll(),
         ]);

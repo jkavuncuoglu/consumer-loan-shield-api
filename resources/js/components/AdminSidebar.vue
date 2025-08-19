@@ -10,7 +10,6 @@ import AppLogo from './AppLogo.vue';
 
 const mainNavItems: NavItem[] = [
   { title: 'Dashboard', href: '/admin', icon: LayoutGrid },
-  { title: 'Manage Users', href: '/admin/users', icon: UsersIcon },
   {
     title: 'Content',
     href: '/admin/content',
@@ -35,7 +34,17 @@ const mainNavItems: NavItem[] = [
   },
   { title: 'Media', href: '/admin/media', icon: ImageIcon },
   { title: 'Reports', href: '/admin/reports', icon: FileTextIcon },
-  { title: 'Settings', href: '/admin/settings', icon: Settings2Icon },
+  {
+    title: 'Settings',
+    href: '/admin/settings',
+    icon: Settings2Icon,
+    children: [
+      { title: 'Site Settings', href: '/admin/settings/site' },
+      { title: 'Security', href: '/admin/settings/security/captcha' },
+      { title: 'Manage Users', href: '/admin/settings/users', icon: UsersIcon },
+      { title: 'Roles & Permissions', href: '/admin/settings/users/roles-permissions' },
+    ],
+  },
 ];
 
 const footerNavItems: NavItem[] = [];

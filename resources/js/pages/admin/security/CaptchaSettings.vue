@@ -36,7 +36,7 @@ const form = useForm({
   min_submit_seconds: props.settings.min_submit_seconds ?? 2,
 });
 
-const submit = () => form.post(route('admin.security.captcha.update'));
+const submit = () => form.post(route('admin.settings.security.captcha.update'));
 </script>
 
 <template>
@@ -127,7 +127,7 @@ const submit = () => form.post(route('admin.security.captcha.update'));
 
         <div class="flex gap-3">
           <button class="btn btn-primary" type="submit" :disabled="form.processing">Save</button>
-          <Link :href="route('admin.security.captcha.index')" class="btn" preserve-scroll>Reset</Link>
+          <Link :href="route('admin.settings.security.captcha.index')" class="btn" preserve-scroll>Reset</Link>
         </div>
 
         <div v-if="form.errors" class="text-sm text-red-600 space-y-1">

@@ -14,7 +14,7 @@ const form = useForm({
   dark_mode_default: props.settings.dark_mode_default,
 });
 
-const submit = () => form.post(route('admin.settings.update'));
+const submit = () => form.post(route('admin.settings.site.update'));
 </script>
 
 <template>
@@ -71,7 +71,7 @@ const submit = () => form.post(route('admin.settings.update'));
         <p class="text-sm text-gray-600 mb-3">
           Configure CAPTCHA and anti-bot protections for forms across the site.
         </p>
-        <Link :href="route('admin.security.captcha.index')" class="btn btn-outline">Open CAPTCHA Settings</Link>
+        <Link :href="route('admin.settings.security.captcha.index')" class="btn btn-outline">Open CAPTCHA Settings</Link>
       </div>
     </section>
   </AdminLayout>

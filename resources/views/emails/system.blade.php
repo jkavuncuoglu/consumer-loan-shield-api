@@ -19,12 +19,20 @@
 
     // Optional key/value bullet list: [['label' => 'Loan ID', 'value' => 'A-1029'], ...]
     $details     = $details     ?? [];
+
+    // No-cache token for assets used within email (prevents client/CDN logo caching)
+    $noCacheToken = str_replace('.', '', (string) microtime(true));
+    $logoBase = $logoUrl ?? asset('images/logo-email.png');
+    $logoSrc  = $logoBase . (str_contains($logoBase, '?') ? '&' : '?') . 'nc=' . $noCacheToken;
 @endphp
     <!DOCTYPE html>
 <html lang="en" style="margin:0;padding:0;">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+    <meta http-equiv="Pragma" content="no-cache" />
+    <meta http-equiv="Expires" content="0" />
     <title>ConsumerLoanShield</title>
 </head>
 <body style="margin:0;padding:0;background-color: {{ $bgLight }}; font-family: Arial, Helvetica, sans-serif;">
@@ -38,7 +46,7 @@
                 <tr>
                     <td style="background-color: {{ $brandNavy }}; padding: 20px; text-align: center;">
                         @if($showLogo)
-                            <img src="{{ $logoUrl ?? asset('images/logo-email.png') }}" alt="ConsumerLoanShield" width="168" style="display:block; margin:0 auto; max-width:168px;">
+                            <img src="{{ $logoSrc }}" alt="ConsumerLoanShield" width="168" style="display:block; margin:0 auto; max-width:168px;">
                         @else
                             <div style="color:#e5e7eb; font-weight:700; font-size:18px;">ConsumerLoanShield</div>
                         @endif

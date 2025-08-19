@@ -34,12 +34,22 @@ class InvitationVerifyEmail extends BaseVerifyEmail
     public function toMail($notifiable): MailMessage
     {
         $url = $this->verificationUrl($notifiable);
+        $appName = config('app.name');
+
+        $name = trim(((string)($notifiable->first_name ?? '')) . ' ' . ((string)($notifiable->last_name ?? '')));
+        if ($name === '') {
+            $name = (string)($notifiable->name ?? $notifiable->email ?? 'there');
+        }
 
         return (new MailMessage)
             ->subject('Confirm your email address')
-            ->greeting('Welcome to '.config('app.name').'!')
-            ->line('Please confirm your email address by clicking the button below.')
-            ->action('Confirm Email', $url)
-            ->line('If you did not expect this email, no further action is required.');
+            ->view('emails.system', [
+                'name' => $name,
+                'headline' => 'Confirm your email address',
+                'intro' => 'Welcome to ' . $appName . '! Please confirm your email address by clicking the button below.',
+                'ctaText' => 'Confirm Email',
+                'ctaUrl' => $url,
+                'footerNote' => 'If you did not expect this email, no further action is required.',
+            ]);
     }
 }

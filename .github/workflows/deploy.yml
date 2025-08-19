@@ -1,0 +1,70 @@
+name: Production Deployment
+
+on:
+  push:
+    branches:
+      - main  # Deployment branch
+
+jobs:
+  deploy:
+    name: Deploy to Production
+    runs-on: ubuntu-latest
+
+    steps:
+      # Checkout code
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # Setup PHP
+      - name: Setup PHP 8.4
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: 8.4
+          extensions: mbstring, bcmath, curl, xml, zip, mysql
+          ini-values: post_max_size=256M, upload_max_filesize=256M
+
+      # Install Composer dependencies
+      - name: Install Composer
+        run: composer install --no-dev --optimize-autoloader
+
+      # Setup SSH
+      - name: Configure SSH
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.DEPLOY_SSH_KEY }}" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -H ${{ secrets.DEPLOY_HOST }} >> ~/.ssh/known_hosts
+
+      # Sync code to server
+      - name: Sync code via rsync
+        run: |
+          rsync -avz --delete --exclude='.git' --exclude='vendor' --exclude='.env' ./ \
+          ${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }}:${{ secrets.DEPLOY_PATH }}
+
+      # Install dependencies on server
+      - name: Install dependencies & deploy
+        run: |
+          ssh -o StrictHostKeyChecking=no ${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }} "
+            cd ${{ secrets.DEPLOY_PATH }} &&
+
+            # Backup database
+            mysqldump -u ${{ secrets.DB_USERNAME }} -p'${{ secrets.DB_PASSWORD }}' ${{ secrets.DB_NAME }} > /tmp/backups/db_$(date +%F_%H-%M-%S).sql || true &&
+
+            # Install composer dependencies
+            composer install --no-dev --optimize-autoloader &&
+
+            # Run migrations
+            php artisan migrate --force &&
+
+            # Cache config/routes/views
+            php artisan config:cache &&
+            php artisan route:cache &&
+            php artisan view:cache &&
+
+            # Set permissions
+            chown -R www-data:www-data ${{ secrets.DEPLOY_PATH }} &&
+
+            # Reload services
+            sudo systemctl reload php8.4-fpm &&
+            sudo systemctl reload nginx
+          "

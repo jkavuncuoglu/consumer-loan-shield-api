@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import AdminLayout from '@/layouts/AdminLayout.vue';
 import SocialComposer from './components/SocialComposer.vue';
-import { ref, onMounted, computed, watch } from 'vue';
+import { ref, onMounted, computed } from 'vue';
 import FullCalendar from '@fullcalendar/vue3';
 import dayGridPlugin from '@fullcalendar/daygrid';
 import timeGridPlugin from '@fullcalendar/timegrid';
@@ -25,11 +25,19 @@ const props = defineProps<{
   accounts: Account[];
 }>();
 
-const view = ref<'list' | 'week' | 'month'>('list');
+// Data
 const events = ref<Event[]>([]);
 const loading = ref(false);
 const composerOpen = ref(false);
+const selectedDateTime = ref<string>('');
+const composerKey = ref(0);
 
+// Calendars refs and shared date cursor
+const weekCalRef = ref<any>(null);
+const monthCalRef = ref<any>(null);
+const currentDate = ref<Date>(new Date());
+
+// Load events for list and to allow quick counts (calendar fetches separately)
 async function load() {
   loading.value = true;
   try {
@@ -45,48 +53,33 @@ async function load() {
     loading.value = false;
   }
 }
-
 onMounted(load);
 
-// List view grouping
-const groupedByDay = computed(() => {
-  const map = new Map<string, Event[]>();
-  for (const e of events.value) {
-    const day = (e.scheduled_at || '').slice(0, 10);
-    if (!map.has(day)) map.set(day, []);
-    map.get(day)!.push(e);
-  }
-  // sort each bucket
-  for (const [, arr] of map.entries()) {
-    arr.sort((a, b) => (a.scheduled_at || '').localeCompare(b.scheduled_at || ''));
-  }
-  return Array.from(map.entries()).sort((a, b) => a[0].localeCompare(b[0]));
-});
-
-// Calendar plugin integration
-const dateCursor = ref(new Date());
-
-function startOfWeek(date: Date): Date {
-  const d = new Date(date);
-  const isoDow = (d.getDay() + 6) % 7; // Monday=0
-  d.setDate(d.getDate() - isoDow);
-  d.setHours(0, 0, 0, 0);
-  return d;
+// Helpers
+function toLocalDateTimeInputValue(d: Date): string {
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
-function addDays(date: Date, days: number): Date {
-  const d = new Date(date);
-  d.setDate(d.getDate() + days);
-  return d;
+function roundToNext(d: Date, stepMinutes: number): Date {
+  const ms = stepMinutes * 60 * 1000;
+  const rounded = Math.ceil(d.getTime() / ms) * ms;
+  const nd = new Date(rounded);
+  nd.setSeconds(0, 0);
+  return nd;
+}
+function openComposerAt(date: Date) {
+  selectedDateTime.value = toLocalDateTimeInputValue(date);
+  composerKey.value++;
+  composerOpen.value = true;
+}
+function openBlankComposer() {
+  selectedDateTime.value = '';
+  composerKey.value++;
+  composerOpen.value = true;
 }
 
-const calendarRef = ref<any>(null);
-
-function onDatesSet(info: any) {
-  // Update cursor when view range changes (used for displaying title)
-  dateCursor.value = new Date(info.start);
-}
-
-async function fetchEvents(fetchInfo: any, successCallback: any, failureCallback: any) {
+// Event fetching for FullCalendar
+async function fetchEvents(fetchInfo: any, success: any, failure: any) {
   try {
     const url = `${route('admin.social.posts.index')}?from=${encodeURIComponent(fetchInfo.startStr)}&to=${encodeURIComponent(fetchInfo.endStr)}`;
     const resp = await fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest' }, credentials: 'same-origin' });
@@ -99,191 +92,218 @@ async function fetchEvents(fetchInfo: any, successCallback: any, failureCallback
         start: e.scheduled_at,
         allDay: false,
       }));
-    successCallback(mapped);
-  } catch (err) {
-    failureCallback(err);
+    success(mapped);
+  } catch (e) {
+    failure(e);
   }
 }
 
-// Compose at clicked time support
-const selectedDateTime = ref<string>('');
-const composerKey = ref(0);
-
-function toLocalDateTimeInputValue(d: Date): string {
-  const pad = (n: number) => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+// Titles
+const fmtWeekStart = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric' });
+const fmtWeekEnd = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+function startOfWeek(date: Date): Date {
+  const d = new Date(date);
+  const isoDow = (d.getDay() + 6) % 7; // Monday = 0
+  d.setDate(d.getDate() - isoDow);
+  d.setHours(0, 0, 0, 0);
+  return d;
 }
-
-function roundToNext(d: Date, stepMinutes: number): Date {
-  const ms = stepMinutes * 60 * 1000;
-  const rounded = Math.ceil(d.getTime() / ms) * ms;
-  const nd = new Date(rounded);
-  nd.setSeconds(0, 0);
-  return nd;
+function addDays(date: Date, days: number): Date {
+  const d = new Date(date);
+  d.setDate(d.getDate() + days);
+  return d;
 }
+const weekTitle = computed(() => {
+  const start = startOfWeek(currentDate.value);
+  const end = addDays(start, 6);
+  return `${fmtWeekStart.format(start)} – ${fmtWeekEnd.format(end)}`;
+});
 
-function openComposerAt(date: Date) {
-  selectedDateTime.value = toLocalDateTimeInputValue(date);
-  composerKey.value++;
-  composerOpen.value = true;
+// Navigation (sync week and month)
+function syncMonthToWeek() {
+  const mApi = monthCalRef.value?.getApi?.();
+  const wApi = weekCalRef.value?.getApi?.();
+  if (mApi && wApi) mApi.gotoDate(wApi.getDate());
 }
-
-function openBlankComposer() {
-  selectedDateTime.value = '';
-  composerKey.value++;
-  composerOpen.value = true;
+function gotoWeekDate(date: Date) {
+  weekCalRef.value?.getApi?.().gotoDate(date);
+  currentDate.value = new Date(date);
+  syncMonthToWeek();
 }
+function weekPrev() { weekCalRef.value?.getApi?.().prev(); currentDate.value = weekCalRef.value?.getApi?.().getDate(); syncMonthToWeek(); }
+function weekNext() { weekCalRef.value?.getApi?.().next(); currentDate.value = weekCalRef.value?.getApi?.().getDate(); syncMonthToWeek(); }
+function weekToday() { weekCalRef.value?.getApi?.().today(); currentDate.value = new Date(); syncMonthToWeek(); }
 
-function onDateClick(info: any) {
+// Click/select behaviors
+function onWeekDateClick(info: any) {
   const date = new Date(info.date);
   if (info.allDay) {
-    // For month/day grid clicks without time, use next 30-minute slot from now on the clicked day
     const nowRounded = roundToNext(new Date(), 30);
     date.setHours(nowRounded.getHours(), nowRounded.getMinutes(), 0, 0);
   }
   openComposerAt(date);
 }
-
-function onSelect(info: any) {
+function onWeekSelect(info: any) {
   const date = new Date(info.start);
   openComposerAt(date);
 }
+function onWeekDatesSet(info: any) {
+  currentDate.value = new Date(info.start);
+  syncMonthToWeek();
+}
+function onMonthDateClick(info: any) {
+  // Jump week calendar to selected date
+  gotoWeekDate(info.date);
+}
 
-const calendarOptions = computed(() => ({
+// Calendar options
+const weekOptions = computed(() => ({
   plugins: [dayGridPlugin, timeGridPlugin, interactionPlugin],
-  initialView: view.value === 'week' ? 'timeGridWeek' : 'dayGridMonth',
+  initialView: 'timeGridWeek',
   firstDay: 1,
   headerToolbar: false,
   height: 'auto',
+  slotMinTime: '08:00:00',
+  slotMaxTime: '18:00:00',
   dayMaxEventRows: true,
   selectable: true,
   selectMirror: true,
-  dateClick: onDateClick,
-  select: onSelect,
-  datesSet: onDatesSet,
+  dateClick: onWeekDateClick,
+  select: onWeekSelect,
+  datesSet: onWeekDatesSet,
   events: fetchEvents,
   eventTimeFormat: { hour: '2-digit', minute: '2-digit', hour12: false },
 }));
 
-// Titles and navigation (computed based on dateCursor and active view)
-const fmtWeekStart = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric' });
-const fmtWeekEnd = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
-const fmtMonth = new Intl.DateTimeFormat(undefined, { month: 'long', year: 'numeric' });
-
-const currentTitle = computed(() => {
-  if (view.value === 'week') {
-    const start = startOfWeek(dateCursor.value);
-    const end = addDays(start, 6);
-    return `${fmtWeekStart.format(start)} – ${fmtWeekEnd.format(end)}`;
-  }
-  return fmtMonth.format(dateCursor.value);
-});
-
-function calPrev() { const api = calendarRef.value?.getApi?.(); api?.prev(); }
-function calNext() { const api = calendarRef.value?.getApi?.(); api?.next(); }
-function calToday() { const api = calendarRef.value?.getApi?.(); api?.today(); }
-
-watch(view, (v) => {
-  const api = calendarRef.value?.getApi?.();
-  if (!api) return;
-  if (v === 'week') {
-    api.changeView('timeGridWeek');
-  } else if (v === 'month') {
-    api.changeView('dayGridMonth');
-  } // when 'list', FullCalendar is unmounted; no action needed
-}, { flush: 'post' });
+const monthOptions = computed(() => ({
+  plugins: [dayGridPlugin, interactionPlugin],
+  initialView: 'dayGridMonth',
+  firstDay: 1,
+  headerToolbar: false,
+  height: 'auto',
+  fixedWeekCount: false,
+  dayMaxEventRows: false, // visual-only month, no events
+  dateClick: onMonthDateClick,
+}));
 
 function handleSaved() {
-  // Refresh list view and calendar events after saving a post
   load();
-  const api = calendarRef.value?.getApi?.();
-  api?.refetchEvents();
+  weekCalRef.value?.getApi?.().refetchEvents();
 }
 </script>
 
 <template>
-  <AdminLayout title="Social Manager: Calendar">
-    <div class="space-y-4 p-6">
-      <div class="flex items-center justify-between">
-        <h1 class="text-xl font-semibold text-zinc-900 dark:text-zinc-100">Social Calendar</h1>
-        <div class="flex items-center gap-2">
-          <Link :href="route('admin.social.queue')" class="rounded border border-zinc-300 px-3 py-1.5 text-sm dark:border-zinc-700 dark:text-zinc-200">Queue</Link>
-          <Link :href="route('admin.social.accounts')" class="rounded border border-zinc-300 px-3 py-1.5 text-sm dark:border-zinc-700 dark:text-zinc-200">Accounts</Link>
-          <button type="button" class="rounded bg-primary px-3 py-1.5 text-sm text-white" @click="openBlankComposer">
-            New Social Post
-          </button>
-        </div>
-      </div>
-
-      <div class="flex items-center gap-2">
-        <button
-          type="button"
-          :class="['rounded px-2 py-1 text-sm', view === 'list' ? 'bg-zinc-200 dark:bg-zinc-800' : 'border border-zinc-300 dark:border-zinc-700']"
-          @click="view = 'list'"
-        >List</button>
-        <button
-          type="button"
-          :class="['rounded px-2 py-1 text-sm', view === 'week' ? 'bg-zinc-200 dark:bg-zinc-800' : 'border border-zinc-300 dark:border-zinc-700']"
-          @click="view = 'week'"
-        >Week</button>
-        <button
-          type="button"
-          :class="['rounded px-2 py-1 text-sm', view === 'month' ? 'bg-zinc-200 dark:bg-zinc-800' : 'border border-zinc-300 dark:border-zinc-700']"
-          @click="view = 'month'"
-        >Month</button>
-      </div>
-
-      <!-- Simple list view grouped by day -->
-      <div v-if="view === 'list'" class="space-y-4">
-        <div v-if="loading" class="text-sm text-zinc-500 dark:text-zinc-400">Loading…</div>
-        <div v-for="[day, items] in groupedByDay" :key="day" class="rounded border border-zinc-200 dark:border-zinc-800">
-          <div class="border-b border-zinc-200 bg-zinc-50 p-2 text-sm font-medium dark:border-zinc-800 dark:bg-zinc-900">
-            {{ day }}
-          </div>
-          <div class="divide-y divide-zinc-200 dark:divide-zinc-800">
-            <div v-for="e in items" :key="e.id" class="p-3">
-              <div class="flex items-center justify-between">
-                <div class="text-sm">
-                  <span class="mr-2 rounded bg-zinc-200 px-1.5 py-0.5 text-xs dark:bg-zinc-800">{{ e.platform.toUpperCase() }}</span>
-                  <span class="text-zinc-700 dark:text-zinc-300">{{ e.account?.name }}</span>
-                  <span class="text-xs text-zinc-500">• {{ e.scheduled_at?.slice(11,16) || '—' }}</span>
+    <AdminLayout title="ConsumerLoanShield Auto: Calendar">
+        <div class="space-y-6 p-6">
+            <!-- Header actions -->
+            <div class="flex items-center justify-between">
+                <h1 class="text-2xl font-bold text-gray-900 dark:text-gray-100 tracking-tight">
+                    Auto Loan Calendar
+                </h1>
+                <div class="flex items-center gap-3">
+                    <Link
+                        :href="route('admin.social.queue')"
+                        class="rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 focus:ring-2 focus:ring-blue-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
+                    >
+                        Queue
+                    </Link>
+                    <Link
+                        :href="route('admin.social.accounts')"
+                        class="rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 focus:ring-2 focus:ring-blue-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
+                    >
+                        Accounts
+                    </Link>
+                    <button
+                        type="button"
+                        class="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow hover:bg-blue-700 focus:ring-2 focus:ring-blue-500"
+                        @click="openBlankComposer"
+                    >
+                        + New Auto Loan Note
+                    </button>
                 </div>
-                <div class="text-xs capitalize" :class="e.status === 'failed' ? 'text-red-600' : e.status === 'published' ? 'text-green-600' : 'text-zinc-500'">
-                  {{ e.status }}
-                </div>
-              </div>
-              <div v-if="e.caption" class="mt-1 line-clamp-2 text-sm text-zinc-700 dark:text-zinc-300">{{ e.caption }}</div>
-              <div v-if="e.link_url" class="mt-1 truncate text-xs text-blue-600 underline dark:text-blue-400">
-                <a :href="e.link_url" target="_blank">{{ e.link_url }}</a>
-              </div>
             </div>
-          </div>
-        </div>
-        <div v-if="!loading && !groupedByDay.length" class="text-sm text-zinc-500 dark:text-zinc-400">No scheduled posts.</div>
-      </div>
 
-      <!-- FullCalendar for Week/Month views -->
-      <div v-else class="space-y-2">
-        <div class="flex items-center justify-between">
-          <div class="text-sm font-medium text-zinc-700 dark:text-zinc-300">{{ currentTitle }}</div>
-          <div class="flex items-center gap-2">
-            <button type="button" class="rounded border border-zinc-300 px-2 py-1 text-sm dark:border-zinc-700" @click="calPrev">Prev</button>
-            <button type="button" class="rounded border border-zinc-300 px-2 py-1 text-sm dark:border-zinc-700" @click="calToday">Today</button>
-            <button type="button" class="rounded border border-zinc-300 px-2 py-1 text-sm dark:border-zinc-700" @click="calNext">Next</button>
-          </div>
-        </div>
-        <FullCalendar ref="calendarRef" :options="calendarOptions" />
-      </div>
-    </div>
+            <!-- Two-column layout -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Weekly -->
+                <div
+                    class="lg:col-span-2 bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800 shadow-md"
+                >
+                    <div
+                        class="flex items-center justify-between px-5 py-4 border-b border-gray-200 dark:border-gray-700"
+                    >
+                        <h2 class="text-lg font-semibold text-gray-900 dark:text-gray-100">
+                            Weekly View
+                        </h2>
+                        <div class="flex items-center gap-2">
+                            <button
+                                type="button"
+                                class="rounded-lg border border-gray-300 bg-white px-3 py-1 text-sm text-gray-700 hover:bg-gray-50 focus:ring-2 focus:ring-blue-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
+                                @click="weekPrev"
+                            >
+                                ‹
+                            </button>
+                            <button
+                                type="button"
+                                class="rounded-lg border border-gray-300 bg-white px-3 py-1 text-sm text-gray-700 hover:bg-gray-50 focus:ring-2 focus:ring-blue-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
+                                @click="weekNext"
+                            >
+                                ›
+                            </button>
+                            <button
+                                type="button"
+                                class="rounded-lg border border-gray-300 bg-white px-3 py-1 text-sm font-medium text-gray-700 hover:bg-gray-50 focus:ring-2 focus:ring-blue-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
+                                @click="weekToday"
+                            >
+                                Today
+                            </button>
+                        </div>
+                    </div>
+                    <div class="px-4 py-4">
+                        <div
+                            class="pb-2 text-sm font-medium text-gray-600 dark:text-gray-300"
+                        >
+                            {{ weekTitle }}
+                        </div>
+                        <FullCalendar ref="weekCalRef" :options="weekOptions" />
+                    </div>
+                </div>
 
-    <SocialComposer
-      :key="composerKey"
-      :open="composerOpen"
-      :platforms="props.platforms"
-      :accounts="props.accounts"
-      :initial="selectedDateTime ? { scheduled_at: selectedDateTime } : undefined"
-      @close="composerOpen = false"
-      @saved="handleSaved"
-    />
-  </AdminLayout>
+                <!-- Monthly -->
+                <div
+                    class="bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800 shadow-md"
+                >
+                    <div
+                        class="flex items-center justify-between px-5 py-4 border-b border-gray-200 dark:border-gray-700"
+                    >
+                        <h2 class="text-lg font-semibold text-gray-900 dark:text-gray-100">
+                            Monthly View
+                        </h2>
+                        <button
+                            type="button"
+                            class="rounded-lg border border-gray-300 bg-white px-3 py-1 text-sm font-medium text-gray-700 hover:bg-gray-50 focus:ring-2 focus:ring-blue-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
+                            @click="weekToday"
+                        >
+                            Today
+                        </button>
+                    </div>
+                    <div class="px-4 py-4">
+                        <FullCalendar ref="monthCalRef" :options="monthOptions" />
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Composer -->
+        <SocialComposer
+            :key="composerKey"
+            :open="composerOpen"
+            :platforms="props.platforms"
+            :accounts="props.accounts"
+            :initial="selectedDateTime ? { scheduled_at: selectedDateTime } : undefined"
+            @close="composerOpen = false"
+            @saved="handleSaved"
+        />
+    </AdminLayout>
 </template>
+

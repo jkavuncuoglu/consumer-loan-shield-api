@@ -3,26 +3,27 @@ name: Production Deployment
 on:
   push:
     branches:
-      - main  # Deployment branch
+      - main
 
 jobs:
   deploy:
     name: Deploy to Production
     runs-on: ubuntu-latest
+    environment: production  # This allows you to use environment secrets
 
     steps:
       # Checkout code
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      # Setup global variables & validate secrets
+      # Setup global variables from environment secrets
       - name: Setup global variables
         id: globals
         run: |
           #!/bin/bash
           set -e
 
-          # Assign secrets to environment variables
+          # Assign environment secrets to variables
           echo "DEPLOY_KEY=${{ secrets.DEPLOY_SSH_KEY }}" >> $GITHUB_ENV
           echo "DEPLOY_HOST=${{ secrets.DEPLOY_HOST }}" >> $GITHUB_ENV
           echo "DEPLOY_USER=${{ secrets.DEPLOY_USER }}" >> $GITHUB_ENV
@@ -31,14 +32,14 @@ jobs:
           echo "DB_PASSWORD=${{ secrets.DB_PASSWORD }}" >> $GITHUB_ENV
           echo "DB_NAME=${{ secrets.DB_NAME }}" >> $GITHUB_ENV
 
-          # Check that all environment variables are set
+          # Validate all variables are set
           for var in DEPLOY_KEY DEPLOY_HOST DEPLOY_USER DEPLOY_PATH DB_USERNAME DB_PASSWORD DB_NAME; do
             if [ -z "${!var}" ]; then
               echo "ERROR: $var is not set"
               exit 1
             fi
           done
-          echo "All secrets loaded successfully."
+          echo "All environment secrets loaded successfully."
 
       # Setup PHP
       - name: Setup PHP 8.4
@@ -52,7 +53,7 @@ jobs:
       - name: Install Composer
         run: composer install --no-dev --optimize-autoloader
 
-      # Setup SSH
+      # Configure SSH
       - name: Configure SSH
         run: |
           mkdir -p ~/.ssh
@@ -65,14 +66,14 @@ jobs:
       - name: Test SSH
         run: ssh -i ~/.ssh/id_ed25519 $DEPLOY_USER@$DEPLOY_HOST "echo 'SSH OK'"
 
-      # Sync code to server
-      - name: Sync code via rsync
+      # Sync code via rsync
+      - name: Sync code
         run: |
           rsync -avz --delete --exclude='.git' --exclude='vendor' --exclude='.env' ./ \
           "$DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_PATH"
 
       # Deploy on server
-      - name: Install dependencies & deploy
+      - name: Deploy application
         run: |
           ssh -o StrictHostKeyChecking=no $DEPLOY_USER@$DEPLOY_HOST "
             cd \"$DEPLOY_PATH\" &&

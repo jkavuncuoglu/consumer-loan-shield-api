@@ -7,9 +7,16 @@ on:
 
 jobs:
   deploy:
+    environment: main
     runs-on: ubuntu-latest
 
     steps:
+      # Test Secrets
+      - name: Test secrets
+        run: |
+          echo "Host: ${{ secrets.DEPLOY_HOST }}"
+          echo "User: ${{ secrets.DEPLOY_USER }}"
+
       # Checkout repository
       - name: Checkout code
         uses: actions/checkout@v4

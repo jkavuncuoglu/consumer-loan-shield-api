@@ -23,6 +23,9 @@ jobs:
           #!/bin/bash
           set -e
 
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+
           # Decode SSH key from base64
           echo "$DEPLOY_SSH_KEY_BASE64" | base64 --decode > ~/.ssh/id_ed25519
           chmod 600 ~/.ssh/id_ed25519
@@ -42,8 +45,13 @@ jobs:
               exit 1
             fi
           done
-
           echo "All environment secrets loaded successfully."
+          ssh-keyscan -H "$DEPLOY_HOST" >> ~/.ssh/known_hosts || true
+
+      # Test SSH connectivity
+      - name: Test SSH
+        run: ssh -i ~/.ssh/id_ed25519 $DEPLOY_USER@$DEPLOY_HOST "echo 'SSH OK'"
+
 
       # Setup PHP
       - name: Setup PHP 8.4
@@ -56,19 +64,6 @@ jobs:
       # Install Composer dependencies
       - name: Install Composer
         run: composer install --no-dev --optimize-autoloader
-
-      # Configure SSH
-      - name: Configure SSH
-        run: |
-          mkdir -p ~/.ssh
-          chmod 700 ~/.ssh
-          echo "$DEPLOY_KEY" > ~/.ssh/id_ed25519
-          chmod 600 ~/.ssh/id_ed25519
-          ssh-keyscan -H "$DEPLOY_HOST" >> ~/.ssh/known_hosts || true
-
-      # Test SSH connectivity
-      - name: Test SSH
-        run: ssh -i ~/.ssh/id_ed25519 $DEPLOY_USER@$DEPLOY_HOST "echo 'SSH OK'"
 
       # Sync code via rsync
       - name: Sync code

@@ -23,8 +23,11 @@ jobs:
           #!/bin/bash
           set -e
 
-          # Assign environment secrets to variables
-          echo "DEPLOY_KEY=${{ secrets.DEPLOY_SSH_KEY }}" >> $GITHUB_ENV
+          # Decode SSH key from base64
+          echo "$DEPLOY_SSH_KEY_BASE64" | base64 --decode > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+
+          # Export other environment variables
           echo "DEPLOY_HOST=${{ secrets.DEPLOY_HOST }}" >> $GITHUB_ENV
           echo "DEPLOY_USER=${{ secrets.DEPLOY_USER }}" >> $GITHUB_ENV
           echo "DEPLOY_PATH=${{ secrets.DEPLOY_PATH }}" >> $GITHUB_ENV
@@ -32,13 +35,14 @@ jobs:
           echo "DB_PASSWORD=${{ secrets.DB_PASSWORD }}" >> $GITHUB_ENV
           echo "DB_NAME=${{ secrets.DB_NAME }}" >> $GITHUB_ENV
 
-          # Validate all variables are set
-          for var in DEPLOY_KEY DEPLOY_HOST DEPLOY_USER DEPLOY_PATH DB_USERNAME DB_PASSWORD DB_NAME; do
+          # Validate variables
+          for var in DEPLOY_HOST DEPLOY_USER DEPLOY_PATH DB_USERNAME DB_PASSWORD DB_NAME; do
             if [ -z "${!var}" ]; then
               echo "ERROR: $var is not set"
               exit 1
             fi
           done
+
           echo "All environment secrets loaded successfully."
 
       # Setup PHP

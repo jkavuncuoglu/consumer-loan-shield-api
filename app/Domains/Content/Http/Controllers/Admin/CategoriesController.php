@@ -44,7 +44,7 @@ class CategoriesController extends Controller
             'meta_title' => ['nullable','string','max:255'],
             'meta_description' => ['nullable','string'],
             'meta_keywords' => ['nullable','string','max:255'],
-            'canonical_url' => ['nullable','url'],
+            'canonical_url' => ['nullable','string','max:2048'],
             'parent_id' => ['nullable','exists:categories,id'],
         ]);
         if (empty($data['slug'])) {

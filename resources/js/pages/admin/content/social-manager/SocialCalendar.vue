@@ -1,7 +1,14 @@
 <script setup lang="ts">
 import AdminLayout from '@/layouts/AdminLayout.vue';
 import SocialComposer from './components/SocialComposer.vue';
-import { ref, onMounted, computed } from 'vue';
+import { ref, onMounted, computed, watch } from 'vue';
+import FullCalendar from '@fullcalendar/vue3';
+import dayGridPlugin from '@fullcalendar/daygrid';
+import timeGridPlugin from '@fullcalendar/timegrid';
+import interactionPlugin from '@fullcalendar/interaction';
+import '@fullcalendar/core/index.css';
+import '@fullcalendar/daygrid/index.css';
+import '@fullcalendar/timegrid/index.css';
 import { Link } from '@inertiajs/vue3';
 
 type Platform = 'x' | 'facebook' | 'linkedin';
@@ -44,6 +51,7 @@ async function load() {
 
 onMounted(load);
 
+// List view grouping
 const groupedByDay = computed(() => {
   const map = new Map<string, Event[]>();
   for (const e of events.value) {
@@ -52,11 +60,96 @@ const groupedByDay = computed(() => {
     map.get(day)!.push(e);
   }
   // sort each bucket
-  for (const [k, arr] of map.entries()) {
+  for (const [, arr] of map.entries()) {
     arr.sort((a, b) => (a.scheduled_at || '').localeCompare(b.scheduled_at || ''));
   }
   return Array.from(map.entries()).sort((a, b) => a[0].localeCompare(b[0]));
 });
+
+// Calendar plugin integration
+const dateCursor = ref(new Date());
+
+function startOfWeek(date: Date): Date {
+  const d = new Date(date);
+  const isoDow = (d.getDay() + 6) % 7; // Monday=0
+  d.setDate(d.getDate() - isoDow);
+  d.setHours(0, 0, 0, 0);
+  return d;
+}
+function addDays(date: Date, days: number): Date {
+  const d = new Date(date);
+  d.setDate(d.getDate() + days);
+  return d;
+}
+
+const calendarRef = ref<any>(null);
+
+function onDatesSet(info: any) {
+  // Update cursor when view range changes (used for displaying title)
+  dateCursor.value = new Date(info.start);
+}
+
+async function fetchEvents(fetchInfo: any, successCallback: any, failureCallback: any) {
+  try {
+    const url = `${route('admin.social.posts.index')}?from=${encodeURIComponent(fetchInfo.startStr)}&to=${encodeURIComponent(fetchInfo.endStr)}`;
+    const resp = await fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest' }, credentials: 'same-origin' });
+    const data = resp.ok ? await resp.json().catch(() => []) : [];
+    const mapped = (Array.isArray(data) ? data : [])
+      .filter((e: any) => e.scheduled_at)
+      .map((e: any) => ({
+        id: String(e.id),
+        title: `${String(e.platform).toUpperCase()} ${e.account?.name ?? ''}`.trim(),
+        start: e.scheduled_at,
+        allDay: false,
+      }));
+    successCallback(mapped);
+  } catch (err) {
+    failureCallback(err);
+  }
+}
+
+const calendarOptions = {
+  plugins: [dayGridPlugin, timeGridPlugin, interactionPlugin],
+  initialView: 'dayGridMonth',
+  firstDay: 1,
+  headerToolbar: false,
+  height: 'auto',
+  dayMaxEventRows: true,
+  datesSet: onDatesSet,
+  events: fetchEvents,
+  eventTimeFormat: { hour: '2-digit', minute: '2-digit', hour12: false },
+};
+
+// Titles and navigation (computed based on dateCursor and active view)
+const fmtWeekStart = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric' });
+const fmtWeekEnd = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+const fmtMonth = new Intl.DateTimeFormat(undefined, { month: 'long', year: 'numeric' });
+
+const currentTitle = computed(() => {
+  if (view.value === 'week') {
+    const start = startOfWeek(dateCursor.value);
+    const end = addDays(start, 6);
+    return `${fmtWeekStart.format(start)} – ${fmtWeekEnd.format(end)}`;
+  }
+  return fmtMonth.format(dateCursor.value);
+});
+
+function calPrev() { const api = calendarRef.value?.getApi?.(); api?.prev(); }
+function calNext() { const api = calendarRef.value?.getApi?.(); api?.next(); }
+function calToday() { const api = calendarRef.value?.getApi?.(); api?.today(); }
+
+watch(view, (v) => {
+  const api = calendarRef.value?.getApi?.();
+  if (!api) return;
+  api.changeView(v === 'week' ? 'timeGridWeek' : 'dayGridMonth');
+}, { flush: 'post' });
+
+function handleSaved() {
+  // Refresh list view and calendar events after saving a post
+  load();
+  const api = calendarRef.value?.getApi?.();
+  api?.refetchEvents();
+}
 </script>
 
 <template>
@@ -120,9 +213,17 @@ const groupedByDay = computed(() => {
         <div v-if="!loading && !groupedByDay.length" class="text-sm text-zinc-500 dark:text-zinc-400">No scheduled posts.</div>
       </div>
 
-      <!-- Week/Month placeholders (can be iteratively enhanced) -->
-      <div v-else class="rounded border border-dashed border-zinc-300 p-6 text-sm text-zinc-500 dark:border-zinc-700 dark:text-zinc-400">
-        Basic {{ view }} view coming soon. Use List view or the Queue for details.
+      <!-- FullCalendar for Week/Month views -->
+      <div v-else class="space-y-2">
+        <div class="flex items-center justify-between">
+          <div class="text-sm font-medium text-zinc-700 dark:text-zinc-300">{{ currentTitle }}</div>
+          <div class="flex items-center gap-2">
+            <button type="button" class="rounded border border-zinc-300 px-2 py-1 text-sm dark:border-zinc-700" @click="calPrev">Prev</button>
+            <button type="button" class="rounded border border-zinc-300 px-2 py-1 text-sm dark:border-zinc-700" @click="calToday">Today</button>
+            <button type="button" class="rounded border border-zinc-300 px-2 py-1 text-sm dark:border-zinc-700" @click="calNext">Next</button>
+          </div>
+        </div>
+        <FullCalendar ref="calendarRef" :options="calendarOptions" />
       </div>
     </div>
 
@@ -131,7 +232,7 @@ const groupedByDay = computed(() => {
       :platforms="props.platforms"
       :accounts="props.accounts"
       @close="composerOpen = false"
-      @saved="load"
+      @saved="handleSaved"
     />
   </AdminLayout>
 </template>

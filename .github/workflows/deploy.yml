@@ -7,93 +7,65 @@ on:
 
 jobs:
   deploy:
-    name: Deploy to Production
     runs-on: ubuntu-latest
-    environment: production  # This allows you to use environment secrets
 
     steps:
-      # Checkout code
-      - name: Checkout repository
+      - name: Checkout code
         uses: actions/checkout@v4
 
-      # Setup global variables from environment secrets
-      - name: Setup global variables
-        id: globals
-        run: |
-          #!/bin/bash
-          set -e
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: 8.4
+          extensions: mbstring, bcmath, curl, xml, zip, mysql
 
+      - name: Install Composer dependencies
+        run: composer install --no-dev --optimize-autoloader
+
+      - name: Setup SSH & Validate Secrets
+        shell: bash
+        env:
+          DEPLOY_KEY_BASE64: ${{ secrets.DEPLOY_SSH_KEY_BASE64 }}
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
+          DB_USERNAME: ${{ secrets.DB_USERNAME }}
+          DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+          DB_NAME: ${{ secrets.DB_NAME }}
+        run: |
+          # Decode SSH key
           mkdir -p ~/.ssh
+          echo "$DEPLOY_KEY_BASE64" | base64 --decode > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
           chmod 700 ~/.ssh
 
-          # Decode SSH key from base64
-          echo "$DEPLOY_SSH_KEY_BASE64" | base64 --decode > ~/.ssh/id_ed25519
-          chmod 600 ~/.ssh/id_ed25519
-
-          # Export other environment variables
-          echo "DEPLOY_HOST=${{ secrets.DEPLOY_HOST }}" >> $GITHUB_ENV
-          echo "DEPLOY_USER=${{ secrets.DEPLOY_USER }}" >> $GITHUB_ENV
-          echo "DEPLOY_PATH=${{ secrets.DEPLOY_PATH }}" >> $GITHUB_ENV
-          echo "DB_USERNAME=${{ secrets.DB_USERNAME }}" >> $GITHUB_ENV
-          echo "DB_PASSWORD=${{ secrets.DB_PASSWORD }}" >> $GITHUB_ENV
-          echo "DB_NAME=${{ secrets.DB_NAME }}" >> $GITHUB_ENV
+          # Add host key
+          ssh-keyscan -H "$DEPLOY_HOST" >> ~/.ssh/known_hosts || true
 
           # Validate variables
           for var in DEPLOY_HOST DEPLOY_USER DEPLOY_PATH DB_USERNAME DB_PASSWORD DB_NAME; do
             if [ -z "${!var}" ]; then
               echo "ERROR: $var is not set"
+              exit 1
             fi
           done
-          echo "All environment secrets loaded successfully."
-          ssh-keyscan -H "$DEPLOY_HOST" >> ~/.ssh/known_hosts || true
 
-      # Test SSH connectivity
-      - name: Test SSH
-        run: ssh -i ~/.ssh/id_ed25519 $DEPLOY_USER@$DEPLOY_HOST "echo 'SSH OK'"
+      - name: Test SSH connection
+        run: ssh -i ~/.ssh/id_ed25519 -o StrictHostKeyChecking=no ${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }} "echo 'SSH OK'"
 
-
-      # Setup PHP
-      - name: Setup PHP 8.4
-        uses: shivammathur/setup-php@v2
-        with:
-          php-version: 8.4
-          extensions: mbstring, bcmath, curl, xml, zip, mysql
-          ini-values: post_max_size=256M, upload_max_filesize=256M
-
-      # Install Composer dependencies
-      - name: Install Composer
-        run: composer install --no-dev --optimize-autoloader
-
-      # Sync code via rsync
-      - name: Sync code
+      - name: Deploy Code
         run: |
           rsync -avz --delete --exclude='.git' --exclude='vendor' --exclude='.env' ./ \
-          "$DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_PATH"
+          ${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }}:$DEPLOY_PATH
 
-      # Deploy on server
-      - name: Deploy application
-        run: |
-          ssh -o StrictHostKeyChecking=no $DEPLOY_USER@$DEPLOY_HOST "
-            cd \"$DEPLOY_PATH\" &&
-
-            # Backup database
-            mysqldump -u \"$DB_USERNAME\" -p'$DB_PASSWORD' \"$DB_NAME\" > /tmp/backups/db_\$(date +%F_%H-%M-%S).sql || true &&
-
-            # Install composer dependencies
-            composer install --no-dev --optimize-autoloader &&
-
-            # Run migrations
-            php artisan migrate --force &&
-
-            # Cache config/routes/views
-            php artisan config:cache &&
-            php artisan route:cache &&
-            php artisan view:cache &&
-
-            # Set permissions
-            chown -R www-data:www-data \"$DEPLOY_PATH\" &&
-
-            # Reload services
-            sudo systemctl reload php8.4-fpm &&
+          ssh -i ~/.ssh/id_ed25519 -o StrictHostKeyChecking=no ${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }} "
+            cd $DEPLOY_PATH
+            composer install --no-dev --optimize-autoloader
+            php artisan migrate --force
+            php artisan config:cache
+            php artisan route:cache
+            php artisan view:cache
+            sudo chown -R www-data:www-data $DEPLOY_PATH
+            sudo systemctl reload php8.4-fpm
             sudo systemctl reload nginx
           "

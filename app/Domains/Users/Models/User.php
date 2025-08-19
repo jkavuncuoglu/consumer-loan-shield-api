@@ -21,6 +21,11 @@ class User extends Authenticatable implements MustVerifyEmail
     use HasRoles;
 
     /**
+     * Use archived_at for soft delete semantics.
+     */
+    public const DELETED_AT = 'archived_at';
+
+    /**
      * Ensure the factory resolution points to our Database\\Factories\\UserFactory.
      */
     protected static function newFactory()
@@ -71,6 +76,7 @@ class User extends Authenticatable implements MustVerifyEmail
             'two_factor_secret' => \App\Casts\EncryptedStringOptional::class,
             'two_factor_recovery_codes' => \App\Casts\EncryptedJsonOptional::class,
             'subscription_tier' => \App\Domains\Users\Enums\SubscriptionTier::class,
+            'archived_at' => 'datetime',
         ];
     }
 
@@ -79,5 +85,22 @@ class User extends Authenticatable implements MustVerifyEmail
     public function garageVehicles()
     {
         return $this->hasMany(\App\Domains\Garage\Models\GarageVehicle::class);
+    }
+
+    public function isArchived(): bool
+    {
+        return !is_null($this->archived_at);
+    }
+
+    public function enableTwoFactor(): void
+    {
+        $this->two_factor_enabled = true;
+        $this->save();
+    }
+
+    public function disableTwoFactor(): void
+    {
+        $this->two_factor_enabled = false;
+        $this->save();
     }
 }

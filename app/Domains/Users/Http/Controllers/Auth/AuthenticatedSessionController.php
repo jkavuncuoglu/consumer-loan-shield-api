@@ -31,9 +31,9 @@ class AuthenticatedSessionController extends Controller
     {
         $request->authenticate();
 
-        // If the user has 2FA enabled, require secondary verification before completing login
+        // If the user has 2FA enabled and a configured secret, require secondary verification.
         $user = $request->user();
-        if ($user && (bool) $user->two_factor_enabled) {
+        if ($user && (bool) $user->two_factor_enabled && !empty($user->two_factor_secret)) {
             // Store pending login info in session and log out the partial session
             $request->session()->put('two_factor:id', $user->id);
             $request->session()->put('two_factor:remember', (bool) $request->boolean('remember'));
@@ -48,6 +48,11 @@ class AuthenticatedSessionController extends Controller
         }
 
         $request->session()->regenerate();
+
+        // If 2FA is enabled but not configured, direct user to setup page after login
+        if ($user && (bool) $user->two_factor_enabled && empty($user->two_factor_secret)) {
+            return redirect()->route('two-factor.edit');
+        }
 
         return redirect()->intended(route('dashboard', absolute: false));
     }

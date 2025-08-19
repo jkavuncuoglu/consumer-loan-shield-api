@@ -5,7 +5,7 @@ import NavUser from '@/components/NavUser.vue';
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar';
 import { type NavItem } from '@/types';
 import { Link } from '@inertiajs/vue3';
-import { UsersIcon, LayoutGrid, Settings2Icon, FileTextIcon, FolderKanban, Image as ImageIcon } from 'lucide-vue-next';
+import { UsersIcon, LayoutGrid, Settings2Icon, FileTextIcon, FolderKanban, Image as ImageIcon, Share2 } from 'lucide-vue-next';
 import AppLogo from './AppLogo.vue';
 
 const mainNavItems: NavItem[] = [
@@ -17,9 +17,20 @@ const mainNavItems: NavItem[] = [
     icon: FolderKanban,
     children: [
       { title: 'Posts', href: '/admin/content/posts' },
+      { title: 'Editorial', href: '/admin/content/editorial' },
       { title: 'Categories', href: '/admin/content/categories' },
       { title: 'Tags', href: '/admin/content/tags' },
       { title: 'CTAs', href: '/admin/content/ctas' },
+    ],
+  },
+  {
+    title: 'Social Manager',
+    href: '/admin/social',
+    icon: Share2,
+    children: [
+      { title: 'Calendar', href: '/admin/social' },
+      { title: 'Queue', href: '/admin/social/queue' },
+      { title: 'Accounts', href: '/admin/social/accounts' },
     ],
   },
   { title: 'Media', href: '/admin/media', icon: ImageIcon },

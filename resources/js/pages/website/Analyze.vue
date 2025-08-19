@@ -124,7 +124,7 @@ function onSubmit(e: Event) {
     monthlyPayment: monthlyPayment.value || null,
     tradeInOrNegative: tradeInOrNegative.value || 0,
   };
-  // eslint-disable-next-line no-console
+   
   console.log('Analyze submit:', payload);
 }
 </script>

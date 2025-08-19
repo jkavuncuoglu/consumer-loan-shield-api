@@ -1,8 +1,13 @@
 <script setup lang="ts">
 import AdminLayout from '@/layouts/AdminLayout.vue';
-import { Head, useForm } from '@inertiajs/vue3';
+import { Head, Link, useForm } from '@inertiajs/vue3';
 
-const props = defineProps<{ title?: string; settings: Record<string, any> }>();
+const props = defineProps<{
+  title?: string;
+  settings: Record<string, any>;
+  maintenance?: { enabled: boolean; secret?: string; bypass_url?: string };
+  success?: string;
+}>();
 const form = useForm({
   site_name: props.settings.site_name,
   maintenance_mode: props.settings.maintenance_mode,
@@ -17,6 +22,11 @@ const submit = () => form.post(route('admin.settings.update'));
     <Head title="Admin Settings" />
     <section class="p-6 space-y-6 max-w-2xl">
       <h1 class="text-2xl font-semibold">Settings</h1>
+
+      <div v-if="success" class="rounded-md bg-green-50 border border-green-200 text-green-800 px-4 py-3">
+        {{ success }}
+      </div>
+
       <form @submit.prevent="submit" class="space-y-4">
         <div>
           <label class="block text-sm font-medium">Site Name</label>
@@ -26,12 +36,43 @@ const submit = () => form.post(route('admin.settings.update'));
           <input id="mm" type="checkbox" v-model="form.maintenance_mode" class="checkbox" />
           <label for="mm">Maintenance Mode</label>
         </div>
+        <div v-if="props.settings.maintenance_mode" class="text-sm text-amber-700">
+          The application is currently in maintenance mode.
+        </div>
+
         <div class="flex items-center gap-2">
           <input id="dm" type="checkbox" v-model="form.dark_mode_default" class="checkbox" />
           <label for="dm">Default to Dark Mode</label>
         </div>
+
         <button class="btn btn-primary" type="submit" :disabled="form.processing">Save</button>
       </form>
+
+      <div
+        v-if="props.maintenance?.enabled"
+        class="rounded-md bg-amber-50 border border-amber-200 text-amber-900 px-4 py-3 space-y-2"
+      >
+        <div class="font-semibold">Maintenance mode enabled</div>
+        <div v-if="props.maintenance?.secret">
+          UUID to access the site:
+          <code class="px-1 py-0.5 bg-white border border-amber-300 rounded">{{ props.maintenance.secret }}</code>
+        </div>
+        <div v-if="props.maintenance?.bypass_url">
+          Bypass URL:
+          <code class="px-1 py-0.5 bg-white border border-amber-300 rounded">{{ props.maintenance.bypass_url }}</code>
+        </div>
+        <p class="text-xs">
+          Visit the bypass URL once to set a temporary cookie that lets you access the site while it is in maintenance.
+        </p>
+      </div>
+
+      <div class="border-t pt-6">
+        <h2 class="text-lg font-semibold mb-2">Security</h2>
+        <p class="text-sm text-gray-600 mb-3">
+          Configure CAPTCHA and anti-bot protections for forms across the site.
+        </p>
+        <Link :href="route('admin.security.captcha.index')" class="btn btn-outline">Open CAPTCHA Settings</Link>
+      </div>
     </section>
   </AdminLayout>
 </template>

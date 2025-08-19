@@ -6,9 +6,6 @@ import FullCalendar from '@fullcalendar/vue3';
 import dayGridPlugin from '@fullcalendar/daygrid';
 import timeGridPlugin from '@fullcalendar/timegrid';
 import interactionPlugin from '@fullcalendar/interaction';
-import '@fullcalendar/core/index.css';
-import '@fullcalendar/daygrid/index.css';
-import '@fullcalendar/timegrid/index.css';
 import { Link } from '@inertiajs/vue3';
 
 type Platform = 'x' | 'facebook' | 'linkedin';
@@ -108,17 +105,65 @@ async function fetchEvents(fetchInfo: any, successCallback: any, failureCallback
   }
 }
 
-const calendarOptions = {
+// Compose at clicked time support
+const selectedDateTime = ref<string>('');
+const composerKey = ref(0);
+
+function toLocalDateTimeInputValue(d: Date): string {
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+function roundToNext(d: Date, stepMinutes: number): Date {
+  const ms = stepMinutes * 60 * 1000;
+  const rounded = Math.ceil(d.getTime() / ms) * ms;
+  const nd = new Date(rounded);
+  nd.setSeconds(0, 0);
+  return nd;
+}
+
+function openComposerAt(date: Date) {
+  selectedDateTime.value = toLocalDateTimeInputValue(date);
+  composerKey.value++;
+  composerOpen.value = true;
+}
+
+function openBlankComposer() {
+  selectedDateTime.value = '';
+  composerKey.value++;
+  composerOpen.value = true;
+}
+
+function onDateClick(info: any) {
+  const date = new Date(info.date);
+  if (info.allDay) {
+    // For month/day grid clicks without time, use next 30-minute slot from now on the clicked day
+    const nowRounded = roundToNext(new Date(), 30);
+    date.setHours(nowRounded.getHours(), nowRounded.getMinutes(), 0, 0);
+  }
+  openComposerAt(date);
+}
+
+function onSelect(info: any) {
+  const date = new Date(info.start);
+  openComposerAt(date);
+}
+
+const calendarOptions = computed(() => ({
   plugins: [dayGridPlugin, timeGridPlugin, interactionPlugin],
-  initialView: 'dayGridMonth',
+  initialView: view.value === 'week' ? 'timeGridWeek' : 'dayGridMonth',
   firstDay: 1,
   headerToolbar: false,
   height: 'auto',
   dayMaxEventRows: true,
+  selectable: true,
+  selectMirror: true,
+  dateClick: onDateClick,
+  select: onSelect,
   datesSet: onDatesSet,
   events: fetchEvents,
   eventTimeFormat: { hour: '2-digit', minute: '2-digit', hour12: false },
-};
+}));
 
 // Titles and navigation (computed based on dateCursor and active view)
 const fmtWeekStart = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric' });
@@ -141,7 +186,11 @@ function calToday() { const api = calendarRef.value?.getApi?.(); api?.today(); }
 watch(view, (v) => {
   const api = calendarRef.value?.getApi?.();
   if (!api) return;
-  api.changeView(v === 'week' ? 'timeGridWeek' : 'dayGridMonth');
+  if (v === 'week') {
+    api.changeView('timeGridWeek');
+  } else if (v === 'month') {
+    api.changeView('dayGridMonth');
+  } // when 'list', FullCalendar is unmounted; no action needed
 }, { flush: 'post' });
 
 function handleSaved() {
@@ -160,7 +209,7 @@ function handleSaved() {
         <div class="flex items-center gap-2">
           <Link :href="route('admin.social.queue')" class="rounded border border-zinc-300 px-3 py-1.5 text-sm dark:border-zinc-700 dark:text-zinc-200">Queue</Link>
           <Link :href="route('admin.social.accounts')" class="rounded border border-zinc-300 px-3 py-1.5 text-sm dark:border-zinc-700 dark:text-zinc-200">Accounts</Link>
-          <button type="button" class="rounded bg-primary px-3 py-1.5 text-sm text-white" @click="composerOpen = true">
+          <button type="button" class="rounded bg-primary px-3 py-1.5 text-sm text-white" @click="openBlankComposer">
             New Social Post
           </button>
         </div>
@@ -228,9 +277,11 @@ function handleSaved() {
     </div>
 
     <SocialComposer
+      :key="composerKey"
       :open="composerOpen"
       :platforms="props.platforms"
       :accounts="props.accounts"
+      :initial="selectedDateTime ? { scheduled_at: selectedDateTime } : undefined"
       @close="composerOpen = false"
       @saved="handleSaved"
     />

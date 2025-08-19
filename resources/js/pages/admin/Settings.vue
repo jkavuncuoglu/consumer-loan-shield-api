@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import AdminLayout from '@/layouts/AdminLayout.vue';
-import { Head, useForm } from '@inertiajs/vue3';
+import { Head, Link, useForm } from '@inertiajs/vue3';
 
 const props = defineProps<{
   title?: string;
@@ -64,6 +64,14 @@ const submit = () => form.post(route('admin.settings.update'));
         <p class="text-xs">
           Visit the bypass URL once to set a temporary cookie that lets you access the site while it is in maintenance.
         </p>
+      </div>
+
+      <div class="border-t pt-6">
+        <h2 class="text-lg font-semibold mb-2">Security</h2>
+        <p class="text-sm text-gray-600 mb-3">
+          Configure CAPTCHA and anti-bot protections for forms across the site.
+        </p>
+        <Link :href="route('admin.security.captcha.index')" class="btn btn-outline">Open CAPTCHA Settings</Link>
       </div>
     </section>
   </AdminLayout>

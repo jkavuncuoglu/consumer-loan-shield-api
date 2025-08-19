@@ -8,6 +8,14 @@ on:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    env:
+      DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+      DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+      DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
+      DEPLOY_KEY_BASE64: ${{ secrets.DEPLOY_SSH_KEY_BASE64 }}
+      DB_USERNAME: ${{ secrets.DB_USERNAME }}
+      DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+      DB_NAME: ${{ secrets.DB_NAME }}
 
     steps:
       - name: Checkout code
@@ -23,26 +31,15 @@ jobs:
         run: composer install --no-dev --optimize-autoloader
 
       - name: Setup SSH & Validate Secrets
-        shell: bash
-        env:
-          DEPLOY_KEY_BASE64: ${{ secrets.DEPLOY_SSH_KEY_BASE64 }}
-          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
-          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
-          DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
-          DB_USERNAME: ${{ secrets.DB_USERNAME }}
-          DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
-          DB_NAME: ${{ secrets.DB_NAME }}
         run: |
-          # Decode SSH key
           mkdir -p ~/.ssh
           echo "$DEPLOY_KEY_BASE64" | base64 --decode > ~/.ssh/id_ed25519
           chmod 600 ~/.ssh/id_ed25519
           chmod 700 ~/.ssh
 
-          # Add host key
           ssh-keyscan -H "$DEPLOY_HOST" >> ~/.ssh/known_hosts || true
 
-          # Validate variables
+          # validate variables
           for var in DEPLOY_HOST DEPLOY_USER DEPLOY_PATH DB_USERNAME DB_PASSWORD DB_NAME; do
             if [ -z "${!var}" ]; then
               echo "ERROR: $var is not set"
@@ -51,14 +48,13 @@ jobs:
           done
 
       - name: Test SSH connection
-        run: ssh -i ~/.ssh/id_ed25519 -o StrictHostKeyChecking=no ${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }} "echo 'SSH OK'"
+        run: ssh -i ~/.ssh/id_ed25519 -o StrictHostKeyChecking=no $DEPLOY_USER@$DEPLOY_HOST "echo 'SSH OK'"
 
       - name: Deploy Code
         run: |
-          rsync -avz --delete --exclude='.git' --exclude='vendor' --exclude='.env' ./ \
-          ${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }}:$DEPLOY_PATH
+          rsync -avz --delete --exclude='.git' --exclude='vendor' --exclude='.env' ./ $DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_PATH
 
-          ssh -i ~/.ssh/id_ed25519 -o StrictHostKeyChecking=no ${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }} "
+          ssh -i ~/.ssh/id_ed25519 -o StrictHostKeyChecking=no $DEPLOY_USER@$DEPLOY_HOST "
             cd $DEPLOY_PATH
             composer install --no-dev --optimize-autoloader
             php artisan migrate --force

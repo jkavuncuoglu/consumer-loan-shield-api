@@ -34,26 +34,26 @@ jobs:
           chmod 700 ~/.ssh
           echo "${{ secrets.DEPLOY_SSH_KEY }}" > ~/.ssh/id_ed25519
           chmod 600 ~/.ssh/id_ed25519
-          ssh-keyscan -H ${{ secrets.DEPLOY_HOST }} >> ~/.ssh/known_hosts
+          ssh-keyscan -H "${{ secrets.DEPLOY_HOST }}" >> ~/.ssh/known_hosts
 
       # Test Connectivity
       - name: Test SSH
-        run: ssh -i ~/.ssh/id_ed25519 ${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }} "echo 'SSH OK'"
+        run: ssh -i ~/.ssh/id_ed25519 "${{ secrets.DEPLOY_USER }}"@"${{ secrets.DEPLOY_HOST }}" "echo 'SSH OK'"
 
       # Sync code to server
       - name: Sync code via rsync
         run: |
           rsync -avz --delete --exclude='.git' --exclude='vendor' --exclude='.env' ./ \
-          ${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }}:${{ secrets.DEPLOY_PATH }}
+          "${{ secrets.DEPLOY_USER }}"@"${{ secrets.DEPLOY_HOST }}":"${{ secrets.DEPLOY_PATH }}"
 
       # Install dependencies on server
       - name: Install dependencies & deploy
         run: |
           ssh -o StrictHostKeyChecking=no ${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }} "
-            cd ${{ secrets.DEPLOY_PATH }} &&
+            cd "${{ secrets.DEPLOY_PATH }}" &&
 
             # Backup database
-            mysqldump -u ${{ secrets.DB_USERNAME }} -p'${{ secrets.DB_PASSWORD }}' ${{ secrets.DB_NAME }} > /tmp/backups/db_$(date +%F_%H-%M-%S).sql || true &&
+            mysqldump -u "${{ secrets.DB_USERNAME }}" -p'${{ secrets.DB_PASSWORD }}' "${{ secrets.DB_NAME }}" > /tmp/backups/db_$(date +%F_%H-%M-%S).sql || true &&
 
             # Install composer dependencies
             composer install --no-dev --optimize-autoloader &&
@@ -67,7 +67,7 @@ jobs:
             php artisan view:cache &&
 
             # Set permissions
-            chown -R www-data:www-data ${{ secrets.DEPLOY_PATH }} &&
+            chown -R www-data:www-data "${{ secrets.DEPLOY_PATH }}" &&
 
             # Reload services
             sudo systemctl reload php8.4-fpm &&

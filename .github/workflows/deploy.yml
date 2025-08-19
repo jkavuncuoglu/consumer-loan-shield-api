@@ -15,6 +15,31 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      # Setup global variables & validate secrets
+      - name: Setup global variables
+        id: globals
+        run: |
+          #!/bin/bash
+          set -e
+
+          # Assign secrets to environment variables
+          echo "DEPLOY_KEY=${{ secrets.DEPLOY_SSH_KEY }}" >> $GITHUB_ENV
+          echo "DEPLOY_HOST=${{ secrets.DEPLOY_HOST }}" >> $GITHUB_ENV
+          echo "DEPLOY_USER=${{ secrets.DEPLOY_USER }}" >> $GITHUB_ENV
+          echo "DEPLOY_PATH=${{ secrets.DEPLOY_PATH }}" >> $GITHUB_ENV
+          echo "DB_USERNAME=${{ secrets.DB_USERNAME }}" >> $GITHUB_ENV
+          echo "DB_PASSWORD=${{ secrets.DB_PASSWORD }}" >> $GITHUB_ENV
+          echo "DB_NAME=${{ secrets.DB_NAME }}" >> $GITHUB_ENV
+
+          # Check that all environment variables are set
+          for var in DEPLOY_KEY DEPLOY_HOST DEPLOY_USER DEPLOY_PATH DB_USERNAME DB_PASSWORD DB_NAME; do
+            if [ -z "${!var}" ]; then
+              echo "ERROR: $var is not set"
+              exit 1
+            fi
+          done
+          echo "All secrets loaded successfully."
+
       # Setup PHP
       - name: Setup PHP 8.4
         uses: shivammathur/setup-php@v2
@@ -31,33 +56,29 @@ jobs:
       - name: Configure SSH
         run: |
           mkdir -p ~/.ssh
-          echo "${{ secrets.DEPLOY_HOST }}"
-          echo "${{ secrets.DEPLOY_SSH_KEY }}" > ~/.ssh/id_ed25519
           chmod 700 ~/.ssh
+          echo "$DEPLOY_KEY" > ~/.ssh/id_ed25519
           chmod 600 ~/.ssh/id_ed25519
-          # Assign secret to bash variable
-          HOST="${{ secrets.DEPLOY_HOST }}"
-          # Add host key to known_hosts (ignore errors)
-          ssh-keyscan -H "$HOST" >> ~/.ssh/known_hosts || true
+          ssh-keyscan -H "$DEPLOY_HOST" >> ~/.ssh/known_hosts || true
 
-      # Test Connectivity
+      # Test SSH connectivity
       - name: Test SSH
-        run: ssh -i ~/.ssh/id_ed25519 "${{ secrets.DEPLOY_USER }}"@"${{ secrets.DEPLOY_HOST }}" "echo 'SSH OK'"
+        run: ssh -i ~/.ssh/id_ed25519 $DEPLOY_USER@$DEPLOY_HOST "echo 'SSH OK'"
 
       # Sync code to server
       - name: Sync code via rsync
         run: |
           rsync -avz --delete --exclude='.git' --exclude='vendor' --exclude='.env' ./ \
-          "${{ secrets.DEPLOY_USER }}"@"${{ secrets.DEPLOY_HOST }}":"${{ secrets.DEPLOY_PATH }}"
+          "$DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_PATH"
 
-      # Install dependencies on server
+      # Deploy on server
       - name: Install dependencies & deploy
         run: |
-          ssh -o StrictHostKeyChecking=no ${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }} "
-            cd "${{ secrets.DEPLOY_PATH }}" &&
+          ssh -o StrictHostKeyChecking=no $DEPLOY_USER@$DEPLOY_HOST "
+            cd \"$DEPLOY_PATH\" &&
 
             # Backup database
-            mysqldump -u "${{ secrets.DB_USERNAME }}" -p'${{ secrets.DB_PASSWORD }}' "${{ secrets.DB_NAME }}" > /tmp/backups/db_$(date +%F_%H-%M-%S).sql || true &&
+            mysqldump -u \"$DB_USERNAME\" -p'$DB_PASSWORD' \"$DB_NAME\" > /tmp/backups/db_\$(date +%F_%H-%M-%S).sql || true &&
 
             # Install composer dependencies
             composer install --no-dev --optimize-autoloader &&
@@ -71,7 +92,7 @@ jobs:
             php artisan view:cache &&
 
             # Set permissions
-            chown -R www-data:www-data "${{ secrets.DEPLOY_PATH }}" &&
+            chown -R www-data:www-data \"$DEPLOY_PATH\" &&
 
             # Reload services
             sudo systemctl reload php8.4-fpm &&

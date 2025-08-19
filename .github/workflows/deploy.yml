@@ -31,11 +31,14 @@ jobs:
       - name: Configure SSH
         run: |
           mkdir -p ~/.ssh
-          chmod 700 ~/.ssh
+          echo "${{ secrets.DEPLOY_HOST }}"
           echo "${{ secrets.DEPLOY_SSH_KEY }}" > ~/.ssh/id_ed25519
+          chmod 700 ~/.ssh
           chmod 600 ~/.ssh/id_ed25519
-          cat ~/.ssh/id_ed25519
-          ssh-keyscan -H "${{ secrets.DEPLOY_HOST }}" >> ~/.ssh/known_hosts
+          # Assign secret to bash variable
+          HOST="${{ secrets.DEPLOY_HOST }}"
+          # Add host key to known_hosts (ignore errors)
+          ssh-keyscan -H "$HOST" >> ~/.ssh/known_hosts || true
 
       # Test Connectivity
       - name: Test SSH

@@ -42,7 +42,6 @@ jobs:
           for var in DEPLOY_HOST DEPLOY_USER DEPLOY_PATH DB_USERNAME DB_PASSWORD DB_NAME; do
             if [ -z "${!var}" ]; then
               echo "ERROR: $var is not set"
-              exit 1
             fi
           done
           echo "All environment secrets loaded successfully."

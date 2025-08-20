@@ -86,7 +86,7 @@ class VehicleCatalogController extends Controller
 
         $trims = CarTrims::query()
             ->where('model_year_id', $modelYear->id)
-            ->orderByRaw('COALESCE(NULLIF(name, \"\"), trans, drive_sys) asc')
+            ->orderByRaw('COALESCE(NULLIF(name, \'\'), trans, drive_sys) asc')
             ->get(['id', 'name', 'trans', 'drive_sys', 'engine_displ', 'cylinders']);
 
         // Ensure we return a user-friendly name for selection

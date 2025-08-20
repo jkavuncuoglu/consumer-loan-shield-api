@@ -6,10 +6,10 @@ import VehicleSelector from '@/pages/website/components/VehicleSelector.vue';
 const loanTerms = ref<number[]>([24, 36, 48, 60, 72, 84]);
 
 // Form state
-const make = ref<string>('');
-const model = ref<string>('');
+const make = ref<number | ''>('');
+const model = ref<number | ''>('');
 const year = ref<number | ''>('');
-const trim = ref<string>('');
+const trim = ref<number | ''>('');
 
 const mileage = ref<number | ''>(''); // optional
 const loanAmount = ref<number | ''>('');

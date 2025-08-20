@@ -31,9 +31,9 @@ import Hero from '@/components/pages/Hero.vue';
           fits your life—not the dealer’s playbook.
         </p>
         <ul class="mt-4 grid grid-cols-1 gap-3 text-sm text-zinc-600 sm:grid-cols-3 dark:text-zinc-400">
-          <li class="flex items-center gap-2"><span class="h-1.5 w-1.5 rounded-full bg-blue-600"></span>No spam or ads</li>
-          <li class="flex items-center gap-2"><span class="h-1.5 w-1.5 rounded-full bg-blue-600"></span>Bank-level security</li>
-          <li class="flex items-center gap-2"><span class="h-1.5 w-1.5 rounded-full bg-blue-600"></span>Free to get started</li>
+          <li class="flex items-center gap-2"><span class="h-1.5 w-1.5 rounded-full bg-emerald-600"></span>No spam or ads</li>
+          <li class="flex items-center gap-2"><span class="h-1.5 w-1.5 rounded-full bg-emerald-600"></span>Bank-level security</li>
+          <li class="flex items-center gap-2"><span class="h-1.5 w-1.5 rounded-full bg-emerald-600"></span>Free to get started</li>
         </ul>
       </template>
     </Hero>
@@ -60,12 +60,12 @@ import Hero from '@/components/pages/Hero.vue';
           >
             <div class="relative overflow-hidden rounded-xl bg-zinc-900/40 p-5">
               <div class="pointer-events-none absolute -top-8 -right-8 h-28 w-28 rounded-full bg-white/5 blur-xl"></div>
-              <div class="pointer-events-none absolute -bottom-10 -left-10 h-28 w-28 rounded-full bg-blue-500/10 blur-xl"></div>
+              <div class="pointer-events-none absolute -bottom-10 -left-10 h-28 w-28 rounded-full bg-emerald-500/10 blur-xl"></div>
               <div class="mx-auto flex h-40 w-full items-center justify-center"></div>
               <div class="mt-4 grid grid-cols-2 gap-3 text-xs text-zinc-300">
                 <div class="rounded-lg bg-white/25 p-3">
                   <div class="flex items-start gap-2">
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="mt-0.5 h-4 w-4 text-blue-500">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="mt-0.5 h-4 w-4 text-emerald-500">
                       <path
                         fill-rule="evenodd"
                         d="M16.704 5.29a1 1 0 010 1.42l-6.75 6.75a1 1 0 01-1.414 0L3.296 9.21a1 1 0 111.414-1.414l4.12 4.12 6.043-6.043a1 1 0 011.414 0z"
@@ -110,7 +110,7 @@ import Hero from '@/components/pages/Hero.vue';
         <div class="mt-8">
           <Link
             href="/analyze"
-            class="inline-flex items-center gap-2 rounded-md bg-blue-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm transition hover:bg-blue-700"
+            class="inline-flex items-center gap-2 rounded-md bg-emerald-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm transition hover:bg-emerald-700"
           >
             Start analyzing your loan
             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
@@ -144,16 +144,16 @@ import Hero from '@/components/pages/Hero.vue';
     </section>
 
     <!-- CTA band -->
-    <section id="cta" class="bg-[#0B5FFF] py-12 text-white md:py-16">
+    <section id="cta" class="bg-[#EAF7F0] py-12 text-zinc-900 md:py-16">
       <div class="mx-auto max-w-7xl px-4 lg:px-8">
-        <div class="flex flex-col items-start justify-between gap-6 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-600 p-8 md:flex-row md:items-center">
+        <div class="flex flex-col items-start justify-between gap-6 rounded-2xl bg-gradient-to-br from-emerald-200 to-emerald-100 p-8 md:flex-row md:items-center">
           <div>
             <h3 class="text-2xl font-bold md:text-3xl">Check your loan health in seconds</h3>
-            <p class="mt-2 text-white/90">No credit check. No spam. Just clarity before you buy.</p>
+            <p class="mt-2 text-zinc-700">No credit check. No spam. Just clarity before you buy.</p>
           </div>
           <Link
             href="/analyze"
-            class="inline-flex items-center justify-center rounded-md bg-white px-5 py-3 text-sm font-semibold text-blue-700 shadow-sm hover:bg-zinc-100"
+            class="inline-flex items-center justify-center rounded-md bg-white px-5 py-3 text-sm font-semibold text-emerald-700 shadow-sm hover:bg-zinc-100"
           >
             Start free
           </Link>

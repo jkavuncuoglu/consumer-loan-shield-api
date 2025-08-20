@@ -124,7 +124,7 @@ function onSubmit(e: Event) {
     monthlyPayment: monthlyPayment.value || null,
     tradeInOrNegative: tradeInOrNegative.value || 0,
   };
-   
+
   console.log('Analyze submit:', payload);
 }
 </script>
@@ -142,9 +142,9 @@ function onSubmit(e: Event) {
             Enter your vehicle details and loan terms to estimate payments and understand your options before you sign.
           </p>
           <ul class="mt-6 grid grid-cols-1 gap-3 text-sm text-zinc-600 sm:grid-cols-3 dark:text-zinc-400">
-            <li class="flex items-center gap-2"><span class="h-1.5 w-1.5 rounded-full bg-blue-600"></span>No credit checks</li>
-            <li class="flex items-center gap-2"><span class="h-1.5 w-1.5 rounded-full bg-blue-600"></span>Bank‑level security</li>
-            <li class="flex items-center gap-2"><span class="h-1.5 w-1.5 rounded-full bg-blue-600"></span>Free to get started</li>
+            <li class="flex items-center gap-2"><span class="h-1.5 w-1.5 rounded-full bg-emerald-600"></span>No credit checks</li>
+            <li class="flex items-center gap-2"><span class="h-1.5 w-1.5 rounded-full bg-emerald-600"></span>Bank‑level security</li>
+            <li class="flex items-center gap-2"><span class="h-1.5 w-1.5 rounded-full bg-emerald-600"></span>Free to get started</li>
           </ul>
         </div>
         <!-- Decorative card on the right, mirroring Welcome style -->
@@ -190,7 +190,7 @@ function onSubmit(e: Event) {
           <!-- Car details -->
           <label class="block">
             <span class="mb-1 block text-sm text-zinc-700 dark:text-zinc-300">Car Make</span>
-            <select v-model="make" class="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-zinc-900 outline-none ring-blue-400 focus:ring dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100">
+            <select v-model="make" class="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-zinc-900 outline-none ring-emerald-400 focus:ring dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100">
               <option value="" disabled>Select make</option>
               <option v-for="m in makes" :key="m.id" :value="m.id">{{ m.name }}</option>
             </select>
@@ -198,7 +198,7 @@ function onSubmit(e: Event) {
 
           <label class="block">
             <span class="mb-1 block text-sm text-zinc-700 dark:text-zinc-300">Model</span>
-            <select v-model="model" :disabled="!make" class="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-zinc-900 outline-none ring-blue-400 focus:ring disabled:cursor-not-allowed disabled:opacity-70 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100">
+            <select v-model="model" :disabled="!make" class="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-zinc-900 outline-none ring-emerald-400 focus:ring disabled:cursor-not-allowed disabled:opacity-70 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100">
               <option value="" disabled>Select model</option>
               <option v-for="mdl in filteredModels" :key="mdl.id" :value="mdl.id">{{ mdl.name }}</option>
             </select>
@@ -206,7 +206,7 @@ function onSubmit(e: Event) {
 
           <label class="block">
             <span class="mb-1 block text-sm text-zinc-700 dark:text-zinc-300">Year</span>
-            <select v-model="year" class="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-zinc-900 outline-none ring-blue-400 focus:ring dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100">
+            <select v-model="year" class="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-zinc-900 outline-none ring-emerald-400 focus:ring dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100">
               <option value="" disabled>Select year</option>
               <option v-for="y in years" :key="y" :value="y">{{ y }}</option>
             </select>
@@ -214,7 +214,7 @@ function onSubmit(e: Event) {
 
           <label class="block">
             <span class="mb-1 block text-sm text-zinc-700 dark:text-zinc-300">Trim</span>
-            <select v-model="trim" :disabled="!model" class="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-zinc-900 outline-none ring-blue-400 focus:ring disabled:cursor-not-allowed disabled:opacity-70 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100">
+            <select v-model="trim" :disabled="!model" class="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-zinc-900 outline-none ring-emerald-400 focus:ring disabled:cursor-not-allowed disabled:opacity-70 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100">
               <option value="" disabled>Select trim</option>
               <option v-for="t in filteredTrims" :key="t.id" :value="t.id">{{ t.name }}</option>
             </select>
@@ -222,28 +222,28 @@ function onSubmit(e: Event) {
 
           <label class="block">
             <span class="mb-1 block text-sm text-zinc-700 dark:text-zinc-300">Mileage (optional)</span>
-            <input v-model.number="mileage" type="number" min="0" class="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-zinc-900 outline-none ring-blue-400 focus:ring dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100" placeholder="e.g. 35000" />
+            <input v-model.number="mileage" type="number" min="0" class="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-zinc-900 outline-none ring-emerald-400 focus:ring dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100" placeholder="e.g. 35000" />
           </label>
 
           <!-- Loan details -->
           <label class="block">
             <span class="mb-1 block text-sm text-zinc-700 dark:text-zinc-300">Loan Amount</span>
-            <input v-model.number="loanAmount" type="number" min="0" class="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-zinc-900 outline-none ring-blue-400 focus:ring dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100" placeholder="e.g. 18000" />
+            <input v-model.number="loanAmount" type="number" min="0" class="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-zinc-900 outline-none ring-emerald-400 focus:ring dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100" placeholder="e.g. 18000" />
           </label>
 
           <label class="block">
             <span class="mb-1 block text-sm text-zinc-700 dark:text-zinc-300">Down Payment</span>
-            <input v-model.number="downPayment" type="number" min="0" class="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-zinc-900 outline-none ring-blue-400 focus:ring dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100" placeholder="e.g. 2000" />
+            <input v-model.number="downPayment" type="number" min="0" class="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-zinc-900 outline-none ring-emerald-400 focus:ring dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100" placeholder="e.g. 2000" />
           </label>
 
           <label class="block">
             <span class="mb-1 block text-sm text-zinc-700 dark:text-zinc-300">Interest Rate (APR %)</span>
-            <input v-model.number="apr" type="number" min="0" step="0.01" class="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-zinc-900 outline-none ring-blue-400 focus:ring dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100" placeholder="e.g. 6.9" />
+            <input v-model.number="apr" type="number" min="0" step="0.01" class="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-zinc-900 outline-none ring-emerald-400 focus:ring dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100" placeholder="e.g. 6.9" />
           </label>
 
           <label class="block">
             <span class="mb-1 block text-sm text-zinc-700 dark:text-zinc-300">Loan Term (months)</span>
-            <select v-model.number="loanTerm" class="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-zinc-900 outline-none ring-blue-400 focus:ring dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100">
+            <select v-model.number="loanTerm" class="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-zinc-900 outline-none ring-emerald-400 focus:ring dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100">
               <option value="" disabled>Select term</option>
               <option v-for="term in loanTerms" :key="term" :value="term">{{ term }}</option>
             </select>
@@ -251,12 +251,12 @@ function onSubmit(e: Event) {
 
           <label class="block">
             <span class="mb-1 block text-sm text-zinc-700 dark:text-zinc-300">Monthly Payment (optional)</span>
-            <input v-model.number="monthlyPayment" type="number" min="0" step="0.01" class="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-zinc-900 outline-none ring-blue-400 focus:ring dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100" placeholder="If known" />
+            <input v-model.number="monthlyPayment" type="number" min="0" step="0.01" class="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-zinc-900 outline-none ring-emerald-400 focus:ring dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100" placeholder="If known" />
           </label>
 
           <label class="block sm:col-span-2">
             <span class="mb-1 block text-sm text-zinc-700 dark:text-zinc-300">Trade-In Value or Rolled-In Negative Equity</span>
-            <input v-model.number="tradeInOrNegative" type="number" step="0.01" class="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-zinc-900 outline-none ring-blue-400 focus:ring dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100" placeholder="Enter positive (trade-in) or negative (rolled-in) amount" />
+            <input v-model.number="tradeInOrNegative" type="number" step="0.01" class="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-zinc-900 outline-none ring-emerald-400 focus:ring dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100" placeholder="Enter positive (trade-in) or negative (rolled-in) amount" />
           </label>
 
           <div class="sm:col-span-2 mt-2">

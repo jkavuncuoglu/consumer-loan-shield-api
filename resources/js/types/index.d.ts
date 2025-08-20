@@ -48,6 +48,8 @@ export interface User {
     postal_code?: string | null;
     country?: string | null;
     accepts_marketing?: boolean;
+    // Security
+    two_factor_enabled?: boolean;
     created_at: string;
     updated_at: string;
 }

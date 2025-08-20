@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\LoanController;
 use App\Http\Controllers\Api\CarValueController;
 use App\Http\Controllers\Api\ServiceRecallController;
 use App\Http\Controllers\Api\SecurityController;
+use App\Domains\Cars\Http\Controllers\Api\VehicleCatalogController;
 use App\Domains\CallToAction\Http\Controllers\Api\CtaTrackingController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -44,27 +45,43 @@ Route::middleware('auth:sanctum')->get('/checkout/success', function (Request $r
     return ['status' => $session->payment_status];
 });
 
-// Protected API routes
-Route::middleware(['auth:sanctum', 'permission:subscription-view'])->group(function () {
-    // Car routes
-    Route::apiResource('cars', CarController::class);
+// Protected API routes (conditionally registered to avoid reflection errors when optional controllers are absent)
+if (class_exists(CarController::class) || class_exists(LoanController::class) || class_exists(CarValueController::class) || class_exists(ServiceRecallController::class)) {
+    Route::middleware(['auth:sanctum', 'permission:subscription-view'])->group(function () {
+        // Car routes
+        if (class_exists(CarController::class)) {
+            Route::apiResource('cars', CarController::class);
+        }
 
-    // Loan routes
-    Route::apiResource('loans', LoanController::class);
-    Route::get('loans/{id}/underwater', [LoanController::class, 'checkUnderwater']);
-    Route::get('loans/{id}/payoff', [LoanController::class, 'calculatePayoff']);
+        // Loan routes
+        if (class_exists(LoanController::class)) {
+            Route::apiResource('loans', LoanController::class);
+            Route::get('loans/{id}/underwater', [LoanController::class, 'checkUnderwater']);
+            Route::get('loans/{id}/payoff', [LoanController::class, 'calculatePayoff']);
+        }
 
-    // Car Value routes
-    Route::apiResource('car-values', CarValueController::class);
-    Route::post('car-values/{id}/estimate', [CarValueController::class, 'estimateFutureValue']);
-    Route::get('car-values/{id}/history', [CarValueController::class, 'getValueHistory']);
+        // Car Value routes
+        if (class_exists(CarValueController::class)) {
+            Route::apiResource('car-values', CarValueController::class);
+            Route::post('car-values/{id}/estimate', [CarValueController::class, 'estimateFutureValue']);
+            Route::get('car-values/{id}/history', [CarValueController::class, 'getValueHistory']);
+        }
 
-    // Service Recall routes
-    Route::apiResource('service-recalls', ServiceRecallController::class);
-    Route::put('service-recalls/{id}/resolve', [ServiceRecallController::class, 'markAsResolved']);
-    Route::get('service-recalls/unresolved', [ServiceRecallController::class, 'getUnresolved']);
-    Route::get('service-recalls/by-severity', [ServiceRecallController::class, 'getBySeverity']);
-});
+        // Service Recall routes
+        if (class_exists(ServiceRecallController::class)) {
+            Route::apiResource('service-recalls', ServiceRecallController::class);
+            Route::put('service-recalls/{id}/resolve', [ServiceRecallController::class, 'markAsResolved']);
+            Route::get('service-recalls/unresolved', [ServiceRecallController::class, 'getUnresolved']);
+            Route::get('service-recalls/by-severity', [ServiceRecallController::class, 'getBySeverity']);
+        }
+    });
+}
+
+// Vehicles catalog (public)
+Route::get('/vehicles', [VehicleCatalogController::class, 'index'])->name('api.vehicles.index');
+Route::get('/vehicles/makes', [VehicleCatalogController::class, 'makes'])->name('api.vehicles.makes');
+Route::get('/vehicles/makes/{make}/models', [VehicleCatalogController::class, 'models'])->name('api.vehicles.models');
+Route::get('/vehicles/models/{model}/trims', [VehicleCatalogController::class, 'trims'])->name('api.vehicles.trims');
 
 // CTA tracking (public; uses settings to allow/deny)
 Route::post('/ctas/{ctaId}/impression', [CtaTrackingController::class, 'impression']);

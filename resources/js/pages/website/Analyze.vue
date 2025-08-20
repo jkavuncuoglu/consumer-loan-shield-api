@@ -1,80 +1,8 @@
 <script setup lang="ts">
-import { ref, computed, watch } from 'vue';
+import { ref } from 'vue';
 import PageLayout from '@/layouts/PageLayout.vue';
+import VehicleSelector from '@/pages/website/components/VehicleSelector.vue';
 
-// Simple catalog data (can be replaced with API later)
-interface TrimOption { id: string; name: string }
-interface ModelOption { id: string; name: string; trims: TrimOption[] }
-interface MakeOption { id: string; name: string; models: ModelOption[] }
-
-const makes = ref<MakeOption[]>([
-  {
-    id: 'toyota',
-    name: 'Toyota',
-    models: [
-      { id: 'camry', name: 'Camry', trims: [
-        { id: 'le', name: 'LE' },
-        { id: 'se', name: 'SE' },
-        { id: 'xle', name: 'XLE' },
-      ] },
-      { id: 'corolla', name: 'Corolla', trims: [
-        { id: 'l', name: 'L' },
-        { id: 'se', name: 'SE' },
-        { id: 'xse', name: 'XSE' },
-      ] },
-      { id: 'rav4', name: 'RAV4', trims: [
-        { id: 'le', name: 'LE' },
-        { id: 'xle', name: 'XLE' },
-        { id: 'limited', name: 'Limited' },
-      ] },
-    ],
-  },
-  {
-    id: 'honda',
-    name: 'Honda',
-    models: [
-      { id: 'civic', name: 'Civic', trims: [
-        { id: 'lx', name: 'LX' },
-        { id: 'sport', name: 'Sport' },
-        { id: 'touring', name: 'Touring' },
-      ] },
-      { id: 'accord', name: 'Accord', trims: [
-        { id: 'lx', name: 'LX' },
-        { id: 'ex', name: 'EX' },
-        { id: 'touring', name: 'Touring' },
-      ] },
-      { id: 'crv', name: 'CR-V', trims: [
-        { id: 'lx', name: 'LX' },
-        { id: 'ex', name: 'EX' },
-        { id: 'sport', name: 'Sport' },
-      ] },
-    ],
-  },
-  {
-    id: 'ford',
-    name: 'Ford',
-    models: [
-      { id: 'focus', name: 'Focus', trims: [
-        { id: 's', name: 'S' },
-        { id: 'se', name: 'SE' },
-        { id: 'titanium', name: 'Titanium' },
-      ] },
-      { id: 'f150', name: 'F-150', trims: [
-        { id: 'xl', name: 'XL' },
-        { id: 'xlt', name: 'XLT' },
-        { id: 'lariat', name: 'Lariat' },
-      ] },
-      { id: 'escape', name: 'Escape', trims: [
-        { id: 's', name: 'S' },
-        { id: 'se', name: 'SE' },
-        { id: 'titanium', name: 'Titanium' },
-      ] },
-    ],
-  },
-]);
-
-const currentYear = new Date().getFullYear();
-const years = ref<number[]>(Array.from({ length: 31 }, (_, i) => currentYear - i));
 const loanTerms = ref<number[]>([24, 36, 48, 60, 72, 84]);
 
 // Form state
@@ -90,23 +18,6 @@ const apr = ref<number | ''>('');
 const loanTerm = ref<number | ''>(''); // select
 const monthlyPayment = ref<number | ''>(''); // optional
 const tradeInOrNegative = ref<number | ''>('');
-
-const filteredModels = computed<ModelOption[]>(() => {
-  const mk = makes.value.find(m => m.id === make.value);
-  return mk ? mk.models : [];
-});
-const filteredTrims = computed<TrimOption[]>(() => {
-  const mdl = filteredModels.value.find(m => m.id === model.value);
-  return mdl ? mdl.trims : [];
-});
-
-watch(make, () => {
-  model.value = '';
-  trim.value = '';
-});
-watch(model, () => {
-  trim.value = '';
-});
 
 function onSubmit(e: Event) {
   e.preventDefault();
@@ -187,38 +98,13 @@ function onSubmit(e: Event) {
         </div>
 
         <form @submit="onSubmit" class="grid grid-cols-1 gap-5 sm:grid-cols-2">
-          <!-- Car details -->
-          <label class="block">
-            <span class="mb-1 block text-sm text-zinc-700 dark:text-zinc-300">Car Make</span>
-            <select v-model="make" class="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-zinc-900 outline-none ring-emerald-400 focus:ring dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100">
-              <option value="" disabled>Select make</option>
-              <option v-for="m in makes" :key="m.id" :value="m.id">{{ m.name }}</option>
-            </select>
-          </label>
-
-          <label class="block">
-            <span class="mb-1 block text-sm text-zinc-700 dark:text-zinc-300">Model</span>
-            <select v-model="model" :disabled="!make" class="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-zinc-900 outline-none ring-emerald-400 focus:ring disabled:cursor-not-allowed disabled:opacity-70 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100">
-              <option value="" disabled>Select model</option>
-              <option v-for="mdl in filteredModels" :key="mdl.id" :value="mdl.id">{{ mdl.name }}</option>
-            </select>
-          </label>
-
-          <label class="block">
-            <span class="mb-1 block text-sm text-zinc-700 dark:text-zinc-300">Year</span>
-            <select v-model="year" class="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-zinc-900 outline-none ring-emerald-400 focus:ring dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100">
-              <option value="" disabled>Select year</option>
-              <option v-for="y in years" :key="y" :value="y">{{ y }}</option>
-            </select>
-          </label>
-
-          <label class="block">
-            <span class="mb-1 block text-sm text-zinc-700 dark:text-zinc-300">Trim</span>
-            <select v-model="trim" :disabled="!model" class="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-zinc-900 outline-none ring-emerald-400 focus:ring disabled:cursor-not-allowed disabled:opacity-70 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100">
-              <option value="" disabled>Select trim</option>
-              <option v-for="t in filteredTrims" :key="t.id" :value="t.id">{{ t.name }}</option>
-            </select>
-          </label>
+          <!-- Vehicle selection (Year -> Make -> Model -> Trim) -->
+          <VehicleSelector
+            v-model:modelValueYear="year"
+            v-model:modelValueMake="make"
+            v-model:modelValueModel="model"
+            v-model:modelValueTrim="trim"
+          />
 
           <label class="block">
             <span class="mb-1 block text-sm text-zinc-700 dark:text-zinc-300">Mileage (optional)</span>

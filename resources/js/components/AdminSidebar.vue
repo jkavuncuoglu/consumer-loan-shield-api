@@ -9,71 +9,121 @@ import { UsersIcon, LayoutGrid, Settings2Icon, FileTextIcon, FolderKanban, Image
 import AppLogo from './AppLogo.vue';
 
 const mainNavItems: NavItem[] = [
-  { title: 'Dashboard', href: '/admin', icon: LayoutGrid },
-  {
-    title: 'Content',
-    href: '/admin/content',
-    icon: FolderKanban,
-    children: [
-      { title: 'Posts', href: '/admin/content/posts' },
-      { title: 'Editorial', href: '/admin/content/editorial' },
-      { title: 'Categories', href: '/admin/content/categories' },
-      { title: 'Tags', href: '/admin/content/tags' },
-      { title: 'CTAs', href: '/admin/content/ctas' },
-    ],
-  },
-  {
-    title: 'Social Manager',
-    href: '/admin/social',
-    icon: Share2,
-    children: [
-      { title: 'Calendar', href: '/admin/social' },
-      { title: 'Queue', href: '/admin/social/queue' },
-      { title: 'Accounts', href: '/admin/social/accounts' },
-    ],
-  },
-  { title: 'Media', href: '/admin/media', icon: ImageIcon },
-  { title: 'Reports', href: '/admin/reports', icon: FileTextIcon },
-  {
-    title: 'Settings',
-    href: '/admin/settings',
-    icon: Settings2Icon,
-    children: [
-      { title: 'Site Settings', href: '/admin/settings/site' },
-      { title: 'Security', href: '/admin/settings/security/captcha' },
-      { title: 'Manage Users', href: '/admin/settings/users', icon: UsersIcon },
-      { title: 'Roles & Permissions', href: '/admin/settings/users/roles-permissions' },
-    ],
-  },
+    { title: 'Dashboard', href: '/admin', icon: LayoutGrid },
+    {
+        title: 'Content',
+        href: '/admin/content',
+        icon: FolderKanban,
+        children: [
+            { title: 'Posts', href: '/admin/content/posts' },
+            { title: 'Editorial', href: '/admin/content/editorial' },
+            { title: 'Categories', href: '/admin/content/categories' },
+            { title: 'Tags', href: '/admin/content/tags' },
+            { title: 'CTAs', href: '/admin/content/ctas' },
+        ],
+    },
+    {
+        title: 'Social Manager',
+        href: '/admin/social',
+        icon: Share2,
+        children: [
+            { title: 'Calendar', href: '/admin/social' },
+            { title: 'Queue', href: '/admin/social/queue' },
+            { title: 'Accounts', href: '/admin/social/accounts' },
+        ],
+    },
+    { title: 'Media', href: '/admin/media', icon: ImageIcon },
+    { title: 'Reports', href: '/admin/reports', icon: FileTextIcon },
+    {
+        title: 'Settings',
+        href: '/admin/settings',
+        icon: Settings2Icon,
+        children: [
+            { title: 'Site Settings', href: '/admin/settings/site' },
+            { title: 'Security', href: '/admin/settings/security/captcha' },
+            { title: 'Manage Users', href: '/admin/settings/users', icon: UsersIcon },
+            { title: 'Roles & Permissions', href: '/admin/settings/users/roles-permissions' },
+        ],
+    },
 ];
 
 const footerNavItems: NavItem[] = [];
 </script>
 
 <template>
-  <Sidebar collapsible="icon" variant="inset">
-    <SidebarHeader>
-      <SidebarMenu>
-        <SidebarMenuItem>
-          <SidebarMenuButton size="lg" as-child>
-            <Link :href="route('admin.dashboard')">
-              <AppLogo />
-            </Link>
-          </SidebarMenuButton>
-        </SidebarMenuItem>
-      </SidebarMenu>
-    </SidebarHeader>
+    <Sidebar
+        collapsible="icon"
+        variant="inset"
+        class="admin-sidebar sidebar rounded-2xl shadow-xl/20 ring-1 ring-sidebar-border/60 backdrop-blur supports-[backdrop-filter]:bg-sidebar/95 bg-sidebar/95"
+    >
+        <SidebarHeader class="px-3 pt-3">
+            <SidebarMenu>
+                <SidebarMenuItem>
+                    <SidebarMenuButton size="lg" as-child class="w-full">
+                        <Link :href="route('admin.dashboard')" class="flex items-center gap-2 rounded-xl bg-secondary/40 hover:bg-secondary/60 px-3 py-2 transition">
+                            <AppLogo />
+                        </Link>
+                    </SidebarMenuButton>
+                </SidebarMenuItem>
+            </SidebarMenu>
+        </SidebarHeader>
 
-    <SidebarContent>
-      <NavMain :items="mainNavItems" />
-    </SidebarContent>
+        <SidebarContent class="px-2 py-2">
+            <NavMain :items="mainNavItems" />
+        </SidebarContent>
 
-    <SidebarFooter>
-      <NavFooter :items="footerNavItems" />
-      <div class="flex justify-between">
-        <NavUser />
-      </div>
-    </SidebarFooter>
-  </Sidebar>
-  <slot />
+        <div class="mx-3 my-2 h-px bg-sidebar-border/60"></div>
+
+        <SidebarFooter class="px-3 pb-3 pt-2 border-t border-sidebar-border/60">
+            <NavFooter :items="footerNavItems" />
+            <div class="mt-2 flex justify-between">
+                <NavUser />
+            </div>
+        </SidebarFooter>
+    </Sidebar>
+    <slot />
 </template>
+
+<style scoped>
+@reference "tailwindcss";
+@reference "../../css/app.css";
+
+/* Dark, elegant sidebar look and feel for links and groups */
+.admin-sidebar :deep(a) {
+    @apply text-sidebar-foreground opacity-80 hover:opacity-100
+    flex items-center gap-3 rounded-xl px-3 py-2 transition-colors
+    hover:bg-sidebar-accent/60;
+}
+
+/* Active route emphasis (Ziggy/Router often sets aria-current="page") */
+.admin-sidebar :deep(a[aria-current="page"]),
+.admin-sidebar :deep(a.router-link-active) {
+    @apply bg-sidebar-accent text-sidebar-foreground ring-1 ring-sidebar-ring;
+}
+
+/* Subtle icon coloration */
+.admin-sidebar :deep(svg) {
+    @apply text-sidebar-foreground opacity-70;
+}
+.admin-sidebar :deep(a:hover svg),
+.admin-sidebar :deep(a[aria-current="page"] svg) {
+    @apply text-sidebar-foreground opacity-100;
+}
+
+/* Group headers or section labels if present inside NavMain */
+.admin-sidebar :deep(.group-label) {
+    @apply text-muted-foreground/70 uppercase tracking-wide text-[10px] px-3 mt-2 mb-1;
+}
+
+/* Compact children indentation look */
+.admin-sidebar :deep(.nav-children),
+.admin-sidebar :deep(ul ul) {
+    @apply pl-2 border-l border-sidebar-border/60 ml-2;
+}
+
+/* Improve focus states for keyboard nav */
+.admin-sidebar :deep(a:focus-visible) {
+    @apply outline-none ring-2 ring-sidebar-ring/60;
+}
+</style>
+

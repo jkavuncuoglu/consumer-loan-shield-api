@@ -65,37 +65,37 @@ jobs:
             || { echo "rsync failed"; exit 1; }
 
       - name: Deploy application
-  run: |
-    set -e
-    ssh -i ~/.ssh/id_ed25519 -o StrictHostKeyChecking=no "${{ secrets.DEPLOY_USER }}"@"${{ secrets.DEPLOY_HOST }}" "
-      cd '${{ secrets.DEPLOY_PATH }}' || { echo 'Failed to cd into deploy path'; exit 1; }
+        run: |
+          set -e
+          ssh -i ~/.ssh/id_ed25519 -o StrictHostKeyChecking=no "${{ secrets.DEPLOY_USER }}"@"${{ secrets.DEPLOY_HOST }}" "
+            cd '${{ secrets.DEPLOY_PATH }}' || { echo 'Failed to cd into deploy path'; exit 1; }
 
-      echo 'Installing PHP dependencies...'
-      composer install --no-dev --optimize-autoloader || { echo 'Composer install failed'; exit 1; }
+            echo 'Installing PHP dependencies...'
+            composer install --no-dev --optimize-autoloader || { echo 'Composer install failed'; exit 1; }
 
-      echo 'Installing Node.js and building assets...'
-      curl -fsSL https://deb.nodesource.com/setup_20.x | sudo -E bash - || { echo 'Node setup failed'; exit 1; }
-      sudo apt-get install -y nodejs build-essential || { echo 'Node installation failed'; exit 1; }
-      npm install || { echo 'npm install failed'; exit 1; }
-      npm run build || { echo 'npm run build failed'; exit 1; }
+            echo 'Installing Node.js and building assets...'
+            curl -fsSL https://deb.nodesource.com/setup_20.x | sudo -E bash - || { echo 'Node setup failed'; exit 1; }
+            sudo apt-get install -y nodejs build-essential || { echo 'Node installation failed'; exit 1; }
+            npm install || { echo 'npm install failed'; exit 1; }
+            npm run build || { echo 'npm run build failed'; exit 1; }
 
-      echo 'Running migrations...'
-      php artisan migrate --force || { echo 'Migrations failed'; exit 1; }
+            echo 'Running migrations...'
+            php artisan migrate --force || { echo 'Migrations failed'; exit 1; }
 
-      echo 'Ensuring storage and cache directories...'
-      mkdir -p storage/app storage/framework/{cache,data,sessions,testing,views} storage/logs bootstrap/cache
-      chmod -R ug+rwX storage bootstrap/cache
-      chown -R $USER:www-data storage bootstrap/cache || true
+            echo 'Ensuring storage and cache directories...'
+            mkdir -p storage/app storage/framework/{cache,data,sessions,testing,views} storage/logs bootstrap/cache
+            chmod -R ug+rwX storage bootstrap/cache
+            chown -R $USER:www-data storage bootstrap/cache || true
 
-      echo 'Caching config/routes/views...'
-      php artisan config:clear
-      php artisan config:cache
-      php artisan route:cache
-      php artisan view:cache
+            echo 'Caching config/routes/views...'
+            php artisan config:clear
+            php artisan config:cache
+            php artisan route:cache
+            php artisan view:cache
 
-      echo 'Reloading services...'
-      sudo systemctl reload php8.4-fpm || { echo 'PHP-FPM reload failed'; exit 1; }
-      sudo systemctl reload nginx || { echo 'Nginx reload failed'; exit 1; }
+            echo 'Reloading services...'
+            sudo systemctl reload php8.4-fpm || { echo 'PHP-FPM reload failed'; exit 1; }
+            sudo systemctl reload nginx || { echo 'Nginx reload failed'; exit 1; }
 
-      echo 'Deployment completed successfully!'
-    "
+            echo 'Deployment completed successfully!'
+          "

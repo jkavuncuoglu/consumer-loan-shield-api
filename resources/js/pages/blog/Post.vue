@@ -343,7 +343,7 @@ watch(activeId, (id) => {
                                           :class="[
                                             'block rounded px-2 py-1 transition',
                                             activeId === item.id
-                                              ? 'bg-blue-50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-300'
+                                              ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300'
                                               : 'text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-800',
                                           ]"
                                         >
@@ -416,11 +416,11 @@ watch(activeId, (id) => {
   margin: 0.9rem 0;
 }
 .blog-content a {
-  color: #2563eb; /* blue-600 */
+  color: #2563eb; /* emerald-600 */
   text-decoration: underline;
 }
 html.dark .blog-content a {
-  color: #60a5fa; /* blue-400 */
+  color: #60a5fa; /* emerald-400 */
 }
 .blog-content ul,
 .blog-content ol {

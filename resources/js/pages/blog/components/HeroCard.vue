@@ -25,7 +25,7 @@ function dateStr(date?: string | null) {
     <Link :href="route('blog.post', props.post.slug)" class="group block h-full">
       <div class="aspect-[16/9] w-full overflow-hidden">
         <div
-          class="h-full w-full bg-gradient-to-br from-blue-200 via-purple-200 to-pink-200 transition group-hover:scale-105 dark:from-zinc-800 dark:via-zinc-700 dark:to-zinc-800"
+          class="h-full w-full bg-gradient-to-br from-emerald-200 via-purple-200 to-pink-200 transition group-hover:scale-105 dark:from-zinc-800 dark:via-zinc-700 dark:to-zinc-800"
         />
       </div>
       <div class="p-6 sm:p-8">

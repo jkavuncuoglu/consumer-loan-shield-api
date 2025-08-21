@@ -36,7 +36,7 @@ const totalInterest = computed(() => totalPaid.value - loanAmount.value);
               v-model.number="loanAmount"
               type="number"
               min="0"
-              class="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-zinc-900 outline-none ring-blue-400 focus:ring dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100"
+              class="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-zinc-900 outline-none ring-emerald-400 focus:ring dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100"
               placeholder="e.g. 18000"
             />
           </label>
@@ -48,7 +48,7 @@ const totalInterest = computed(() => totalPaid.value - loanAmount.value);
               type="number"
               min="0"
               step="0.01"
-              class="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-zinc-900 outline-none ring-blue-400 focus:ring dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100"
+              class="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-zinc-900 outline-none ring-emerald-400 focus:ring dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100"
               placeholder="e.g. 6.9"
             />
           </label>
@@ -59,7 +59,7 @@ const totalInterest = computed(() => totalPaid.value - loanAmount.value);
               v-model.number="termMonths"
               type="number"
               min="1"
-              class="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-zinc-900 outline-none ring-blue-400 focus:ring dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100"
+              class="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-zinc-900 outline-none ring-emerald-400 focus:ring dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100"
               placeholder="e.g. 48"
             />
           </label>
@@ -82,7 +82,7 @@ const totalInterest = computed(() => totalPaid.value - loanAmount.value);
               <p class="mt-1 font-semibold text-zinc-900 dark:text-zinc-100">${{ totalInterest.toFixed(2) }}</p>
             </div>
           </div>
-          <a href="#cta" class="mt-6 inline-flex w-full items-center justify-center rounded-md bg-blue-600 px-4 py-2.5 font-medium text-white hover:bg-blue-700"
+          <a href="#cta" class="mt-6 inline-flex w-full items-center justify-center rounded-md bg-emerald-600 px-4 py-2.5 font-medium text-white hover:bg-emerald-700"
             >Compare real offers</a
           >
           <p class="mt-3 text-xs text-zinc-500 dark:text-zinc-500">This tool is for estimates only. <b>Our tools do not run a credit check.</b>*</p>

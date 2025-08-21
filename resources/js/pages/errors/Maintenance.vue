@@ -24,7 +24,7 @@ const reload = () => window.location.reload();
         </p>
 
         <div class="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row">
-          <button class="bg-blue-600 hover:bg-blue-700 text-white dark:bg-blue-500 dark:hover:bg-blue-600 rounded-xl px-4 py-2 text-sm font-medium shadow transition" @click="reload">
+          <button class="bg-emerald-600 hover:bg-emerald-700 text-white dark:bg-emerald-500 dark:hover:bg-emerald-600 rounded-xl px-4 py-2 text-sm font-medium shadow transition" @click="reload">
             Try again
           </button>
           <a href="/" class="bg-gray-100 hover:bg-gray-200 text-gray-800 dark:bg-gray-800 dark:hover:bg-gray-700 dark:text-gray-100 rounded-xl px-4 py-2 text-sm font-medium ring-1 ring-border transition">

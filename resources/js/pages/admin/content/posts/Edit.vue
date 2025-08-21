@@ -1276,7 +1276,7 @@ function submitForm() {
                                                 v-if="schemaObj.url"
                                                 :href="schemaObj.url"
                                                 target="_blank"
-                                                class="text-blue-600 underline dark:text-blue-400"
+                                                class="text-emerald-600 underline dark:text-emerald-400"
                                                 >{{ schemaObj.url }}</a
                                             >
                                             <span v-else class="text-zinc-900 dark:text-zinc-100">—</span>
@@ -1338,7 +1338,7 @@ function submitForm() {
                                 <div v-html="previewHtml" />
                             </div>
                             <div class="mt-2 flex items-center justify-end">
-                                <span class="inline-flex items-center gap-1 text-xs text-blue-600 underline decoration-dotted group-hover:decoration-solid dark:text-blue-400">
+                                <span class="inline-flex items-center gap-1 text-xs text-emerald-600 underline decoration-dotted group-hover:decoration-solid dark:text-emerald-400">
                                     Open large preview
                                 </span>
                             </div>
@@ -1378,7 +1378,7 @@ function submitForm() {
                         <div class="mb-3">
                             <button
                                 type="button"
-                                class="text-xs text-blue-600 underline dark:text-blue-400"
+                                class="text-xs text-emerald-600 underline dark:text-emerald-400"
                                 @click="form.category_id = null"
                             >
                                 Clear selection (No category)
@@ -1594,7 +1594,7 @@ function submitForm() {
                                 v-for="url in pickerVisibleImages"
                                 :key="url"
                                 type="button"
-                                class="group overflow-hidden rounded-lg border border-zinc-200 bg-white text-left shadow-sm hover:border-blue-400 dark:border-zinc-800 dark:bg-zinc-950"
+                                class="group overflow-hidden rounded-lg border border-zinc-200 bg-white text-left shadow-sm hover:border-emerald-400 dark:border-zinc-800 dark:bg-zinc-950"
                                 @click="choosePickerImage(url)"
                                 :data-url="url"
                             >
@@ -1818,7 +1818,7 @@ function submitForm() {
     margin: 0.9rem 0;
 }
 .blog-content a {
-    color: #2563eb; /* blue-600 */
+    color: #2563eb; /* emerald-600 */
     text-decoration: underline;
 }
 html.dark .blog-content a {

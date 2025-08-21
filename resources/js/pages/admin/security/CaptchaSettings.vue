@@ -46,7 +46,7 @@ const submit = () => form.post(route('admin.settings.security.captcha.update'));
     <section class="p-6 space-y-6 max-w-3xl">
       <div class="flex items-center justify-between">
         <h1 class="text-2xl font-semibold">CAPTCHA & Anti-bot Settings</h1>
-        <Link :href="route('admin.settings.index')" class="text-sm text-blue-600 hover:underline">Back to Settings</Link>
+        <Link :href="route('admin.settings.index')" class="text-sm text-emerald-600 hover:underline">Back to Settings</Link>
       </div>
 
       <div v-if="flashSuccess" class="rounded-md bg-green-50 border border-green-200 text-green-800 px-4 py-3">

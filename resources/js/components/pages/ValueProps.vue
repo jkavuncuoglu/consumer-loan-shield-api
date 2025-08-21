@@ -5,7 +5,7 @@
       <div class="mt-8 grid gap-6 md:grid-cols-2">
         <div class="space-y-5">
           <div class="flex items-start gap-3 rounded-lg border border-zinc-200 p-5 dark:border-zinc-800">
-            <div class="mt-1 h-2 w-2 shrink-0 rounded-full bg-blue-600"></div>
+            <div class="mt-1 h-2 w-2 shrink-0 rounded-full bg-emerald-600"></div>
             <div>
               <p class="font-semibold text-zinc-900 dark:text-white">Understanding Auto Loans</p>
               <p class="mt-1 text-zinc-600 dark:text-zinc-400">
@@ -15,7 +15,7 @@
           </div>
 
           <div class="flex items-start gap-3 rounded-lg border border-zinc-200 p-5 dark:border-zinc-800">
-            <div class="mt-1 h-2 w-2 shrink-0 rounded-full bg-blue-600"></div>
+            <div class="mt-1 h-2 w-2 shrink-0 rounded-full bg-emerald-600"></div>
             <div>
               <p class="font-semibold text-zinc-900 dark:text-white">Auto Insurance 101</p>
               <p class="mt-1 text-zinc-600 dark:text-zinc-400">
@@ -27,7 +27,7 @@
 
         <div class="space-y-5">
           <div class="flex items-start gap-3 rounded-lg border border-zinc-200 p-5 dark:border-zinc-800">
-            <div class="mt-1 h-2 w-2 shrink-0 rounded-full bg-blue-600"></div>
+            <div class="mt-1 h-2 w-2 shrink-0 rounded-full bg-emerald-600"></div>
             <div>
               <p class="font-semibold text-zinc-900 dark:text-white">Budgeting for a Big Purchase</p>
               <p class="mt-1 text-zinc-600 dark:text-zinc-400">
@@ -37,7 +37,7 @@
           </div>
 
           <div class="flex items-start gap-3 rounded-lg border border-zinc-200 p-5 dark:border-zinc-800">
-            <div class="mt-1 h-2 w-2 shrink-0 rounded-full bg-blue-600"></div>
+            <div class="mt-1 h-2 w-2 shrink-0 rounded-full bg-emerald-600"></div>
             <div>
               <p class="font-semibold text-zinc-900 dark:text-white">Avoid Hidden Fees</p>
               <p class="mt-1 text-zinc-600 dark:text-zinc-400">

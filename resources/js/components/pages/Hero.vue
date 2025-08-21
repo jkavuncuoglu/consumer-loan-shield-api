@@ -72,7 +72,7 @@ const hasSecondaryCta = computed(() => !!props.secondaryCtaText);
                 <div class="mt-6 flex flex-col gap-3 sm:flex-row">
                     <a
                         href="#analyze"
-                        class="inline-flex items-center justify-center rounded-md bg-blue-600 px-5 py-3 text-white shadow-sm transition hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-400"
+                        class="inline-flex items-center justify-center rounded-md bg-emerald-600 px-5 py-3 text-white shadow-sm transition hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-400"
                     >Get Started</a
                     >
                     <a
@@ -84,8 +84,8 @@ const hasSecondaryCta = computed(() => !!props.secondaryCtaText);
 
                 <!-- Trust bullets -->
                 <ul class="mt-6 grid grid-cols-1 gap-3 text-sm text-zinc-600 sm:grid-cols-3 dark:text-zinc-400">
-                    <li class="flex items-center gap-2"><span class="h-1.5 w-1.5 rounded-full bg-blue-600"></span>No spam or ads</li>
-                    <li class="flex items-center gap-2"><span class="h-1.5 w-1.5 rounded-full bg-blue-600"></span>Bank-level security</li>
+                    <li class="flex items-center gap-2"><span class="h-1.5 w-1.5 rounded-full bg-emerald-600"></span>No spam or ads</li>
+                    <li class="flex items-center gap-2"><span class="h-1.5 w-1.5 rounded-full bg-emerald-600"></span>Bank-level security</li>
                     <li class="flex items-center gap-2"><span class="h-1.5 w-1.5 rounded-full bg-blue-600"></span>Free to get started</li>
                 </ul>
             </div>

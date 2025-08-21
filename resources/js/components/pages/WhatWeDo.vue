@@ -17,7 +17,7 @@ defineOptions({ name: 'WhatWeDo' });
                         <div class="relative overflow-hidden rounded-xl bg-zinc-900/40 p-5">
                             <!-- Decorative circles -->
                             <div class="pointer-events-none absolute -top-8 -right-8 h-28 w-28 rounded-full bg-white/5 blur-xl"></div>
-                            <div class="pointer-events-none absolute -bottom-10 -left-10 h-28 w-28 rounded-full bg-blue-500/10 blur-xl"></div>
+                            <div class="pointer-events-none absolute -bottom-10 -left-10 h-28 w-28 rounded-full bg-emerald-500/10 blur-xl"></div>
 
                             <!-- Illustration: car + shield -->
                             <div class="mx-auto flex h-40 w-full items-center justify-center">
@@ -27,7 +27,7 @@ defineOptions({ name: 'WhatWeDo' });
                             <div class="mt-4 grid grid-cols-2 gap-3 text-xs text-zinc-300">
                                 <div class="rounded-lg bg-white/25 p-3">
                                     <div class="flex items-start gap-2">
-                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="mt-0.5 h-4 w-4 text-blue-500">
+                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="mt-0.5 h-4 w-4 text-emerald-500">
                                             <path fill-rule="evenodd" d="M16.704 5.29a1 1 0 010 1.42l-6.75 6.75a1 1 0 01-1.414 0L3.296 9.21a1 1 0 111.414-1.414l4.12 4.12 6.043-6.043a1 1 0 011.414 0z" clip-rule="evenodd"/>
                                         </svg>
                                         <div>
@@ -38,7 +38,7 @@ defineOptions({ name: 'WhatWeDo' });
                                 </div>
                                 <div class="rounded-lg bg-white/25 p-3">
                                     <div class="flex items-start gap-2">
-                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="mt-0.5 h-4 w-4 text-blue-500">
+                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="mt-0.5 h-4 w-4 text-emerald-500">
                                             <path fill-rule="evenodd" d="M16.704 5.29a1 1 0 010 1.42l-6.75 6.75a1 1 0 01-1.414 0L3.296 9.21a1 1 0 111.414-1.414l4.12 4.12 6.043-6.043a1 1 0 011.414 0z" clip-rule="evenodd"/>
                                         </svg>
                                         <div>
@@ -58,19 +58,19 @@ defineOptions({ name: 'WhatWeDo' });
                     </p>
                     <ul class="mt-4 pl-6 text-zinc-700 dark:text-zinc-300">
                         <li class="flex items-start gap-2 text-lg leading-relaxed text-zinc-700 dark:text-zinc-300">
-                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="mt-0.5 h-4 w-4 text-blue-500">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="mt-0.5 h-4 w-4 text-emerald-500">
                                 <path fill-rule="evenodd" d="M16.704 5.29a1 1 0 010 1.42l-6.75 6.75a1 1 0 01-1.414 0L3.296 9.21a1 1 0 111.414-1.414l4.12 4.12 6.043-6.043a1 1 0 011.414 0z" clip-rule="evenodd"/>
                             </svg>
                             <span>Understand loan terms with confidence</span>
                         </li>
                         <li class="flex items-start gap-2 text-lg leading-relaxed text-zinc-700 dark:text-zinc-300">
-                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="mt-0.5 h-4 w-4 text-blue-500">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="mt-0.5 h-4 w-4 text-emerald-500">
                                 <path fill-rule="evenodd" d="M16.704 5.29a1 1 0 010 1.42l-6.75 6.75a1 1 0 01-1.414 0L3.296 9.21a1 1 0 111.414-1.414l4.12 4.12 6.043-6.043a1 1 0 011.414 0z" clip-rule="evenodd"/>
                             </svg>
                             <span>Compare offers side-by-side</span>
                         </li>
                         <li class="flex items-start gap-2 text-lg leading-relaxed text-zinc-700 dark:text-zinc-300">
-                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="mt-0.5 h-4 w-4 text-blue-500">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="mt-0.5 h-4 w-4 text-emerald-500">
                                 <path fill-rule="evenodd" d="M16.704 5.29a1 1 0 010 1.42l-6.75 6.75a1 1 0 01-1.414 0L3.296 9.21a1 1 0 111.414-1.414l4.12 4.12 6.043-6.043a1 1 0 011.414 0z" clip-rule="evenodd"/>
                             </svg>
                             <span>Find the best lender for your budget and lifestyle</span>
@@ -80,7 +80,7 @@ defineOptions({ name: 'WhatWeDo' });
                         With Consumer LoanShield Auto, you’ll have the knowledge to make sound financial choices, so you can enjoy your car ownership journey for years to come.
                     </p>
                     <div class="mt-6">
-                        <Link :href="route('about')" class="inline-flex items-center gap-2 rounded-full bg-blue-600 px-5 py-2 text-sm font-medium text-white shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 dark:focus:ring-offset-zinc-950">
+                        <Link :href="route('about')" class="inline-flex items-center gap-2 rounded-full bg-emerald-600 px-5 py-2 text-sm font-medium text-white shadow-sm hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 dark:focus:ring-offset-zinc-950">
                             Read More
                             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="h-4 w-4">
                                 <path d="M13.5 4.5l6 6-6 6m6-6H4.5" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>

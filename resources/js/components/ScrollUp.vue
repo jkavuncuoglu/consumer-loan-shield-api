@@ -76,7 +76,7 @@ onBeforeUnmount(() => {
     class="fixed z-40 inline-flex items-center justify-center rounded-sm shadow-md border transition
            h-11 w-11 bg-white/90 text-[#1b1b18] border-[#e5e7eb]
            hover:bg-white dark:bg-[#1f1f1f]/90 dark:text-[#EDEDEC] dark:border-[#3E3E3A]
-           focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/50 opacity-35 hover:opacity-100"
+           focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50 opacity-35 hover:opacity-100"
     :style="{ bottom: styleVars.bottom, right: styleVars.right, display: isVisible ? 'inline-flex' : 'none', transform: isVisible ? 'scale(1)' : 'scale(0.9)', pointerEvents: isVisible ? 'auto' : 'none' }"
     @click="scrollToTop"
   >

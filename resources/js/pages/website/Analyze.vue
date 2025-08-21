@@ -146,7 +146,7 @@ function onSubmit(e: Event) {
           </label>
 
           <div class="sm:col-span-2 mt-2">
-            <button type="submit" class="inline-flex items-center justify-center rounded-md bg-blue-600 px-5 py-3 font-medium text-white shadow-sm transition hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-400">
+            <button type="submit" class="inline-flex items-center justify-center rounded-md bg-emerald-600 px-5 py-3 font-medium text-white shadow-sm transition hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-400">
               Analyze Now
             </button>
           </div>

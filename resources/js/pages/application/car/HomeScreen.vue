@@ -82,8 +82,8 @@
           <div class="bg-white overflow-hidden shadow rounded-lg">
             <div class="px-4 py-5 sm:p-6">
               <div class="flex items-center">
-                <div class="flex-shrink-0 bg-blue-100 rounded-md p-3">
-                  <svg class="h-6 w-6 text-blue-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <div class="flex-shrink-0 bg-emerald-100 rounded-md p-3">
+                  <svg class="h-6 w-6 text-emerald-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
                   </svg>
                 </div>
@@ -103,7 +103,7 @@
             </div>
             <div class="bg-gray-50 px-4 py-4 sm:px-6">
               <div class="text-sm">
-                <Link :href="route('car.loan-analyzer')" class="font-medium text-blue-600 hover:text-blue-500">
+                <Link :href="route('car.loan-analyzer')" class="font-medium text-emerald-600 hover:text-emerald-500">
                   Analyze Loan
                 </Link>
               </div>

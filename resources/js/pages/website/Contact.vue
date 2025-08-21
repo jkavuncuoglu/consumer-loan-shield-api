@@ -253,7 +253,7 @@ onMounted(async () => {
               <p class="text-sm font-semibold text-zinc-900 dark:text-zinc-100">Email</p>
               <p class="mt-1 text-zinc-700 dark:text-zinc-300">
                 Reach us at
-                <a href="mailto:support@consumerloanshield.auto" class="text-blue-600 hover:underline dark:text-blue-400">
+                <a href="mailto:support@consumerloanshield.auto" class="text-emerald-600 hover:underline dark:text-emerald-400">
                   support@consumerloanshield.auto
                 </a>
               </p>
@@ -263,7 +263,7 @@ onMounted(async () => {
               <p class="text-sm font-semibold text-zinc-900 dark:text-zinc-100">Partnerships</p>
               <p class="mt-1 text-zinc-700 dark:text-zinc-300">
                 Interested in partnering or advertising?
-                <a href="mailto:partners@consumerloanshield.auto" class="text-blue-600 hover:underline dark:text-blue-400">
+                <a href="mailto:partners@consumerloanshield.auto" class="text-emerald-600 hover:underline dark:text-emerald-400">
                   partners@consumerloanshield.auto
                 </a>
               </p>
@@ -271,13 +271,13 @@ onMounted(async () => {
 
             <ul class="space-y-3 text-sm text-zinc-600 dark:text-zinc-400">
               <li class="flex items-center gap-2">
-                <span class="h-1.5 w-1.5 rounded-full bg-blue-600"></span> No credit checks required to use our tools
+                <span class="h-1.5 w-1.5 rounded-full bg-emerald-600"></span> No credit checks required to use our tools
               </li>
               <li class="flex items-center gap-2">
-                <span class="h-1.5 w-1.5 rounded-full bg-blue-600"></span> We never sell your personal information
+                <span class="h-1.5 w-1.5 rounded-full bg-emerald-600"></span> We never sell your personal information
               </li>
               <li class="flex items-center gap-2">
-                <span class="h-1.5 w-1.5 rounded-full bg-blue-600"></span> Transparent, consumer-first guidance
+                <span class="h-1.5 w-1.5 rounded-full bg-emerald-600"></span> Transparent, consumer-first guidance
               </li>
             </ul>
           </div>
@@ -302,7 +302,7 @@ onMounted(async () => {
                     v-model="form.name"
                     type="text"
                     autocomplete="name"
-                    class="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-zinc-900 outline-none ring-blue-400 focus:ring dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100"
+                    class="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-zinc-900 outline-none ring-emerald-400 focus:ring dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100"
                     placeholder="Jane Doe"
                   />
                   <span v-if="errors.name" class="mt-1 block text-xs text-red-600">{{ errors.name }}</span>
@@ -314,7 +314,7 @@ onMounted(async () => {
                     v-model="form.email"
                     type="email"
                     autocomplete="email"
-                    class="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-zinc-900 outline-none ring-blue-400 focus:ring dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100"
+                    class="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-zinc-900 outline-none ring-emerald-400 focus:ring dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100"
                     placeholder="you@example.com"
                   />
                   <span v-if="errors.email" class="mt-1 block text-xs text-red-600">{{ errors.email }}</span>
@@ -326,7 +326,7 @@ onMounted(async () => {
                 <input
                   v-model="form.subject"
                   type="text"
-                  class="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-zinc-900 outline-none ring-blue-400 focus:ring dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100"
+                  class="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-zinc-900 outline-none ring-emerald-400 focus:ring dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100"
                   placeholder="How can we help?"
                 />
               </label>
@@ -336,7 +336,7 @@ onMounted(async () => {
                 <textarea
                   v-model="form.message"
                   rows="6"
-                  class="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-zinc-900 outline-none ring-blue-400 focus:ring dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100"
+                  class="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-zinc-900 outline-none ring-emerald-400 focus:ring dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100"
                   placeholder="Share details about your question or request..."
                 ></textarea>
                 <span v-if="errors.message" class="mt-1 block text-xs text-red-600">{{ errors.message }}</span>
@@ -345,7 +345,7 @@ onMounted(async () => {
               <button
                 type="submit"
                 :disabled="submitting"
-                class="inline-flex items-center justify-center rounded-md bg-blue-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm transition hover:bg-blue-700 disabled:opacity-60"
+                class="inline-flex items-center justify-center rounded-md bg-emerald-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm transition hover:bg-emerald-700 disabled:opacity-60"
               >
                 <svg
                   v-if="submitting"

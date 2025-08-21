@@ -17,12 +17,12 @@ const submitEmail = () => {
 </script>
 
 <template>
-  <section id="cta" class="bg-gradient-to-b from-blue-600 to-blue-700 py-14 text-white md:py-20">
+  <section id="cta" class="bg-gradient-to-b from-emerald-600 to-emerald-700 py-14 text-white md:py-20">
     <div class="mx-auto max-w-7xl px-4 lg:px-8">
       <div class="grid items-center gap-8 md:grid-cols-2">
         <div>
           <h3 class="text-2xl font-bold md:text-3xl">Get tips and best offers in your inbox</h3>
-          <p class="mt-2 text-blue-100">
+          <p class="mt-2 text-emerald-100">
             Join our newsletter for bite-sized lessons on loans and insurance. Unsubscribe anytime.
           </p>
         </div>
@@ -34,7 +34,7 @@ const submitEmail = () => {
             name="email"
             autocomplete="email"
             placeholder="you@example.com"
-            class="w-full rounded-md border-0 bg-white px-4 py-3 text-zinc-900 placeholder-zinc-500 outline-none ring-blue-300 focus:ring md:flex-1"
+            class="w-full rounded-md border-0 bg-white px-4 py-3 text-zinc-900 placeholder-zinc-500 outline-none ring-emerald-300 focus:ring md:flex-1"
           />
           <button
             type="submit"

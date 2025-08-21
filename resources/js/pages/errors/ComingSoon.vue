@@ -95,7 +95,7 @@ const submit = async () => {
 
         <div class="mt-6 flex flex-col sm:flex-row items-center justify-center gap-3">
           <input v-model="email" type="email" placeholder="you@example.com" class="input input-bordered w-full sm:w-80" />
-          <button class="bg-blue-600 hover:bg-blue-700 text-white dark:bg-blue-500 dark:hover:bg-blue-600 rounded-xl px-4 py-2 text-sm font-medium shadow transition disabled:opacity-60" :disabled="status === 'loading'" @click="submit">
+          <button class="bg-emerald-600 hover:bg-emerald-700 text-white dark:bg-emerald-500 dark:hover:bg-emerald-600 rounded-xl px-4 py-2 text-sm font-medium shadow transition disabled:opacity-60" :disabled="status === 'loading'" @click="submit">
             <span v-if="status !== 'loading'">Notify me</span>
             <span v-else>Submitting…</span>
           </button>

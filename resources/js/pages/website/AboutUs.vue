@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
 import PageLayout from '@/layouts/PageLayout.vue';
-import FooterSection from '@/components/pages/FooterSection.vue';
 import Hero from '@/components/pages/Hero.vue';
 </script>
 

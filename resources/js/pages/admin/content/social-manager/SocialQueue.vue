@@ -121,7 +121,7 @@ const filtered = computed(() => rows.value);
                 <div class="line-clamp-2 text-zinc-800 dark:text-zinc-200">{{ r.caption }}</div>
               </td>
               <td class="px-3 py-2">
-                <a v-if="r.link_url" :href="r.link_url" target="_blank" class="truncate text-blue-600 underline dark:text-blue-400">{{ r.link_url }}</a>
+                <a v-if="r.link_url" :href="r.link_url" target="_blank" class="truncate text-emerald-600 underline dark:text-emerald-400">{{ r.link_url }}</a>
                 <span v-else class="text-zinc-400">—</span>
               </td>
               <td class="px-3 py-2 font-mono text-xs">{{ r.scheduled_at || '—' }}</td>

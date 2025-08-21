@@ -54,8 +54,15 @@ jobs:
       - name: Sync code via rsync
         run: |
           set -e
-          rsync -avz --delete --exclude='.git' --exclude='vendor' --exclude='.env' ./ \
-          "${{ secrets.DEPLOY_USER }}"@"${{ secrets.DEPLOY_HOST }}":"${{ secrets.DEPLOY_PATH }}" || { echo "rsync failed"; exit 1; }
+          rsync -avz --delete \
+            --exclude='.git' \
+            --exclude='vendor' \
+            --exclude='.env' \
+            --exclude='storage' \
+            --exclude='bootstrap/cache/*.php' \
+            ./ \
+            "${{ secrets.DEPLOY_USER }}"@"${{ secrets.DEPLOY_HOST }}":"${{ secrets.DEPLOY_PATH }}" \
+            || { echo "rsync failed"; exit 1; }
 
       # Deploy on server
       - name: Deploy application
@@ -76,10 +83,16 @@ jobs:
             echo 'Running migrations...'
             php artisan migrate --force || { echo 'Migrations failed'; exit 1; }
 
-            echo 'Caching config/routes/views...'
-            php artisan config:cache && php artisan route:cache && php artisan view:cache || { echo 'Caching failed'; exit 1; }
+            echo 'Ensuring storage and cache directories...'
+            mkdir -p storage/app storage/framework/{cache,data,sessions,testing,views} storage/logs bootstrap/cache
+            chmod -R ug+rwX storage bootstrap/cache
+            chown -R $USER:www-data storage bootstrap/cache || true
 
-            echo 'Setting permissions...'
+            echo 'Caching config/routes/views...'
+            php artisan config:clear
+            php artisan config:cache
+            php artisan route:cache
+            php artisan view:cache
 
             echo 'Reloading services...'
             sudo systemctl reload php8.4-fpm || { echo 'PHP-FPM reload failed'; exit 1; }
@@ -87,4 +100,3 @@ jobs:
 
             echo 'Deployment completed successfully!'
           "
-        shell: bash

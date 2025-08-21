@@ -1,10 +1,74 @@
 <script setup lang="ts">
-const notify = () => {
-  const el = document.getElementById('notify-email') as HTMLInputElement | null;
-  if (!el) return;
-  // Placeholder action — integrate with your newsletter or backend as needed
-  el.value = '';
-  alert('Thanks! We will notify you when we launch.');
+import { ref } from 'vue';
+
+const email = ref('');
+const status = ref<'idle' | 'success' | 'error' | 'loading'>('idle');
+const errorMsg = ref('');
+
+async function getCaptchaToken(): Promise<string> {
+  const siteKey = (document.querySelector('meta[name="captcha-site-key"]') as HTMLMetaElement | null)?.content || '';
+
+  // Try Google reCAPTCHA v3
+  const anyWin = window as any;
+  if (siteKey && anyWin.grecaptcha?.ready) {
+    try {
+      await anyWin.grecaptcha.ready();
+      const tok = await anyWin.grecaptcha.execute(siteKey, { action: 'waitlist' });
+      if (tok) return tok as string;
+    } catch {}
+  }
+
+  // Try hCaptcha
+  if (siteKey && anyWin.hcaptcha?.execute) {
+    try {
+      const tok = await anyWin.hcaptcha.execute(siteKey, { async: true });
+      if (tok) return tok as string;
+    } catch {}
+  }
+
+  // Fallback: no captcha available
+  return '';
+}
+
+const submit = async () => {
+  errorMsg.value = '';
+  if (!email.value || !/.+@.+\..+/.test(email.value)) {
+    errorMsg.value = 'Please enter a valid email address.';
+    status.value = 'error';
+    return;
+  }
+  status.value = 'loading';
+
+  const csrf = (document.querySelector('meta[name="csrf-token"]') as HTMLMetaElement | null)?.content || '';
+  const captchaToken = await getCaptchaToken();
+
+  try {
+    const res = await fetch('/waitlist', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-CSRF-TOKEN': csrf,
+        'Accept': 'application/json'
+      },
+      body: JSON.stringify({
+        email: email.value,
+        source: 'coming_soon',
+        captcha_token: captchaToken
+      }),
+      credentials: 'same-origin'
+    });
+
+    if (!res.ok) {
+      const j = await res.json().catch(() => ({}));
+      throw new Error((j && (j.message || j.errors?.email?.[0])) || 'Failed to subscribe. Please try again.');
+    }
+
+    status.value = 'success';
+    email.value = '';
+  } catch (e: any) {
+    status.value = 'error';
+    errorMsg.value = e?.message || 'Failed to subscribe. Please try again.';
+  }
 };
 </script>
 
@@ -30,11 +94,15 @@ const notify = () => {
         </p>
 
         <div class="mt-6 flex flex-col sm:flex-row items-center justify-center gap-3">
-          <input id="notify-email" type="email" placeholder="you@example.com" class="input input-bordered w-full sm:w-80" />
-          <button class="bg-blue-600 hover:bg-blue-700 text-white dark:bg-blue-500 dark:hover:bg-blue-600 rounded-xl px-4 py-2 text-sm font-medium shadow transition" @click="notify">
-            Notify me
+          <input v-model="email" type="email" placeholder="you@example.com" class="input input-bordered w-full sm:w-80" />
+          <button class="bg-blue-600 hover:bg-blue-700 text-white dark:bg-blue-500 dark:hover:bg-blue-600 rounded-xl px-4 py-2 text-sm font-medium shadow transition disabled:opacity-60" :disabled="status === 'loading'" @click="submit">
+            <span v-if="status !== 'loading'">Notify me</span>
+            <span v-else>Submitting…</span>
           </button>
         </div>
+
+        <p v-if="status === 'success'" class="mt-4 text-green-600">Thanks! We’ll notify you when we launch.</p>
+        <p v-if="status === 'error'" class="mt-4 text-red-600">{{ errorMsg }}</p>
       </div>
 
       <p class="mt-6 text-xs text-muted-foreground">Follow us for updates and early access.</p>

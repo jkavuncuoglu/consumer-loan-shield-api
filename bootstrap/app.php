@@ -35,6 +35,16 @@ return Application::configure(basePath: dirname(__DIR__))
             AddLinkHeadersForPreloadedAssets::class,
         ]);
 
+        // Allow waitlist submissions during maintenance
+        $middleware->preventRequestsDuringMaintenance(except: [
+            '/waitlist',
+        ]);
+
+        // Allow waitlist submissions without CSRF (page is static during maintenance)
+        $middleware->validateCsrfTokens(except: [
+            '/waitlist',
+        ]);
+
         // Register middleware aliases for roles & permissions
         $middleware->alias([
             'role' => RoleMiddleware::class,
@@ -128,7 +138,9 @@ return Application::configure(basePath: dirname(__DIR__))
             }
             return redirect()->guest(route('login'));
         });
-    })->withCommands([
+    })->withProviders([
+        \App\Domain\Users\UsersServiceProvider::class,
+    ])->withCommands([
         ImportEpaFuelEconomy::class,
         CreateUser::class,
     ])

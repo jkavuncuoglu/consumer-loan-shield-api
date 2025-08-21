@@ -11,6 +11,7 @@ const props = defineProps<{
 const form = useForm({
   site_name: props.settings.site_name,
   maintenance_mode: props.settings.maintenance_mode,
+  maintenance_display: props.settings.maintenance_display ?? 'maintenance',
   dark_mode_default: props.settings.dark_mode_default,
 });
 
@@ -39,10 +40,23 @@ const submit = () => form.post(route('admin.settings.site.update'));
           <label class="block text-sm font-medium">Site Name</label>
           <input v-model="form.site_name" class="input input-bordered w-full" />
         </div>
+
         <div class="flex items-center gap-2">
           <input id="mm" type="checkbox" v-model="form.maintenance_mode" class="checkbox" />
           <label for="mm">Maintenance Mode</label>
         </div>
+
+        <div v-if="form.maintenance_mode" class="grid gap-2">
+          <label class="block text-sm font-medium">When enabled, show</label>
+          <select v-model="form.maintenance_display" class="select select-bordered w-full">
+            <option value="maintenance">Maintenance page (503)</option>
+            <option value="coming_soon">Coming Soon page</option>
+          </select>
+          <p class="text-xs text-muted-foreground">
+            Use Coming Soon to present a friendlier prelaunch page while the site is disabled.
+          </p>
+        </div>
+
         <div v-if="props.settings.maintenance_mode" class="text-sm text-amber-700">
           The application is currently in maintenance mode.
         </div>

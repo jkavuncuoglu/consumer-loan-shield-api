@@ -11,7 +11,10 @@
     $name        = $name        ?? 'there';
     $headline    = $headline    ?? 'Important update on your account';
     $intro       = $intro       ?? 'We wanted to let you know about a recent change in your ConsumerLoanShield account.';
-    $message     = $message     ?? null; // optional long body (HTML allowed but sanitized upstream)
+    // Avoid reserved $message variable clash in mail views
+    $body        = $body
+                    ?? ($content ?? null)
+                    ?? ((isset($message) && !($message instanceof \Illuminate\Mail\Message)) ? $message : null);
     $ctaText     = $ctaText     ?? 'Review Update';
     $ctaUrl      = $ctaUrl      ?? url('/');
     $footerNote  = $footerNote  ?? "If you didn’t request this, you can safely ignore this email.";
@@ -66,9 +69,9 @@
                             {{ $intro }}
                         </p>
 
-                        @if($message)
+                        @if($body)
                             <div style="margin:0 0 18px; font-size:16px; color: {{ $text }};">
-                                {!! $message !!}
+                                {!! $body !!}
                             </div>
                         @endif
 

@@ -10,6 +10,7 @@ use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Foundation\Configuration\Schedule;
+use Illuminate\Foundation\MaintenanceModeException;
 use Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets;
 use Inertia\Inertia;
 use Spatie\LaravelImageOptimizer\Middlewares\OptimizeImages;
@@ -51,6 +52,42 @@ return Application::configure(basePath: dirname(__DIR__))
                 'title' => 'Forbidden',
                 'message' => 'You do not have permission to access this page.',
             ])->toResponse($request)->setStatusCode(403);
+        });
+
+        // 404 Not Found -> Inertia errors/NotFound
+        $exceptions->renderable(function (\Symfony\Component\HttpKernel\Exception\NotFoundHttpException $e, $request) {
+            if ($request->expectsJson()) {
+                return null;
+            }
+            return Inertia::render('errors/NotFound', [
+                'title' => 'Page not found',
+                'message' => 'The page you’re looking for doesn’t exist or has moved.',
+            ])->toResponse($request)->setStatusCode(404);
+        });
+
+        // 503 Maintenance via MaintenanceModeException
+        $exceptions->renderable(function (MaintenanceModeException $e, $request) {
+            if ($request->expectsJson()) {
+                return null;
+            }
+            return Inertia::render('errors/Maintenance', [
+                'title' => 'We’ll be right back',
+                'message' => 'The site is temporarily down for maintenance.',
+            ])->toResponse($request)->setStatusCode(503);
+        });
+
+        // 503 Maintenance via generic HttpException
+        $exceptions->renderable(function (\Symfony\Component\HttpKernel\Exception\HttpException $e, $request) {
+            if (method_exists($e, 'getStatusCode') && $e->getStatusCode() === 503) {
+                if ($request->expectsJson()) {
+                    return null;
+                }
+                return Inertia::render('errors/Maintenance', [
+                    'title' => 'We’ll be right back',
+                    'message' => 'The site is temporarily down for maintenance.',
+                ])->toResponse($request)->setStatusCode(503);
+            }
+            return null;
         });
 
         $exceptions->renderable(function (AuthenticationException $e, $request) {

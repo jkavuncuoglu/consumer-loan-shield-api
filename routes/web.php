@@ -31,6 +31,9 @@ Route::get('/pricing', function () {
     return Inertia::render('website/Pricing');
 })->name('pricing');
 
+// Coming Soon static page
+Route::view('/coming-soon', 'coming-soon')->name('coming-soon');
+
 // Comment Guidelines static page
 Route::get('/comment-guidelines', function () {
     return Inertia::render('website/CommentGuidelines', [

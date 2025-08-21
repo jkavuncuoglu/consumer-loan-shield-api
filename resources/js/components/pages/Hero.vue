@@ -86,7 +86,7 @@ const hasSecondaryCta = computed(() => !!props.secondaryCtaText);
                 <ul class="mt-6 grid grid-cols-1 gap-3 text-sm text-zinc-600 sm:grid-cols-3 dark:text-zinc-400">
                     <li class="flex items-center gap-2"><span class="h-1.5 w-1.5 rounded-full bg-emerald-600"></span>No spam or ads</li>
                     <li class="flex items-center gap-2"><span class="h-1.5 w-1.5 rounded-full bg-emerald-600"></span>Bank-level security</li>
-                    <li class="flex items-center gap-2"><span class="h-1.5 w-1.5 rounded-full bg-blue-600"></span>Free to get started</li>
+                    <li class="flex items-center gap-2"><span class="h-1.5 w-1.5 rounded-full bg-emerald-600"></span>Free to get started</li>
                 </ul>
             </div>
 
@@ -117,7 +117,7 @@ const hasSecondaryCta = computed(() => !!props.secondaryCtaText);
                         </div>
                         <a
                             href="#analyze"
-                            class="mt-5 inline-flex w-full items-center justify-center rounded-md bg-blue-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-blue-600"
+                            class="mt-5 inline-flex w-full items-center justify-center rounded-md bg-emerald-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-emerald-600"
                         >Analyze Loan</a
                         >
                     </div>

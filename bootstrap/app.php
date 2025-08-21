@@ -70,9 +70,25 @@ return Application::configure(basePath: dirname(__DIR__))
             if ($request->expectsJson()) {
                 return null;
             }
-            return Inertia::render('errors/Maintenance', [
-                'title' => 'We’ll be right back',
-                'message' => 'The site is temporarily down for maintenance.',
+            // Decide which error page to show based on persisted selection
+            $component = 'errors/Maintenance';
+            try {
+                $p = storage_path('framework/maintenance_display.json');
+                if (is_file($p)) {
+                    $data = @json_decode((string) file_get_contents($p), true);
+                    if (is_array($data) && ($data['display'] ?? null) === 'coming_soon') {
+                        $component = 'errors/ComingSoon';
+                    }
+                }
+            } catch (\Throwable $t) {
+                // fallback to default component
+            }
+
+            return Inertia::render($component, [
+                'title' => $component === 'errors/ComingSoon' ? 'Coming Soon' : 'We’ll be right back',
+                'message' => $component === 'errors/ComingSoon'
+                    ? 'We’re working hard behind the scenes. Check back soon.'
+                    : 'The site is temporarily down for maintenance.',
             ])->toResponse($request)->setStatusCode(503);
         });
 
@@ -82,9 +98,25 @@ return Application::configure(basePath: dirname(__DIR__))
                 if ($request->expectsJson()) {
                     return null;
                 }
-                return Inertia::render('errors/Maintenance', [
-                    'title' => 'We’ll be right back',
-                    'message' => 'The site is temporarily down for maintenance.',
+
+                $component = 'errors/Maintenance';
+                try {
+                    $p = storage_path('framework/maintenance_display.json');
+                    if (is_file($p)) {
+                        $data = @json_decode((string) file_get_contents($p), true);
+                        if (is_array($data) && ($data['display'] ?? null) === 'coming_soon') {
+                            $component = 'errors/ComingSoon';
+                        }
+                    }
+                } catch (\Throwable $t) {
+                    // fallback to default
+                }
+
+                return Inertia::render($component, [
+                    'title' => $component === 'errors/ComingSoon' ? 'Coming Soon' : 'We’ll be right back',
+                    'message' => $component === 'errors/ComingSoon'
+                        ? 'We’re working hard behind the scenes. Check back soon.'
+                        : 'The site is temporarily down for maintenance.',
                 ])->toResponse($request)->setStatusCode(503);
             }
             return null;

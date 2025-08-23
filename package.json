@@ -23,9 +23,15 @@
         "prettier-plugin-tailwindcss": "^0.6.11",
         "pusher-js": "^8.4.0",
         "typescript-eslint": "^8.23.0",
+        "vite-plugin-static-copy": "^3.1.2",
         "vue-tsc": "^2.2.4"
     },
     "dependencies": {
+        "@fullcalendar/core": "^6.1.15",
+        "@fullcalendar/daygrid": "^6.1.15",
+        "@fullcalendar/interaction": "^6.1.15",
+        "@fullcalendar/timegrid": "^6.1.15",
+        "@fullcalendar/vue3": "^6.1.15",
         "@inertiajs/vue3": "^2.0.0",
         "@stripe/stripe-js": "^7.8.0",
         "@tailwindcss/vite": "^4.1.11",
@@ -34,8 +40,8 @@
         "class-variance-authority": "^0.7.1",
         "clsx": "^2.1.1",
         "concurrently": "^9.0.1",
-        "echarts": "^5.6.0",
         "easymde": "^2.18.0",
+        "echarts": "^5.6.0",
         "laravel-vite-plugin": "^2.0.0",
         "lucide": "^0.468.0",
         "lucide-vue-next": "^0.468.0",
@@ -47,12 +53,7 @@
         "typescript": "^5.2.2",
         "vite": "^7.0.4",
         "vue": "^3.5.13",
-        "ziggy-js": "^2.4.2",
-        "@fullcalendar/core": "^6.1.15",
-        "@fullcalendar/daygrid": "^6.1.15",
-        "@fullcalendar/timegrid": "^6.1.15",
-        "@fullcalendar/interaction": "^6.1.15",
-        "@fullcalendar/vue3": "^6.1.15"
+        "ziggy-js": "^2.4.2"
     },
     "optionalDependencies": {
         "@rollup/rollup-linux-x64-gnu": "4.9.5",

@@ -2,6 +2,7 @@ import vue from '@vitejs/plugin-vue';
 import laravel from 'laravel-vite-plugin';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'vite';
+import { viteStaticCopy } from 'vite-plugin-static-copy';
 
 export default defineConfig({
     plugins: [
@@ -19,5 +20,15 @@ export default defineConfig({
                 },
             },
         }),
+        viteStaticCopy({
+            targets: [
+                {
+                    // copy recursively from resources/assets/images
+                    src: 'resources/assets/images/**/*',
+                    // outDir is typically public/build; go up one level to public/assets/images
+                    dest: '../assets/images'
+                }
+            ]
+        })
     ],
 });

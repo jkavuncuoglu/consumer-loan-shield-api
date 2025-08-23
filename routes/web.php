@@ -25,11 +25,15 @@ Route::get('/faq', function () {
 
 Route::get('/analyze', function () {
     return Inertia::render('website/Analyze');
-})->name('blog');
+})->name('analyze');
 
 Route::get('/pricing', function () {
     return Inertia::render('website/Pricing');
 })->name('pricing');
+
+Route::get('/subscribe', function () {
+    return Inertia::render('Subscribe');
+})->name('subscribe');
 
 // Coming Soon static page
 Route::view('/coming-soon', 'coming-soon')->name('coming-soon');

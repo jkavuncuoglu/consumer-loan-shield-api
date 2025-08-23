@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500">
+    <!-- No background: transparent canvas -->
+    <defs>
+        <linearGradient id="shadowGrad" x1="0" x2="0" y1="0" y2="1">
+            <stop offset="0" stop-color="#d6f5e8" stop-opacity="0.6"/>
+            <stop offset="1" stop-color="#d6f5e8" stop-opacity="0.0"/>
+        </linearGradient>
+        <clipPath id="cardClip">
+            <rect x="470" y="120" width="250" height="240" rx="12" ry="12"/>
+        </clipPath>
+    </defs>
+
+    <!-- Soft abstract blob behind the card -->
+    <ellipse cx="640" cy="245" rx="160" ry="120" fill="#d9efe6" opacity="0.6"/>
+
+    <!-- Card container -->
+    <g id="browser-card">
+        <!-- card body -->
+        <rect x="470" y="120" width="250" height="240" rx="12" ry="12" fill="#e8fbf3" stroke="#0f766e" stroke-width="1.5"/>
+        <!-- header bar -->
+        <rect x="470" y="120" width="250" height="40" rx="12" ry="12" fill="#0f766e"/>
+        <!-- header dots -->
+        <circle cx="500" cy="140" r="6" fill="#134e4a"/>
+        <circle cx="520" cy="140" r="6" fill="#134e4a"/>
+        <circle cx="540" cy="140" r="6" fill="#134e4a"/>
+
+        <!-- thumbnail box -->
+        <rect x="505" y="180" width="100" height="90" rx="8" ry="8" fill="#34d399" opacity="0.9" stroke="#065f46" stroke-width="1.5"/>
+        <!-- line chart inside thumbnail -->
+        <path d="M515 245 L540 220 L560 232 L590 205" fill="none" stroke="#065f46" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+
+        <!-- content lines -->
+        <rect x="620" y="188" width="80" height="10" rx="5" fill="#10b981" opacity="0.75"/>
+        <rect x="620" y="210" width="70" height="10" rx="5" fill="#10b981" opacity="0.55"/>
+        <rect x="620" y="232" width="90" height="10" rx="5" fill="#10b981" opacity="0.55"/>
+
+        <rect x="505" y="290" width="220" height="12" rx="6" fill="#99f6e4" opacity="0.8"/>
+        <rect x="505" y="316" width="200" height="12" rx="6" fill="#99f6e4" opacity="0.8"/>
+        <rect x="505" y="342" width="140" height="12" rx="6" fill="#99f6e4" opacity="0.8"/>
+    </g>
+</svg>

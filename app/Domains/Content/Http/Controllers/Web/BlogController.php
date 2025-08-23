@@ -113,7 +113,7 @@ class BlogController extends Controller
             ->orderBy('tags.name')
             ->get();
 
-        return Inertia::render('blog/Home', [
+        return Inertia::render('blog/Blog', [
             'posts' => $posts,
             'q' => $search,
             'sort' => $sort ?: 'newest',

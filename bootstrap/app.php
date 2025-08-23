@@ -140,6 +140,7 @@ return Application::configure(basePath: dirname(__DIR__))
         });
     })->withProviders([
         \App\Domain\Users\UsersServiceProvider::class,
+        \App\Domain\Security\SecurityServiceProvider::class,
     ])->withCommands([
         ImportEpaFuelEconomy::class,
         CreateUser::class,

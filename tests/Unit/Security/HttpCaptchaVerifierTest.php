@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Security;
 
+use App\Domain\Security\Infrastructure\Services\HttpCaptchaVerifier;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
-use App\Domain\Security\Infrastructure\Services\HttpCaptchaVerifier;
 
 class HttpCaptchaVerifierTest extends TestCase
 {

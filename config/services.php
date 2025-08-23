@@ -53,6 +53,6 @@ return [
         ],
         'tag_manager' => [
             'key' => env('GTM_ID'),
-        ]
+        ],
     ],
 ];

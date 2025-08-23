@@ -3,17 +3,16 @@
 namespace App\Domains\Users;
 
 use App\Domains\Users\Events\UserArchived;
-use App\Domains\Users\Events\UserUnarchived;
 use App\Domains\Users\Events\UserPasswordResetRequested;
 use App\Domains\Users\Events\UserTwoFactorToggled;
+use App\Domains\Users\Events\UserUnarchived;
+use App\Domains\Users\Mail\NewUserWelcome;
 use App\Domains\Users\Models\User;
 use Illuminate\Support\Facades\Event;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Password;
-use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
-use App\Domains\Users\Mail\NewUserWelcome;
+use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Str;
 
 class UserManagementService
 {
@@ -50,6 +49,7 @@ class UserManagementService
         $user->fill($data);
         $user->save();
         $this->logActivity('user.updated', $user);
+
         return $user;
     }
 
@@ -102,6 +102,7 @@ class UserManagementService
         if (count($parts) === 1) {
             return [$parts[0], ''];
         }
+
         return [$parts[0], $parts[1]];
     }
 

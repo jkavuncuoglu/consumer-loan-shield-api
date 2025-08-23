@@ -5,7 +5,6 @@ namespace App\Domains\Billing\Transactions\Http\Controllers\Settings;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
-use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Inertia\Response;
 
 class TransactionsController extends Controller
@@ -21,6 +20,7 @@ class TransactionsController extends Controller
             $invoices = $user->invoices()->map(function ($invoice) {
                 /** @var \Laravel\Cashier\Invoice $invoice */
                 $si = $invoice->asStripeInvoice();
+
                 return [
                     'id' => $si->id,
                     'number' => $si->number,
@@ -42,6 +42,7 @@ class TransactionsController extends Controller
     public function downloadInvoice(Request $request, string $invoice): \Symfony\Component\HttpFoundation\Response
     {
         $user = $request->user();
+
         // Cashier will throw if invoice not found or user not billable
         return $user->downloadInvoice($invoice, [
             'vendor' => config('app.name'),

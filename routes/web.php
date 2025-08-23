@@ -1,10 +1,9 @@
 <?php
 
+use App\Domains\Billing\Http\Controllers\StripeWebhookController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
-use App\Domains\Billing\Http\Controllers\StripeWebhookController;
-use App\Http\Middleware\VerifyCsrfToken as VerifyCsrfTokenMiddleware;
 
 Route::get('/', function () {
     return Inertia::render('Welcome');
@@ -41,7 +40,7 @@ Route::view('/coming-soon', 'coming-soon')->name('coming-soon');
 // Comment Guidelines static page
 Route::get('/comment-guidelines', function () {
     return Inertia::render('website/CommentGuidelines', [
-        'snippet' => "Be respectful, stay on topic, avoid profanity or hate speech, and don’t post links or ads. We moderate for safety and quality.",
+        'snippet' => 'Be respectful, stay on topic, avoid profanity or hate speech, and don’t post links or ads. We moderate for safety and quality.',
     ]);
 })->name('comment-guidelines');
 
@@ -93,7 +92,6 @@ Route::post('/contact', function (Request $request) {
     // TODO: Dispatch a job/send an email/store the message as needed.
     return response()->json(['status' => 'ok']);
 })->middleware('throttle:5,1')->name('contact.submit');
-
 
 Route::get('/privacy-policy', function () {
     return Inertia::render('legal/PrivacyPolicy');

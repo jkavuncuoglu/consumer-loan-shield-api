@@ -39,6 +39,7 @@ class OptimizeImages extends Command
                 if (! in_array(strtolower($file->getExtension()), $extensions, true)) {
                     continue;
                 }
+
                 try {
                     ImageOptimizer::optimize($file->getPathname());
                     $count++;

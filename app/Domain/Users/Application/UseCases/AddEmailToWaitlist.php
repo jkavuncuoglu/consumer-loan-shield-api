@@ -7,7 +7,7 @@ use App\Domain\Users\Domain\Repositories\WaitlistRepository;
 class AddEmailToWaitlist
 {
     public function __construct(
-        private readonly WaitlistRepository $waitlists
+        private readonly WaitlistRepository $waitlists,
     ) {
     }
 

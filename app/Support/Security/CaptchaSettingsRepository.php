@@ -2,13 +2,13 @@
 
 namespace App\Support\Security;
 
-use Illuminate\Contracts\Container\Container;
 use App\Domain\Security\Domain\Repositories\CaptchaSettingsRepository as CaptchaSettingsRepositoryContract;
+use Illuminate\Contracts\Container\Container;
 
 class CaptchaSettingsRepository
 {
     public function __construct(
-        private Container $app
+        private Container $app,
     ) {
     }
 
@@ -21,6 +21,7 @@ class CaptchaSettingsRepository
     {
         /** @var CaptchaSettingsRepositoryContract $repo */
         $repo = $this->app->make(CaptchaSettingsRepositoryContract::class);
+
         return $repo->getAll();
     }
 

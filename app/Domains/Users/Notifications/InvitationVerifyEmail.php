@@ -4,9 +4,8 @@ namespace App\Domains\Users\Notifications;
 
 use Illuminate\Auth\Notifications\VerifyEmail as BaseVerifyEmail;
 use Illuminate\Notifications\Messages\MailMessage;
-use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\Config;
-use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\URL;
 
 class InvitationVerifyEmail extends BaseVerifyEmail
 {
@@ -25,7 +24,7 @@ class InvitationVerifyEmail extends BaseVerifyEmail
                 'id' => $notifiable->getKey(),
                 'hash' => sha1($notifiable->getEmailForVerification()),
                 'force_reset' => $this->forceReset ? 1 : 0,
-            ]
+            ],
         );
 
         return $temporarySignedUrl;
@@ -41,7 +40,7 @@ class InvitationVerifyEmail extends BaseVerifyEmail
             $name = (string)($notifiable->name ?? $notifiable->email ?? 'there');
         }
 
-        return (new MailMessage)
+        return (new MailMessage())
             ->subject('Confirm your email address')
             ->view('emails.system', [
                 'name' => $name,

@@ -31,6 +31,7 @@ class CtaSettingsController extends Controller
             'disclosure_text' => ['nullable', 'string', 'max:1000'],
         ]);
         $this->settings->setAll($data);
+
         return back()->with('success', 'CTA settings updated');
     }
 }

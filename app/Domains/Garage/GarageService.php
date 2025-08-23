@@ -23,6 +23,7 @@ class GarageService
                 }
             }
         }
+
         return $tier->garageCapacity();
     }
 

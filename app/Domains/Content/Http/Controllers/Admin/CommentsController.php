@@ -39,6 +39,7 @@ class CommentsController extends Controller
         $comment->status = Comment::STATUS_APPROVED;
         $comment->save();
         $this->notifyUser($comment);
+
         return back()->with('success', 'Comment approved');
     }
 
@@ -47,12 +48,14 @@ class CommentsController extends Controller
         $comment->status = Comment::STATUS_REJECTED;
         $comment->save();
         $this->notifyUser($comment);
+
         return back()->with('success', 'Comment rejected');
     }
 
     public function destroy(Comment $comment): RedirectResponse
     {
         $comment->delete();
+
         return back()->with('success', 'Comment deleted');
     }
 
@@ -78,6 +81,7 @@ class CommentsController extends Controller
                 $comment->delete();
             }
         }
+
         return back()->with('success', 'Bulk action completed');
     }
 

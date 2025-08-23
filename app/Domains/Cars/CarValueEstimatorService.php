@@ -60,6 +60,7 @@ class CarValueEstimatorService
                 return $res;
             }
         }
+
         return null;
     }
 
@@ -68,10 +69,13 @@ class CarValueEstimatorService
         $now = now();
         $purchaseDate = isset($input['purchase_date']) ? \Carbon\Carbon::parse($input['purchase_date']) : null;
         $base = isset($input['purchase_price']) ? (float) $input['purchase_price'] : (isset($input['msrp']) ? (float) $input['msrp'] : null);
-        if ($base === null) return null;
+        if ($base === null) {
+            return null;
+        }
 
         // Depreciate from purchase date to now using simple model
         $months = $purchaseDate ? max(0, $purchaseDate->diffInMonths($now)) : 0;
+
         return $this->depreciateValue($base, $months, $input['mileage'] ?? null);
     }
 
@@ -140,6 +144,7 @@ class CarValueEstimatorService
             $penaltySteps = (int) floor($mileage / 12000);
             $value *= max(0.0, 1 - 0.01 * $penaltySteps);
         }
+
         return max(0.0, $value);
     }
 }

@@ -4,12 +4,11 @@ use App\Domains\Cars\Console\Commands\ImportEpaFuelEconomy;
 use App\Domains\Users\Console\Commands\CreateUser;
 use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
-use Illuminate\Auth\AuthenticationException;
 use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
-use Illuminate\Foundation\Configuration\Schedule;
 use Illuminate\Foundation\MaintenanceModeException;
 use Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets;
 use Inertia\Inertia;
@@ -58,6 +57,7 @@ return Application::configure(basePath: dirname(__DIR__))
             if ($request->expectsJson()) {
                 return response()->json(['message' => 'Forbidden'], 403);
             }
+
             return Inertia::render('errors/Unauthorized', [
                 'title' => 'Forbidden',
                 'message' => 'You do not have permission to access this page.',
@@ -69,6 +69,7 @@ return Application::configure(basePath: dirname(__DIR__))
             if ($request->expectsJson()) {
                 return null;
             }
+
             return Inertia::render('errors/NotFound', [
                 'title' => 'Page not found',
                 'message' => 'The page you’re looking for doesn’t exist or has moved.',
@@ -82,6 +83,7 @@ return Application::configure(basePath: dirname(__DIR__))
             }
             // Decide which error page to show based on persisted selection
             $component = 'errors/Maintenance';
+
             try {
                 $p = storage_path('framework/maintenance_display.json');
                 if (is_file($p)) {
@@ -110,6 +112,7 @@ return Application::configure(basePath: dirname(__DIR__))
                 }
 
                 $component = 'errors/Maintenance';
+
                 try {
                     $p = storage_path('framework/maintenance_display.json');
                     if (is_file($p)) {
@@ -129,6 +132,7 @@ return Application::configure(basePath: dirname(__DIR__))
                         : 'The site is temporarily down for maintenance.',
                 ])->toResponse($request)->setStatusCode(503);
             }
+
             return null;
         });
 
@@ -136,6 +140,7 @@ return Application::configure(basePath: dirname(__DIR__))
             if ($request->expectsJson()) {
                 return response()->json(['message' => 'Unauthenticated'], 401);
             }
+
             return redirect()->guest(route('login'));
         });
     })->withProviders([

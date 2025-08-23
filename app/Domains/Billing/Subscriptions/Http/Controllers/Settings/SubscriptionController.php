@@ -55,6 +55,7 @@ class SubscriptionController extends Controller
                 ->map(function ($invoice) {
                     /** @var \Laravel\Cashier\Invoice $invoice */
                     $si = $invoice->asStripeInvoice();
+
                     return [
                         'id' => $si->id,
                         'number' => $si->number,
@@ -107,6 +108,7 @@ class SubscriptionController extends Controller
         if ($tier === SubscriptionTier::Free->value) {
             // No payment needed; update and return next URL as JSON for consistency
             $user->forceFill(['subscription_tier' => $tier])->save();
+
             return response()->json(['url' => route('subscription.edit')]);
         }
 
@@ -124,13 +126,14 @@ class SubscriptionController extends Controller
                 ->withMetadata(['user_id' => $user->id, 'tier' => $tier])
                 ->checkout([
                     'success_url' => $successUrl,
-                    'cancel_url' => $cancelUrl
+                    'cancel_url' => $cancelUrl,
                 ]);
 
             // Return JSON URL for Stripe Checkout (handled client-side)
             return response()->json(['url' => $checkout->url]);
         } catch (\Throwable $e) {
             report($e);
+
             return response()->json(['message' => 'Unable to start Stripe checkout. Please try again.'], 500);
         }
     }
@@ -141,6 +144,7 @@ class SubscriptionController extends Controller
         if (method_exists($user, 'hasStripeId') && !$user->hasStripeId()) {
             return to_route('subscription.edit')->with('error', 'No billing account found. Start a subscription first.');
         }
+
         return $user->redirectToBillingPortal(route('subscription.edit'));
     }
 }

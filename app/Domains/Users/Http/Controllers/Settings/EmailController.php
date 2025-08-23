@@ -39,7 +39,7 @@ class EmailController extends Controller
             [
                 'id' => $user->getKey(),
                 'hash' => sha1(strtolower(trim($pendingEmail))),
-            ]
+            ],
         );
 
         Notification::route('mail', $pendingEmail)

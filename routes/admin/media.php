@@ -1,7 +1,7 @@
 <?php
 
-use App\Domains\Media\Http\Controllers\Admin\MediaController;
 use App\Domains\Media\Http\Controllers\Admin\ImageUploadController;
+use App\Domains\Media\Http\Controllers\Admin\MediaController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('admin/media')

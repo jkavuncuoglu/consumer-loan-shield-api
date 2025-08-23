@@ -1,12 +1,12 @@
 <?php
 
-use App\Http\Controllers\Api\CarController;
-use App\Http\Controllers\Api\LoanController;
-use App\Http\Controllers\Api\CarValueController;
-use App\Http\Controllers\Api\ServiceRecallController;
-use App\Http\Controllers\Api\SecurityController;
-use App\Domains\Cars\Http\Controllers\Api\VehicleCatalogController;
 use App\Domains\CallToAction\Http\Controllers\Api\CtaTrackingController;
+use App\Domains\Cars\Http\Controllers\Api\VehicleCatalogController;
+use App\Http\Controllers\Api\CarController;
+use App\Http\Controllers\Api\CarValueController;
+use App\Http\Controllers\Api\LoanController;
+use App\Http\Controllers\Api\SecurityController;
+use App\Http\Controllers\Api\ServiceRecallController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -33,7 +33,7 @@ Route::middleware('auth:sanctum')->post('/checkout', function (Request $request)
 
     return $request->user()->checkout($priceId, [
         'success_url' => config('app.frontend_url') . '/payment-success?session_id={CHECKOUT_SESSION_ID}',
-        'cancel_url'  => config('app.frontend_url') . '/payment-cancelled',
+        'cancel_url' => config('app.frontend_url') . '/payment-cancelled',
     ]);
 });
 

@@ -4,9 +4,9 @@ namespace App\Domains\Content\Http\Controllers\Admin;
 
 use App\Domains\Content\Models\Category;
 use App\Http\Controllers\Controller;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Http\JsonResponse;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -51,6 +51,7 @@ class CategoriesController extends Controller
             $data['slug'] = str(\Str::slug($data['name']))->limit(255, '');
         }
         $category = Category::create($data);
+
         return redirect()->route('admin.content.categories.index')->with('success', 'Category created');
     }
 
@@ -82,12 +83,14 @@ class CategoriesController extends Controller
             $data['slug'] = str(\Str::slug($data['name']))->limit(255, '');
         }
         $category->update($data);
+
         return redirect()->route('admin.content.categories.index')->with('success', 'Category updated');
     }
 
     public function destroy(Category $category): RedirectResponse
     {
         $category->delete();
+
         return redirect()->route('admin.content.categories.index')->with('success', 'Category deleted');
     }
 

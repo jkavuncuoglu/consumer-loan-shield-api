@@ -24,6 +24,7 @@ class CtaTrackingController extends Controller
         if ($cta) {
             $cta->increment('impression_count');
         }
+
         return response()->noContent();
     }
 
@@ -37,6 +38,7 @@ class CtaTrackingController extends Controller
         if ($cta) {
             $cta->increment('click_count');
         }
+
         return response()->noContent();
     }
 }

@@ -2,7 +2,6 @@
 
 namespace Database\Seeders;
 
-use App\Domains\Users\Database\seeders\UserSeeder;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder

@@ -10,7 +10,8 @@ use Illuminate\Queue\SerializesModels;
 
 class NewCommentSubmitted extends Mailable
 {
-    use Queueable, SerializesModels;
+    use Queueable;
+    use SerializesModels;
 
     public function __construct(public Comment $comment, public Post $post)
     {

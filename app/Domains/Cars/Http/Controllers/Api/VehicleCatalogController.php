@@ -7,8 +7,8 @@ use App\Domains\Cars\Models\CarModel;
 use App\Domains\Cars\Models\CarModelYear;
 use App\Domains\Cars\Models\CarTrims;
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 class VehicleCatalogController extends Controller
 {
@@ -31,11 +31,12 @@ class VehicleCatalogController extends Controller
         $year = $request->integer('year');
         // Optional: filter by has models/years and specific year if provided
         if ($year) {
-            $q->whereHas('models.years', fn($y) => $y->where('year', $year));
+            $q->whereHas('models.years', fn ($y) => $y->where('year', $year));
         } elseif ($request->boolean('with_models_only', true)) {
             $q->whereHas('models.years');
         }
         $makes = $q->get(['id', 'name', 'slug']);
+
         return response()->json($makes);
     }
 
@@ -53,12 +54,13 @@ class VehicleCatalogController extends Controller
 
         $q = CarModel::query()->where('make_id', $makeModel->id)->orderBy('carline');
         if ($year) {
-            $q->whereHas('years', fn($y) => $y->where('year', $year));
+            $q->whereHas('years', fn ($y) => $y->where('year', $year));
         } else {
             $q->whereHas('years');
         }
 
         $models = $q->get(['id', 'carline as name', 'slug']);
+
         return response()->json($models);
     }
 
@@ -101,6 +103,7 @@ class VehicleCatalogController extends Controller
                 ]);
                 $name = implode(' / ', $bits) ?: 'Standard';
             }
+
             return [
                 'id' => $t->id,
                 'name' => $name,
@@ -115,6 +118,7 @@ class VehicleCatalogController extends Controller
         if (ctype_digit($make)) {
             return CarMake::query()->find((int) $make);
         }
+
         return CarMake::query()->where('slug', $make)->first();
     }
 
@@ -123,6 +127,7 @@ class VehicleCatalogController extends Controller
         if (ctype_digit($model)) {
             return CarModel::query()->find((int) $model);
         }
+
         return CarModel::query()->where('slug', $model)->first();
     }
 }

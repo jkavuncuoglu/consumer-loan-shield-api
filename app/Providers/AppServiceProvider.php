@@ -3,8 +3,8 @@
 namespace App\Providers;
 
 use App\Domains\Users\UserService;
-use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -38,6 +38,7 @@ class AppServiceProvider extends ServiceProvider
             if (method_exists($user, 'hasRole') && ($user->hasRole('superadmin'))) {
                 return true;
             }
+
             return null;
         });
 

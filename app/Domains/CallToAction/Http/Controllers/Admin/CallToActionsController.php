@@ -19,8 +19,12 @@ class CallToActionsController extends Controller
             $query->where('type', $type);
         }
         if ($active = $request->string('active')->toString()) {
-            if ($active === '1' || $active === 'true') $query->where('active', true);
-            if ($active === '0' || $active === 'false') $query->where('active', false);
+            if ($active === '1' || $active === 'true') {
+                $query->where('active', true);
+            }
+            if ($active === '0' || $active === 'false') {
+                $query->where('active', false);
+            }
         }
         if ($q = $request->string('q')->toString()) {
             $query->where(function ($w) use ($q) {
@@ -71,6 +75,7 @@ class CallToActionsController extends Controller
     {
         $data = $this->validateData($request);
         $cta = CallToAction::create($data);
+
         return redirect()->route('admin.content.ctas.edit', $cta)->with('success', 'CTA created');
     }
 
@@ -85,12 +90,14 @@ class CallToActionsController extends Controller
     {
         $data = $this->validateData($request, $cta->id);
         $cta->fill($data)->save();
+
         return back()->with('success', 'CTA updated');
     }
 
     public function destroy(CallToAction $cta): RedirectResponse
     {
         $cta->delete();
+
         return redirect()->route('admin.content.ctas.index')->with('success', 'CTA deleted');
     }
 
@@ -101,6 +108,7 @@ class CallToActionsController extends Controller
         $copy->slug = null; // will be generated on create (booted)
         $copy->active = false;
         $copy->push();
+
         return redirect()->route('admin.content.ctas.edit', $copy)->with('success', 'CTA cloned');
     }
 
@@ -108,6 +116,7 @@ class CallToActionsController extends Controller
     {
         $cta->active = !$cta->active;
         $cta->save();
+
         return back()->with('success', 'CTA ' . ($cta->active ? 'activated' : 'deactivated'));
     }
 

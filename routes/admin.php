@@ -1,11 +1,11 @@
 <?php
 
+use App\Http\Controllers\Admin\CaptchaSettingsController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\ReportsController;
+use App\Http\Controllers\Admin\RolesPermissionsController;
 use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Admin\UsersController;
-use App\Http\Controllers\Admin\CaptchaSettingsController;
-use App\Http\Controllers\Admin\RolesPermissionsController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('admin')->name('admin.')->middleware(['auth', 'permission:access-admin'])->group(function () {

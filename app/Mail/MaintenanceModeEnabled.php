@@ -9,12 +9,13 @@ use Illuminate\Queue\SerializesModels;
 
 class MaintenanceModeEnabled extends Mailable
 {
-    use Queueable, SerializesModels;
+    use Queueable;
+    use SerializesModels;
 
     public function __construct(
         public string $secret,
         public string $bypassUrl,
-        public ?AppUser $initiatedBy = null
+        public ?AppUser $initiatedBy = null,
     ) {
     }
 
@@ -34,7 +35,7 @@ class MaintenanceModeEnabled extends Mailable
                     e($this->secret),
                     e($this->bypassUrl),
                     e($this->bypassUrl),
-                    $initiator ? sprintf('<br>Initiated by: %s', e(trim(($initiator->first_name ?? '') . ' ' . ($initiator->last_name ?? '')) ?: ($initiator->email ?? ''))) : ''
+                    $initiator ? sprintf('<br>Initiated by: %s', e(trim(($initiator->first_name ?? '') . ' ' . ($initiator->last_name ?? '')) ?: ($initiator->email ?? ''))) : '',
                 ),
                 'ctaText' => 'Open Bypass Link',
                 'ctaUrl' => $this->bypassUrl,

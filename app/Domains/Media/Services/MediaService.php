@@ -3,23 +3,19 @@
 namespace App\Domains\Media\Services;
 
 use App\Domains\Media\Models\MediaItem;
+use GuzzleHttp\Client;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Spatie\ImageOptimizer\OptimizerChainFactory;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
-use GuzzleHttp\Client;
 
 class MediaService
 {
     /**
      * Upload a file (image/video) to S3 via Spatie Media Library, optimizing images when possible.
      *
-     * @param UploadedFile $file
-     * @param string|null $title
-     * @param string $collection
      * @return array{id:int, url:string, collection:string, disk:string, mime_type:string|null, size:int}
      */
     public function upload(UploadedFile $file, ?string $title = null, string $collection = 'uploads'): array
@@ -30,6 +26,7 @@ class MediaService
         // Optimize in-place for images (works on local tmp path)
         if ($isImage) {
             $optimizerChain = OptimizerChainFactory::create();
+
             try {
                 $optimizerChain->optimize($file->getPathname());
             } catch (\Throwable $e) {
@@ -143,6 +140,7 @@ class MediaService
 
         // Optimize
         $optimizerChain = OptimizerChainFactory::create();
+
         try {
             $optimizerChain->optimize($tmp);
         } catch (\Throwable $e) {
@@ -171,9 +169,6 @@ class MediaService
     /**
      * Import a remote file by URL into the media library.
      *
-     * @param string $url
-     * @param string|null $title
-     * @param string $collection
      * @return array{id:int, url:string, collection:string, disk:string, mime_type:string|null, size:int}
      */
     public function importFromUrl(string $url, ?string $title = null, string $collection = 'uploads'): array
@@ -221,6 +216,7 @@ class MediaService
 
         // Wrap as UploadedFile for reuse of upload()
         $uploaded = new UploadedFile($tmp, $originalName, $mime, null, true);
+
         try {
             return $this->upload($uploaded, $title ?: $baseName, $collection);
         } finally {
@@ -245,6 +241,7 @@ class MediaService
     {
         $slug = Str::slug(pathinfo($base, PATHINFO_FILENAME));
         $slug = $slug !== '' ? $slug : 'file';
+
         return substr($slug, 0, 80);
     }
 }

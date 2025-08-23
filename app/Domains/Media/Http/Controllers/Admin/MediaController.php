@@ -6,14 +6,16 @@ use App\Domains\Media\Models\MediaItem;
 use App\Domains\Media\Services\MediaService;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class MediaController extends Controller
 {
-    public function __construct(private readonly MediaService $media) {}
+    public function __construct(private readonly MediaService $media)
+    {
+    }
 
     public function index(Request $request): Response
     {
@@ -21,6 +23,7 @@ class MediaController extends Controller
         $items = $query->paginate(24)->through(function (MediaItem $item) {
             // Try the 'uploads' collection first, then fallback to any media
             $first = $item->getFirstMedia('uploads') ?? $item->getFirstMedia();
+
             return [
                 'id' => $item->id,
                 'title' => $item->title,
@@ -83,6 +86,7 @@ class MediaController extends Controller
     public function optimize(MediaItem $media): JsonResponse
     {
         $result = $this->media->optimize($media);
+
         return response()->json($result);
     }
 
@@ -108,6 +112,7 @@ class MediaController extends Controller
         $perPage = max(1, min((int) $request->integer('per_page', 24), 100));
         $items = $query->paginate($perPage)->through(function (MediaItem $item) {
             $first = $item->getFirstMedia('uploads') ?? $item->getFirstMedia();
+
             return [
                 'id' => $item->id,
                 'title' => $item->title,
@@ -134,12 +139,13 @@ class MediaController extends Controller
             $result = $this->media->importFromUrl(
                 $data['url'],
                 $data['title'] ?? null,
-                $data['collection'] ?? 'uploads'
+                $data['collection'] ?? 'uploads',
             );
         } catch (\Throwable $e) {
             if ($request->expectsJson() || $request->ajax()) {
                 return response()->json(['message' => $e->getMessage()], 422);
             }
+
             return back()->withErrors(['url' => $e->getMessage()]);
         }
 

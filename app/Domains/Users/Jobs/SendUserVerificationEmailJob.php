@@ -12,7 +12,10 @@ use Illuminate\Queue\SerializesModels;
 
 class SendUserVerificationEmailJob implements ShouldQueue
 {
-    use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
+    use Dispatchable;
+    use InteractsWithQueue;
+    use Queueable;
+    use SerializesModels;
 
     public function __construct(public int $userId, public bool $forceReset = false)
     {

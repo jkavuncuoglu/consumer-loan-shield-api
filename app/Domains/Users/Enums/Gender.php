@@ -1,6 +1,7 @@
 <?php
 
 namespace App\Domains\Users\Enums;
+
 enum Gender: string
 {
     case Male = 'male';

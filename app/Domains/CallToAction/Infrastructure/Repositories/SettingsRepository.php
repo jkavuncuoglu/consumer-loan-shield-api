@@ -18,8 +18,11 @@ class SettingsRepository
             'disclosure_enabled' => false,
             'disclosure_text' => 'Some links may be affiliate links. We may earn a commission at no extra cost to you.',
         ];
-        if (!$row) return $defaults;
+        if (!$row) {
+            return $defaults;
+        }
         $val = json_decode($row->value ?? '{}', true) ?: [];
+
         return array_merge($defaults, $val);
     }
 

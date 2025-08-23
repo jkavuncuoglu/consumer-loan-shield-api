@@ -40,8 +40,9 @@ class EditorialController extends Controller
     {
         $meta = EditorialRecord::firstOrCreate(
             ['post_id' => $post->id],
-            ['status' => 'draft', 'checklist_json' => $this->defaultChecklist()]
+            ['status' => 'draft', 'checklist_json' => $this->defaultChecklist()],
         );
+
         return response()->json($meta);
     }
 
@@ -61,6 +62,7 @@ class EditorialController extends Controller
         }
         $meta->save();
         $this->logEvent($post->id, $request->user()?->id, 'meta.updated', $data);
+
         return response()->json(['message' => 'Editorial meta updated', 'meta' => $meta]);
     }
 
@@ -74,6 +76,7 @@ class EditorialController extends Controller
         $meta->status = $data['status'];
         $meta->save();
         $this->logEvent($data['post_id'], $request->user()?->id, 'status.changed', ['status' => $data['status']]);
+
         return response()->json(['message' => 'Status updated']);
     }
 
@@ -90,7 +93,7 @@ class EditorialController extends Controller
             if ($post) {
                 $tagIds = DB::table('post_tag')->where('post_id', $post->id)->pluck('tag_id');
                 $query->where('id', '<>', $post->id)
-                    ->when($post->category_id, fn($q2) => $q2->orWhere('category_id', $post->category_id))
+                    ->when($post->category_id, fn ($q2) => $q2->orWhere('category_id', $post->category_id))
                     ->when($tagIds->count() > 0, function ($q2) use ($tagIds) {
                         $q2->orWhereIn('id', function ($sub) use ($tagIds) {
                             $sub->from('post_tag')->select('post_id')->whereIn('tag_id', $tagIds);
@@ -105,6 +108,7 @@ class EditorialController extends Controller
             });
         }
         $items = $query->orderByDesc('published_at')->limit($limit)->get();
+
         return response()->json($items);
     }
 
@@ -120,6 +124,7 @@ class EditorialController extends Controller
             PostLink::create($data);
             $this->logEvent($data['source_post_id'], $request->user()?->id, 'internal_link.inserted', $data);
         }
+
         return response()->json(['created' => !$exists]);
     }
 
@@ -138,6 +143,7 @@ class EditorialController extends Controller
         ]);
         $ref = Reference::create(array_merge($data, ['post_id' => $post->id]));
         $this->logEvent($post->id, $request->user()?->id, 'reference.created', ['id' => $ref->id]);
+
         return response()->json($ref);
     }
 
@@ -158,6 +164,7 @@ class EditorialController extends Controller
         unset($reference['archived']);
         $reference->save();
         $this->logEvent($post->id, $request->user()?->id, 'reference.updated', ['id' => $reference->id]);
+
         return response()->json($reference);
     }
 
@@ -166,6 +173,7 @@ class EditorialController extends Controller
         abort_unless($reference->post_id === $post->id, 404);
         $reference->delete();
         $this->logEvent($post->id, $request->user()?->id, 'reference.deleted', ['id' => $reference->id]);
+
         return response()->json(['message' => 'Deleted']);
     }
 

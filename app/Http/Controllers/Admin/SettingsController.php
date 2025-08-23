@@ -58,7 +58,7 @@ class SettingsController
             $superadmins = User::role('superadmin')->get(['id', 'email', 'first_name', 'last_name']);
             foreach ($superadmins as $recipient) {
                 Mail::to($recipient->email)->send(
-                    new MaintenanceModeEnabled($secret, $bypassUrl, $initiator)
+                    new MaintenanceModeEnabled($secret, $bypassUrl, $initiator),
                 );
             }
 
@@ -94,6 +94,7 @@ class SettingsController
         // No change in maintenance mode; just confirm save
         return back()->with('success', 'Settings updated.');
     }
+
     private function getMaintenanceDisplay(): string
     {
         try {
@@ -108,6 +109,7 @@ class SettingsController
         } catch (\Throwable $e) {
             // ignore and fall back
         }
+
         return 'maintenance';
     }
 

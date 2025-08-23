@@ -3,7 +3,6 @@
 namespace App\Domains\Users;
 
 use App\Domains\Users\Models\User;
-use Illuminate\Support\Str;
 
 class UserService
 {
@@ -46,6 +45,7 @@ class UserService
         if (count($parts) === 1) {
             return [$parts[0], ''];
         }
+
         return [$parts[0], $parts[1]];
     }
 }

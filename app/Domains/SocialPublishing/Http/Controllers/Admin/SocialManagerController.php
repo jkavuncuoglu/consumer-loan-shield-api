@@ -3,7 +3,6 @@
 namespace App\Domains\SocialPublishing\Http\Controllers\Admin;
 
 use App\Domains\SocialPublishing\Models\SocialAccount;
-use App\Domains\SocialPublishing\Models\SocialPost;
 use App\Http\Controllers\Controller;
 use Inertia\Inertia;
 use Inertia\Response;

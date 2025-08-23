@@ -27,6 +27,7 @@ class InviteVerificationController extends Controller
         // If force_reset requested, generate a reset token and redirect to reset form
         if ((int) $request->query('force_reset', 0) === 1) {
             $token = Password::broker()->createToken($user);
+
             return redirect()->route('password.reset', ['token' => $token, 'email' => $user->email]);
         }
 

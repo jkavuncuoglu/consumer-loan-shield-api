@@ -44,6 +44,7 @@ class TwoFactorLoginController extends Controller
         $user = User::find($pendingId);
         if (!$user) {
             $this->clearPending($request);
+
             return redirect()->route('login');
         }
 
@@ -53,6 +54,7 @@ class TwoFactorLoginController extends Controller
             $this->clearPending($request);
             Auth::login($user, $remember);
             $request->session()->regenerate();
+
             return redirect()->intended(route('dashboard', absolute: false));
         }
 
@@ -112,6 +114,7 @@ class TwoFactorLoginController extends Controller
         array_splice($codes, $idx, 1);
         $user->two_factor_recovery_codes = $codes;
         $user->save();
+
         return true;
     }
 
@@ -134,6 +137,7 @@ class TwoFactorLoginController extends Controller
                 $bytes .= chr(bindec($chunk));
             }
         }
+
         return $bytes;
     }
 
@@ -147,6 +151,7 @@ class TwoFactorLoginController extends Controller
         $segment = substr($hash, $offset, 4);
         $value = unpack('N', $segment)[1] & 0x7FFFFFFF;
         $mod = 10 ** $digits;
+
         return str_pad((string) ($value % $mod), $digits, '0', STR_PAD_LEFT);
     }
 
@@ -159,6 +164,7 @@ class TwoFactorLoginController extends Controller
                 return true;
             }
         }
+
         return false;
     }
 }

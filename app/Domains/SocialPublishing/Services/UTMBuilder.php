@@ -26,6 +26,7 @@ class UTMBuilder
         $port = isset($parts['port']) ? ':' . $parts['port'] : '';
         $qs = http_build_query($query);
         $frag = isset($parts['fragment']) ? '#' . $parts['fragment'] : '';
+
         return "{$scheme}://{$host}{$port}{$path}" . ($qs ? "?{$qs}" : '') . $frag;
     }
 }

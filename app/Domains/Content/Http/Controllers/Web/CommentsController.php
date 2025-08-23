@@ -2,12 +2,12 @@
 
 namespace App\Domains\Content\Http\Controllers\Web;
 
+use App\Domains\Content\Enums\PostStatus;
+use App\Domains\Content\Mail\NewCommentSubmitted;
 use App\Domains\Content\Models\Comment;
 use App\Domains\Content\Models\CommentBlacklist;
 use App\Domains\Content\Models\Post;
-use App\Domains\Content\Enums\PostStatus;
 use App\Domains\Users\Models\User;
-use App\Domains\Content\Mail\NewCommentSubmitted;
 use App\Http\Controllers\Controller;
 use App\Support\Security\CaptchaSettingsRepository;
 use App\Support\Security\CaptchaVerifier;
@@ -81,7 +81,9 @@ class CommentsController extends Controller
         $keywords = CommentBlacklist::query()->where('active', true)->pluck('keyword')->all();
         foreach ($keywords as $kw) {
             $kw = trim((string)$kw);
-            if ($kw === '') continue;
+            if ($kw === '') {
+                continue;
+            }
             if (Str::contains($bodyLower, Str::lower($kw))) {
                 $matched = true;
                 break;

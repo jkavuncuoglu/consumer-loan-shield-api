@@ -23,6 +23,7 @@ class CallToActionRepository
         if (ctype_digit($key)) {
             return CallToAction::find((int)$key);
         }
+
         return CallToAction::where('slug', $key)->first();
     }
 

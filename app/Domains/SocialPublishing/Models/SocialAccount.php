@@ -45,7 +45,7 @@ class SocialAccount extends Model
     protected function handle(): Attribute
     {
         return Attribute::make(
-            get: fn () => $this->account_handle ?: $this->account_name
+            get: fn () => $this->account_handle ?: $this->account_name,
         );
     }
 }

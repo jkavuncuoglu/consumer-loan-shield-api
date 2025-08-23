@@ -13,6 +13,7 @@ class FacebookClient implements PlatformClient
     {
         // Stub: integrate with Facebook Graph API here
         Log::info('Publishing to Facebook', ['account' => $account->handle(), 'post_id' => $post->id]);
+
         return 'fb_post_' . $post->id;
     }
 }

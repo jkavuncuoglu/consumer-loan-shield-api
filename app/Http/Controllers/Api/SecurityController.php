@@ -3,8 +3,8 @@
 namespace App\Http\Controllers\Api;
 
 use App\Domain\Security\Application\Services\GetCaptchaConfigService;
-use App\Http\Controllers\Controller;
 use App\Domain\Security\Domain\Repositories\CaptchaSettingsRepository;
+use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 
 class SecurityController extends Controller
@@ -12,7 +12,7 @@ class SecurityController extends Controller
     public function captchaConfig(
         Request $request,
         CaptchaSettingsRepository $repo,
-        GetCaptchaConfigService $service
+        GetCaptchaConfigService $service,
     ) {
         $settings = $repo->getAll();
         $dto = $service->buildDTO($settings);

@@ -4,7 +4,6 @@ namespace App\Domains\Loans\Http\Controllers;
 
 use App\Domains\Loans\Http\Requests\AnalyzeRequest;
 use App\Domains\Loans\LoanAnalyzerService;
-use App\Domains\Garage\GarageService;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;

@@ -2,8 +2,8 @@
 
 namespace App\Domains\Users\Console\Commands;
 
-use App\Domains\Users\Models\User;
 use App\Domains\Users\Jobs\SendUserVerificationEmailJob;
+use App\Domains\Users\Models\User;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
@@ -36,16 +36,19 @@ class CreateUser extends Command
 
         if (! filter_var($email, FILTER_VALIDATE_EMAIL)) {
             $this->error('Invalid email address.');
+
             return self::INVALID;
         }
 
         if (User::query()->where('email', $email)->exists()) {
             $this->error('A user with this email already exists.');
+
             return self::FAILURE;
         }
 
         if (User::query()->where('username', $username)->exists()) {
             $this->error('A user with this username already exists.');
+
             return self::FAILURE;
         }
 

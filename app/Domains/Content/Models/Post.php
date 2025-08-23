@@ -6,10 +6,10 @@ use App\Domains\Content\Enums\PostStatus;
 use App\Domains\Users\Models\User;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\DB;
 use Spatie\MediaLibrary\InteractsWithMedia;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
@@ -99,10 +99,11 @@ class Post extends Model
     public function getVisitsAttribute(): int
     {
         $stats = $this->stats ?? [];
+
         return (int)($stats['visits'] ?? 0);
     }
 
-    public function scopeOrderBySort($query, string $sort = null)
+    public function scopeOrderBySort($query, ?string $sort = null)
     {
         $sort = $sort ?: 'newest';
         $driver = DB::connection()->getDriverName();
@@ -125,13 +126,13 @@ class Post extends Model
         if ($driver === 'pgsql') {
             DB::update(
                 "update posts set stats = jsonb_set(COALESCE(stats, '{}'::jsonb), '{visits}', to_jsonb(COALESCE((stats->>'visits')::int,0)+1), true) where id = ?",
-                [$this->id]
+                [$this->id],
             );
         } else {
             // MySQL / MariaDB
             DB::update(
                 "update posts set stats = JSON_SET(COALESCE(stats, JSON_OBJECT()), '$.visits', COALESCE(CAST(JSON_UNQUOTE(JSON_EXTRACT(stats, '$.visits')) AS UNSIGNED), 0) + 1) where id = ?",
-                [$this->id]
+                [$this->id],
             );
         }
         // Sync in-memory value (optional)
@@ -175,14 +176,14 @@ class Post extends Model
         $content = preg_replace_callback(
             '/!\[[^\]]*]\((https?:\/\/[^\s\)]+)(?:\s+"[^"]*")?\)/i',
             $rewrite,
-            $content
+            $content,
         ) ?? $content;
 
         // Replace HTML <img> tags
         $content = preg_replace_callback(
             '/<img\s+[^>]*src=[\'"]([^\'"]+)[\'"][^>]*>/i',
             $rewrite,
-            $content
+            $content,
         ) ?? $content;
 
         return $content;

@@ -2,12 +2,12 @@
 
 namespace App\Domains\Content\Http\Controllers\Web;
 
+use App\Domains\CallToAction\Application\Services\CtaService;
+use App\Domains\CallToAction\Infrastructure\Repositories\SettingsRepository as CtaSettingsRepository;
 use App\Domains\Content\Enums\PostStatus;
 use App\Domains\Content\Models\Category;
 use App\Domains\Content\Models\Post;
 use App\Domains\Content\Models\Tag;
-use App\Domains\CallToAction\Application\Services\CtaService;
-use App\Domains\CallToAction\Infrastructure\Repositories\SettingsRepository as CtaSettingsRepository;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response as HttpResponse;
@@ -85,6 +85,7 @@ class BlogController extends Controller
                 $total += $computeTotals($child);
             }
             $node['total_count'] = $total;
+
             return $total;
         };
         $tree = [];
@@ -251,6 +252,7 @@ class BlogController extends Controller
             ->orderBySort($sort)
             ->paginate(10)
             ->withQueryString();
+
         return Inertia::render('blog/Category', [
             'category' => $category,
             'posts' => $posts,
@@ -270,6 +272,7 @@ class BlogController extends Controller
         ->orderBySort($sort)
         ->paginate(10)
         ->withQueryString();
+
         return Inertia::render('blog/Tag', [
             'tag' => $tag,
             'posts' => $posts,
@@ -292,6 +295,7 @@ class BlogController extends Controller
             ->orderBySort($sort)
             ->paginate(10)
             ->withQueryString();
+
         return Inertia::render('blog/Search', [
             'q' => $search,
             'posts' => $posts,
@@ -375,6 +379,7 @@ class BlogController extends Controller
                 $total += $computeTotals($child);
             }
             $node['total_count'] = $total;
+
             return $total;
         };
         $tree = [];
@@ -414,14 +419,14 @@ class BlogController extends Controller
     public function sitemap(): HttpResponse
     {
         return response('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"></urlset>', 200, [
-            'Content-Type' => 'application/xml'
+            'Content-Type' => 'application/xml',
         ]);
     }
 
     public function feedXml(): HttpResponse
     {
         return response('<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"></rss>', 200, [
-            'Content-Type' => 'application/rss+xml'
+            'Content-Type' => 'application/rss+xml',
         ]);
     }
 }

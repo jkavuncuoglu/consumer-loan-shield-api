@@ -14,6 +14,7 @@ class TagsController extends Controller
     public function index(): Response
     {
         $tags = Tag::query()->orderBy('name')->paginate(15);
+
         return Inertia::render('admin/content/tags/Index', [
             'tags' => $tags,
         ]);
@@ -37,6 +38,7 @@ class TagsController extends Controller
             $data['slug'] = str(\Str::slug($data['name']))->limit(255, '');
         }
         $tag = Tag::create($data);
+
         return redirect()->route('admin.content.tags.edit', $tag)->with('success', 'Tag created');
     }
 
@@ -58,12 +60,14 @@ class TagsController extends Controller
             $data['slug'] = str(\Str::slug($data['name']))->limit(255, '');
         }
         $tag->update($data);
+
         return back()->with('success', 'Tag updated');
     }
 
     public function destroy(Tag $tag): RedirectResponse
     {
         $tag->delete();
+
         return redirect()->route('admin.content.tags.index')->with('success', 'Tag deleted');
     }
 }

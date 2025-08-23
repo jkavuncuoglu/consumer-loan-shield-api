@@ -7,7 +7,6 @@ use App\Domains\Content\Models\Category;
 use App\Domains\Content\Models\Post;
 use App\Domains\Content\Models\Tag;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Str;
 
 class ContentSeeder extends Seeder
 {

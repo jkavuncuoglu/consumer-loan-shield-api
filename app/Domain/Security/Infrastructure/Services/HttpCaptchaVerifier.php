@@ -2,13 +2,14 @@
 
 namespace App\Domain\Security\Infrastructure\Services;
 
-use Illuminate\Support\Facades\Http;
 use App\Domain\Security\Domain\Services\CaptchaVerifier;
+use Illuminate\Support\Facades\Http;
 
 class HttpCaptchaVerifier implements CaptchaVerifier
 {
     /**
      * @param array<string,mixed> $settings
+     *
      * @return array{ok:bool,reason:string}
      */
     public function verify(string $token, string $action, array $settings = []): array
@@ -37,6 +38,7 @@ class HttpCaptchaVerifier implements CaptchaVerifier
 
             $data = $resp->json();
             $success = (bool)($data['success'] ?? false);
+
             return [
                 'ok' => $success,
                 'reason' => $success ? 'ok' : 'hcaptcha_fail',

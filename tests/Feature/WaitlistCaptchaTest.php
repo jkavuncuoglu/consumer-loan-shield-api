@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
-use Tests\TestCase;
-use Mockery\MockInterface;
-use App\Support\Security\CaptchaVerifier;
-use App\Support\Security\CaptchaSettingsRepository;
 use App\Domain\Users\Application\UseCases\AddEmailToWaitlist;
+use App\Support\Security\CaptchaSettingsRepository;
+use App\Support\Security\CaptchaVerifier;
+use Mockery\MockInterface;
+use Tests\TestCase;
 
 class WaitlistCaptchaTest extends TestCase
 {

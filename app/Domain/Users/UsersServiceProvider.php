@@ -11,7 +11,7 @@ class UsersServiceProvider extends ServiceProvider
         // Bind interfaces to implementations
         $this->app->bind(
             \App\Domain\Users\Domain\Repositories\WaitlistRepository::class,
-            \App\Domain\Users\Infrastructure\Repositories\EloquentWaitlistRepository::class
+            \App\Domain\Users\Infrastructure\Repositories\EloquentWaitlistRepository::class,
         );
     }
 

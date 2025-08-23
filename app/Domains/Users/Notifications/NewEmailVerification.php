@@ -12,7 +12,7 @@ class NewEmailVerification extends Notification
 
     public function __construct(
         protected $user,
-        protected string $verificationUrl
+        protected string $verificationUrl,
     ) {
     }
 
@@ -28,7 +28,7 @@ class NewEmailVerification extends Notification
             $name = (string)($notifiable->name ?? $notifiable->email ?? 'there');
         }
 
-        return (new MailMessage)
+        return (new MailMessage())
             ->subject('Verify your new email address')
             ->view('emails.system', [
                 'name' => $name,

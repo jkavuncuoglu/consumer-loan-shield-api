@@ -42,6 +42,7 @@ class CaptchaSettingsController extends Controller
             'contact' => 'contact',
         ], $data['actions'] ?? []);
         $this->settings->setAll($data);
+
         return back()->with('success', 'Security settings updated.');
     }
 }

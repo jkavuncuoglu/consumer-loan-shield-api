@@ -9,7 +9,9 @@ use Illuminate\Http\Request;
 
 class ImageUploadController extends Controller
 {
-    public function __construct(private readonly MediaService $media) {}
+    public function __construct(private readonly MediaService $media)
+    {
+    }
 
     public function store(Request $request): JsonResponse
     {

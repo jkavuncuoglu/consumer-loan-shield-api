@@ -123,6 +123,7 @@ class TwoFactorController extends Controller
     {
         $issuer = rawurlencode(config('app.name', 'App'));
         $label = rawurlencode($email);
+
         // Standard TOTP otpauth URL
         return sprintf('otpauth://totp/%s:%s?secret=%s&issuer=%s', $issuer, $label, $secret, $issuer);
     }
@@ -134,6 +135,7 @@ class TwoFactorController extends Controller
     {
         // 20 bytes ~ 160 bits, typical for TOTP
         $random = random_bytes($length);
+
         return $this->base32Encode($random);
     }
 
@@ -148,6 +150,7 @@ class TwoFactorController extends Controller
             $code = strtoupper(bin2hex(random_bytes(5)));
             $codes[] = substr($code, 0, 5) . '-' . substr($code, 5, 5);
         }
+
         return $codes;
     }
 
@@ -169,6 +172,7 @@ class TwoFactorController extends Controller
             }
             $base32 .= $alphabet[bindec($chunk)];
         }
+
         return $base32; // no padding for simplicity
     }
 
@@ -194,6 +198,7 @@ class TwoFactorController extends Controller
                 $bytes .= chr(bindec($chunk));
             }
         }
+
         return $bytes;
     }
 
@@ -210,6 +215,7 @@ class TwoFactorController extends Controller
         $segment = substr($hash, $offset, 4);
         $value = unpack('N', $segment)[1] & 0x7FFFFFFF;
         $mod = 10 ** $digits;
+
         return str_pad((string) ($value % $mod), $digits, '0', STR_PAD_LEFT);
     }
 
@@ -225,6 +231,7 @@ class TwoFactorController extends Controller
                 return true;
             }
         }
+
         return false;
     }
 }

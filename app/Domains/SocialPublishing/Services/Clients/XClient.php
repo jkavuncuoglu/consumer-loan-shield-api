@@ -13,6 +13,7 @@ class XClient implements PlatformClient
     {
         // Stub: integrate with X API here
         Log::info('Publishing to X', ['account' => $account->handle(), 'post_id' => $post->id]);
+
         return 'x_post_' . $post->id;
     }
 }

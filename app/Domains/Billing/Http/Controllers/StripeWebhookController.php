@@ -4,7 +4,6 @@ namespace App\Domains\Billing\Http\Controllers;
 
 use App\Domains\Users\Enums\SubscriptionTier;
 use App\Domains\Users\Models\User;
-use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 use Laravel\Cashier\Http\Controllers\WebhookController as CashierWebhookController;
 
@@ -63,15 +62,15 @@ class StripeWebhookController extends CashierWebhookController
                 DB::table('billing_invoices')->updateOrInsert(
                     ['stripe_invoice_id' => $invoice['id']],
                     [
-                        'user_id'            => $user->id,
+                        'user_id' => $user->id,
                         'hosted_invoice_url' => $invoice['hosted_invoice_url'] ?? null,
-                        'invoice_pdf'        => $invoice['invoice_pdf'] ?? null,
-                        'status'             => $invoice['status'] ?? null,
-                        'total'              => $invoice['total'] ?? 0,
-                        'currency'           => $invoice['currency'] ?? 'usd',
-                        'created_at'         => now(),
-                        'updated_at'         => now(),
-                    ]
+                        'invoice_pdf' => $invoice['invoice_pdf'] ?? null,
+                        'status' => $invoice['status'] ?? null,
+                        'total' => $invoice['total'] ?? 0,
+                        'currency' => $invoice['currency'] ?? 'usd',
+                        'created_at' => now(),
+                        'updated_at' => now(),
+                    ],
                 );
             }
         }
@@ -84,8 +83,6 @@ class StripeWebhookController extends CashierWebhookController
         // Optional: notify the user, flag the account, etc.
         return $this->successMethod();
     }
-
-
 
     private function syncUserTierFromSubscription(array $payload): \Symfony\Component\HttpFoundation\Response
     {
@@ -136,6 +133,7 @@ class StripeWebhookController extends CashierWebhookController
                 $user->forceFill(['subscription_tier' => SubscriptionTier::Free->value])->save();
             }
         }
+
         return $this->successMethod();
     }
 }

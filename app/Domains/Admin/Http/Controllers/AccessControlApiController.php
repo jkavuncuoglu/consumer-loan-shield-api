@@ -28,7 +28,7 @@ class AccessControlApiController extends Controller
                     'id' => $u->id,
                     'name' => trim(($u->first_name ?? '') . ' ' . ($u->last_name ?? '')) ?: $u->email,
                     'email' => $u->email,
-                    'roles' => $u->roles->map(fn($r) => ['id' => $r->id, 'name' => $r->name])->all(),
+                    'roles' => $u->roles->map(fn ($r) => ['id' => $r->id, 'name' => $r->name])->all(),
                 ];
             });
 
@@ -43,7 +43,7 @@ class AccessControlApiController extends Controller
 
         $permissions = Permission::query()->where('guard_name', $guard)->orderBy('name')->pluck('name')->values();
         $permissionsFull = Permission::query()->where('guard_name', $guard)->orderBy('name')->get(['id','name'])
-            ->map(fn($p) => ['id' => $p->id, 'name' => $p->name])
+            ->map(fn ($p) => ['id' => $p->id, 'name' => $p->name])
             ->values();
 
         return response()->json([
@@ -67,6 +67,7 @@ class AccessControlApiController extends Controller
             $perms = Permission::whereIn('name', $data['permissions'])->where('guard_name', $guard)->get();
             $role->syncPermissions($perms);
         }
+
         return response()->json(['id' => $role->id, 'name' => $role->name], 201);
     }
 
@@ -87,6 +88,7 @@ class AccessControlApiController extends Controller
             $perms = Permission::whereIn('name', $data['permissions'] ?? [])->where('guard_name', $guard)->get();
             $role->syncPermissions($perms);
         }
+
         return response()->json(['status' => 'ok']);
     }
 
@@ -95,6 +97,7 @@ class AccessControlApiController extends Controller
         $guard = config('auth.defaults.guard', 'web');
         $role = Role::query()->where('guard_name', $guard)->findOrFail($id);
         $role->delete();
+
         return response()->json(['status' => 'ok']);
     }
 
@@ -105,6 +108,7 @@ class AccessControlApiController extends Controller
             'name' => ['required', 'string', 'max:255'],
         ]);
         $perm = Permission::findOrCreate($data['name'], $guard);
+
         return response()->json(['id' => $perm->id, 'name' => $perm->name], 201);
     }
 
@@ -113,6 +117,7 @@ class AccessControlApiController extends Controller
         $guard = config('auth.defaults.guard', 'web');
         $perm = Permission::query()->where('guard_name', $guard)->findOrFail($id);
         $perm->delete();
+
         return response()->json(['status' => 'ok']);
     }
 
@@ -126,6 +131,7 @@ class AccessControlApiController extends Controller
         $user = User::query()->findOrFail($id);
         $roles = Role::query()->where('guard_name', $guard)->whereIn('name', $data['roles'])->get();
         $user->syncRoles($roles);
+
         return response()->json(['status' => 'ok']);
     }
 }

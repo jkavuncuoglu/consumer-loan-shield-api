@@ -2,8 +2,8 @@
 
 namespace App\Domain\Security\Infrastructure\Repositories;
 
-use Illuminate\Support\Facades\DB;
 use App\Domain\Security\Domain\Repositories\CaptchaSettingsRepository;
+use Illuminate\Support\Facades\DB;
 
 class DbCaptchaSettingsRepository implements CaptchaSettingsRepository
 {

@@ -39,7 +39,7 @@ class SitemapController
         return new Response(
             $sitemap->toXml(),
             200,
-            ['Content-Type' => 'application/xml; charset=UTF-8']
+            ['Content-Type' => 'application/xml; charset=UTF-8'],
         );
     }
 }

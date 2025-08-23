@@ -35,6 +35,7 @@ class PublishScheduledPosts extends Command
         });
 
         $this->info("Published {$count} scheduled post(s).");
+
         return self::SUCCESS;
     }
 }

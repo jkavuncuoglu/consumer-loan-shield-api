@@ -20,7 +20,7 @@ class TagsSeeder extends Seeder
                         [
                             'name' => $category->name,
                             'description' => $category->description,
-                        ]
+                        ],
                     );
                 }
             });

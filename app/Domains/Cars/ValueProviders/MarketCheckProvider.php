@@ -35,12 +35,24 @@ readonly class MarketCheckProvider implements CarValueProvider
             if (!empty($query['vin'])) {
                 $params['vin'] = $query['vin'];
             } else {
-                if (!empty($query['year'])) $params['year'] = (int) $query['year'];
-                if (!empty($query['make'])) $params['make'] = (string) $query['make'];
-                if (!empty($query['model'])) $params['model'] = (string) $query['model'];
-                if (!empty($query['trim'])) $params['trim'] = (string) $query['trim'];
-                if (!empty($query['mileage'])) $params['miles'] = (int) $query['mileage'];
-                if (!empty($query['zipcode'])) $params['zip'] = (string) $query['zipcode'];
+                if (!empty($query['year'])) {
+                    $params['year'] = (int) $query['year'];
+                }
+                if (!empty($query['make'])) {
+                    $params['make'] = (string) $query['make'];
+                }
+                if (!empty($query['model'])) {
+                    $params['model'] = (string) $query['model'];
+                }
+                if (!empty($query['trim'])) {
+                    $params['trim'] = (string) $query['trim'];
+                }
+                if (!empty($query['mileage'])) {
+                    $params['miles'] = (int) $query['mileage'];
+                }
+                if (!empty($query['zipcode'])) {
+                    $params['zip'] = (string) $query['zipcode'];
+                }
             }
 
             $response = Http::timeout(8)

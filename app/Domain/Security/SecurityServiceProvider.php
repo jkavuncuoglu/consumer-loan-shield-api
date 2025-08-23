@@ -10,12 +10,12 @@ class SecurityServiceProvider extends ServiceProvider
     {
         $this->app->bind(
             \App\Domain\Security\Domain\Repositories\CaptchaSettingsRepository::class,
-            \App\Domain\Security\Infrastructure\Repositories\DbCaptchaSettingsRepository::class
+            \App\Domain\Security\Infrastructure\Repositories\DbCaptchaSettingsRepository::class,
         );
 
         $this->app->bind(
             \App\Domain\Security\Domain\Services\CaptchaVerifier::class,
-            \App\Domain\Security\Infrastructure\Services\HttpCaptchaVerifier::class
+            \App\Domain\Security\Infrastructure\Services\HttpCaptchaVerifier::class,
         );
     }
 

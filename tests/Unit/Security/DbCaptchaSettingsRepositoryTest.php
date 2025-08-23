@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Security;
 
+use App\Domain\Security\Infrastructure\Repositories\DbCaptchaSettingsRepository;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
-use Illuminate\Database\Schema\Blueprint;
 use Tests\TestCase;
-use App\Domain\Security\Infrastructure\Repositories\DbCaptchaSettingsRepository;
 
 class DbCaptchaSettingsRepositoryTest extends TestCase
 {

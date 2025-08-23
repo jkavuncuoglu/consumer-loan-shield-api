@@ -1,8 +1,8 @@
 <?php
 
+use App\Domains\SocialPublishing\Http\Controllers\Admin\SocialAccountsController;
 use App\Domains\SocialPublishing\Http\Controllers\Admin\SocialManagerController;
 use App\Domains\SocialPublishing\Http\Controllers\Admin\SocialPostsController;
-use App\Domains\SocialPublishing\Http\Controllers\Admin\SocialAccountsController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('admin/social')

@@ -26,8 +26,10 @@ class AdminBlogApiController extends Controller
         $post = Post::with('user', 'tags', 'topic')->firstWhere('slug', $slug);
         if ($post) {
             event(new PostViewed($post));
+
             return response()->json($post, 200);
         }
+
         return response()->json(null, 404);
     }
 
@@ -35,6 +37,7 @@ class AdminBlogApiController extends Controller
     public function showPostById(Request $request, string $id): JsonResponse
     {
         $post = Post::with('user', 'tags', 'topic')->find($id);
+
         return $post ? response()->json($post, 200) : response()->json(null, 404);
     }
 
@@ -54,6 +57,7 @@ class AdminBlogApiController extends Controller
     public function showUser(Request $request, string $id): JsonResponse
     {
         $user = User::with('posts')->find($id);
+
         return $user ? response()->json($user, 200) : response()->json(null, 404);
     }
 }

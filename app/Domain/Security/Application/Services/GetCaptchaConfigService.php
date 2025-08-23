@@ -43,5 +43,5 @@ class GetCaptchaConfigService
             honeypotField: $honeypotField,
             minSubmitSeconds: $minSubmitSeconds,
         );
-        }
+    }
 }

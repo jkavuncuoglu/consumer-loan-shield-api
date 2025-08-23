@@ -205,7 +205,7 @@ class LoanAnalyzerService
             'graph' => [
                 // month 0..N
                 'months' => range(0, count($balances) - 1),
-                'balances' => array_map(fn($v) => round($v, 2), $balances),
+                'balances' => array_map(fn ($v) => round($v, 2), $balances),
                 'car_values' => !empty($carValues) ? $carValues : null,
             ],
             'warnings' => [

@@ -3,9 +3,9 @@
 namespace App\Casts;
 
 use Illuminate\Contracts\Database\Eloquent\CastsAttributes;
+use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Crypt;
-use Illuminate\Contracts\Encryption\DecryptException;
 
 class EncryptedJsonOptional implements CastsAttributes
 {
@@ -19,6 +19,7 @@ class EncryptedJsonOptional implements CastsAttributes
         }
 
         $payload = null;
+
         try {
             $payload = Crypt::decryptString((string) $value);
         } catch (DecryptException $e) {
@@ -34,6 +35,7 @@ class EncryptedJsonOptional implements CastsAttributes
         // As a last resort, try to interpret newline-separated values
         if (str_contains((string) $payload, "\n")) {
             $arr = array_values(array_filter(array_map('trim', explode("\n", (string) $payload))));
+
             return $arr ?: null;
         }
 
@@ -65,6 +67,7 @@ class EncryptedJsonOptional implements CastsAttributes
         }
 
         $json = json_encode(array_values($value), JSON_UNESCAPED_UNICODE);
+
         return Crypt::encryptString($json);
     }
 }

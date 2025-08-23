@@ -13,8 +13,11 @@ class CaptchaConfigEndpointTest extends TestCase
     public function test_controller_returns_shaped_json(): void
     {
         // Stub Repo to return predictable values
-        $repo = new class implements CaptchaSettingsRepository {
-            public function __construct() {}
+        $repo = new class () implements CaptchaSettingsRepository {
+            public function __construct()
+            {
+            }
+
             public function getAll(): array
             {
                 return [
@@ -28,6 +31,7 @@ class CaptchaConfigEndpointTest extends TestCase
                     'min_submit_seconds' => 3,
                 ];
             }
+
             public function setAll(array $values): void
             {
                 // no-op for test

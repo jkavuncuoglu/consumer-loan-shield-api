@@ -1,11 +1,11 @@
 <?php
 
-use App\Domains\Content\Http\Controllers\Admin\CategoriesController;
-use App\Domains\Content\Http\Controllers\Admin\PostsController;
-use App\Domains\Content\Http\Controllers\Admin\TagsController;
-use App\Domains\Content\Http\Controllers\Admin\ImageUploadController;
 use App\Domains\CallToAction\Http\Controllers\Admin\CallToActionsController;
 use App\Domains\CallToAction\Http\Controllers\Admin\CtaSettingsController;
+use App\Domains\Content\Http\Controllers\Admin\CategoriesController;
+use App\Domains\Content\Http\Controllers\Admin\ImageUploadController;
+use App\Domains\Content\Http\Controllers\Admin\PostsController;
+use App\Domains\Content\Http\Controllers\Admin\TagsController;
 use App\Domains\Editorial\Http\Controllers\Admin\EditorialController;
 use Illuminate\Support\Facades\Route;
 

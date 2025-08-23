@@ -1,5 +1,5 @@
 TODO: Add admin Keyword Research Section... with crawler and keyword collection
-Add list of blog topics based on keywords, 
+Add list of blog topics based on keywords,
 and a link to create a new blog post with that topic including the keyword in the content and title
 
 ```AI
@@ -187,6 +187,7 @@ Add reporting:
 ```
 
 TODO: Update User Management to be able to create, edit, and archive users, send password reset emails, enable disable two factor authentication
+
 ```AI
 Update the User Management system to support user lifecycle actions, security controls, and admin-driven account management.
 
@@ -268,6 +269,7 @@ Extensible: Future-proof for bulk user imports and advanced reporting.
 ```
 
 TODO: Add Roles Permissions management to Admin
+
 ```AI
 Add a Roles & Permissions management system to the Admin section of my Laravel + Vue.js blog platform.
 
@@ -347,6 +349,7 @@ Enforce strict admin-only access to role/permission management.
 ```
 
 TODO: Update email template for users add cta link to it
+
 ```AI
 Update the email system in my Laravel + Vue.js platform to include dynamic CTAs.
 
@@ -413,12 +416,12 @@ Make system extensible for multi-language support (future requirement).
 Apply strict permission rules: only admins can assign/edit email CTAs.
 ```
 
-
 ## Analytics & Reports Setup
 
 This project now supports Google Analytics 4 (GA4) and Google Tag Manager (GTM) site-wide, and includes an Admin > Reports page with KPIs.
 
 ### Configure Analytics
+
 Add the following keys to your .env (see .env.example for placeholders):
 
 - GA_MEASUREMENT_ID: GA4 Measurement ID (e.g., G-XXXXXXXXXX)
@@ -427,7 +430,9 @@ Add the following keys to your .env (see .env.example for placeholders):
 These are consumed in resources/views/app.blade.php. When set, GA4 and GTM are automatically injected. GA anonymize_ip is enabled by default.
 
 ### Admin Reports KPIs
+
 The Admin Reports page (/admin/reports) shows:
+
 - Total posts, drafts, and published in the last 30 days
 - Total comments
 - Social posts by status (scheduled, publishing, published, failed, canceled, draft)
@@ -435,16 +440,18 @@ The Admin Reports page (/admin/reports) shows:
 - Line chart of published posts over the last 6 months
 
 Backend source:
+
 - app/Http/Controllers/Admin/ReportsController.php aggregates KPIs from Content and SocialPublishing domains.
 
 Frontend:
+
 - resources/js/pages/admin/Reports.vue renders KPI cards and a line chart using ECharts (local dependency).
 
 ### Notes
+
 - The monthly aggregation query is driver-aware (MySQL/PostgreSQL supported).
 - To view Reports, user must have the `view-reports` permission.
 - After updating dependencies or env, restart the dev server: npm install && npm run dev
-
 
 TODO: Edit Editorial Calendar, to be based on categories, create a sidebar to list the categories, and make each editorial for each category
 TODO: Editorial Update switch between Kanban and List view

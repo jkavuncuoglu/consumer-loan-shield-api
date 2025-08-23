@@ -24,7 +24,7 @@ import TopStoriesRail from '@/pages/blog/components/TopStoriesRail.vue';
     </Head>
 
     <PageLayout>
-        <div class="mx-auto items-ceneter">
+        <div class="items-ceneter mx-auto">
             <!-- Hero -->
             <Hero
                 :title="'Simplifying auto loans and insurance'"

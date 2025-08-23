@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { Link, router, usePage } from '@inertiajs/vue3';
-import { computed } from 'vue';
-import type { User } from '@/types';
 import UserInfo from '@/components/UserInfo.vue';
 import { DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator } from '@/components/ui/dropdown-menu';
+import type { User } from '@/types';
+import { Link, router, usePage } from '@inertiajs/vue3';
+import { computed } from 'vue';
 
 import { DrillIcon, HomeIcon, LogOut, Settings } from 'lucide-vue-next';
 
@@ -16,7 +16,6 @@ const handleLogout = () => {
 };
 
 defineProps<Props>();
-
 
 // Access current URL and auth user from Inertia page props
 const page = usePage();
@@ -41,10 +40,6 @@ const canSeeAdministration = computed(() => {
     const hasPermission = permissionNames.value.includes('access admin');
     return hasRole || hasPermission;
 });
-
-
-
-
 </script>
 
 <template>

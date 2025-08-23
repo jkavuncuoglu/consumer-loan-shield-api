@@ -41,7 +41,7 @@ async function onSubmit() {
                         <h1 class="text-4xl leading-tight font-extrabold text-gray-900">
                             Get monthly tips <span class="text-emerald-600">and more</span>
                         </h1>
-                        <p class="mt-4 text-lg text-gray-600 mb-6">
+                        <p class="mt-4 mb-6 text-lg text-gray-600">
                             Sign up for our newsletter to get the latest articles and insights that protect your financial future.
                         </p>
 
@@ -51,9 +51,6 @@ async function onSubmit() {
                         >
                             FILL OUT THE FORM
                         </a>
-
-
-
                     </div>
 
                     <!-- Right: Hero Image -->
@@ -137,11 +134,7 @@ async function onSubmit() {
                                 required
                             />
                             <label class="flex items-center text-sm text-gray-600">
-                                <input
-                                    v-model="agree"
-                                    type="checkbox"
-                                    class="mr-2 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500"
-                                />
+                                <input v-model="agree" type="checkbox" class="mr-2 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500" />
                                 I agree to receive information from Consumer Loan Shield
                             </label>
                             <button

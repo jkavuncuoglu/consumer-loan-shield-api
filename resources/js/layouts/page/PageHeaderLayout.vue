@@ -14,7 +14,6 @@ withDefaults(defineProps<Props>(), {
     breadcrumbs: () => [],
 });
 
-
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
 </script>
 

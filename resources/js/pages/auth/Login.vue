@@ -28,10 +28,7 @@ const submit = () => {
 </script>
 
 <template>
-    <AuthBase
-        title="Log in to your account"
-        description="Enter your email and password below to log in"
-    >
+    <AuthBase title="Log in to your account" description="Enter your email and password below to log in">
         <Head title="Log in" />
 
         <div v-if="status" class="mb-4 text-center text-sm font-medium text-green-600">
@@ -51,7 +48,7 @@ const submit = () => {
                         autocomplete="email"
                         v-model="form.email"
                         placeholder="email@example.com"
-                        class="dark:text-emerald-700 dark:border-emerald-700"
+                        class="dark:border-emerald-700 dark:text-emerald-700"
                     />
                     <InputError :message="form.errors.email" />
                 </div>
@@ -71,7 +68,7 @@ const submit = () => {
                         autocomplete="current-password"
                         v-model="form.password"
                         placeholder="Password"
-                        class="dark:text-emerald-700 dark:border-emerald-700"
+                        class="dark:border-emerald-700 dark:text-emerald-700"
                     />
                     <InputError :message="form.errors.password" />
                 </div>
@@ -82,15 +79,13 @@ const submit = () => {
                             id="remember"
                             v-model="form.remember"
                             :tabindex="3"
-                            class="dark:bg-white dark:text-emerald-700 dark:border-emerald-700 data-[state=checked]:bg-emerald-700 data-[state=checked]:border-emerald-700 data-[state=checked]:text-white focus-visible:ring-emerald-700"
+                            class="focus-visible:ring-emerald-700 data-[state=checked]:border-emerald-700 data-[state=checked]:bg-emerald-700 data-[state=checked]:text-white dark:border-emerald-700 dark:bg-white dark:text-emerald-700"
                         />
                         <span>Remember me</span>
                     </Label>
                 </div>
 
-                <Button type="submit" :tabindex="4" :disabled="form.processing"
-                        class="bg-emerald-600 text-white hover:bg-emerald-500 mt-4 w-full"
-                >
+                <Button type="submit" :tabindex="4" :disabled="form.processing" class="mt-4 w-full bg-emerald-600 text-white hover:bg-emerald-500">
                     <LoaderCircle v-if="form.processing" class="h-4 w-4 animate-spin" />
                     Log in
                 </Button>

@@ -32,9 +32,13 @@ const submit = () => {
         <form @submit.prevent="submit" class="flex flex-col gap-6">
             <div class="grid gap-6">
                 <div class="flex items-center gap-3 text-sm">
-                    <button type="button" class="underline" :class="{ 'font-semibold': mode === 'totp' }" @click="mode = 'totp'">Use authenticator code</button>
+                    <button type="button" class="underline" :class="{ 'font-semibold': mode === 'totp' }" @click="mode = 'totp'">
+                        Use authenticator code
+                    </button>
                     <span class="text-muted-foreground">or</span>
-                    <button type="button" class="underline" :class="{ 'font-semibold': mode === 'recovery' }" @click="mode = 'recovery'">Use a recovery code</button>
+                    <button type="button" class="underline" :class="{ 'font-semibold': mode === 'recovery' }" @click="mode = 'recovery'">
+                        Use a recovery code
+                    </button>
                 </div>
 
                 <template v-if="mode === 'totp'">

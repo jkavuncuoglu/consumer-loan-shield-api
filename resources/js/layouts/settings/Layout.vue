@@ -25,7 +25,7 @@ const sidebarNavItems: NavItem[] = [
     {
         title: 'Transactions',
         href: '/settings/transactions',
-    }
+    },
 ];
 
 const page = usePage();

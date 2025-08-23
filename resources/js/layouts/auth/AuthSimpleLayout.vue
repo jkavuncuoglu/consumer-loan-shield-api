@@ -17,9 +17,7 @@ const appName = import.meta.env.VITE_APP_NAME;
                 <div class="flex flex-col items-center gap-4">
                     <Link :href="route('home')" class="flex flex-col items-center gap-2 font-medium">
                         <div class="mb-1 flex items-center justify-center rounded-md">
-                            <AppLogoIcon class="fill-current text-[var(--foreground)] "
-                                         class-name="w-[125px]"
-                            />
+                            <AppLogoIcon class="fill-current text-[var(--foreground)]" class-name="w-[125px]" />
                         </div>
                         <h1 class="text-2xl">{{ appName }}</h1>
                         <span class="sr-only dark:text-white">{{ title }}</span>

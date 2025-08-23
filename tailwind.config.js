@@ -1,12 +1,7 @@
 /** @type {import('tailwindcss').Config} */
 module.exports = {
     darkMode: 'class',
-    content: [
-        './resources/**/*.blade.php',
-        './resources/**/*.vue',
-        './resources/**/*.ts',
-        './resources/**/*.js',
-    ],
+    content: ['./resources/**/*.blade.php', './resources/**/*.vue', './resources/**/*.ts', './resources/**/*.js'],
     theme: {
         extend: {
             colors: {

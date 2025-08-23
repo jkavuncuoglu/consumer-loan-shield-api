@@ -3,7 +3,7 @@ name: Production Deployment
 on:
   push:
     branches:
-      - main  # Deployment branch
+      - main # Deployment branch
 
 jobs:
   deploy:

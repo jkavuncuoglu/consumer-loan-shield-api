@@ -51,9 +51,7 @@ function buildHierarchicalOptions(items: Cat[], excludeId?: number): { id: numbe
     return out;
 }
 
-const parentOptions = computed(() =>
-    buildHierarchicalOptions(props.categories || [], props.category?.id ?? undefined),
-);
+const parentOptions = computed(() => buildHierarchicalOptions(props.categories || [], props.category?.id ?? undefined));
 
 const form = useForm({
     name: props.category?.name ?? '',
@@ -71,7 +69,52 @@ const userEditedMetaTitle = ref(false);
 const userEditedMetaKeywords = ref(false);
 
 const STOP_WORDS = new Set([
-    'a','an','and','are','as','at','be','but','by','for','if','in','into','is','it','no','not','of','on','or','s','such','t','that','the','their','then','there','these','they','this','to','was','will','with','your','our','from','you','we','us','how','what','why','when','where'
+    'a',
+    'an',
+    'and',
+    'are',
+    'as',
+    'at',
+    'be',
+    'but',
+    'by',
+    'for',
+    'if',
+    'in',
+    'into',
+    'is',
+    'it',
+    'no',
+    'not',
+    'of',
+    'on',
+    'or',
+    's',
+    'such',
+    't',
+    'that',
+    'the',
+    'their',
+    'then',
+    'there',
+    'these',
+    'they',
+    'this',
+    'to',
+    'was',
+    'will',
+    'with',
+    'your',
+    'our',
+    'from',
+    'you',
+    'we',
+    'us',
+    'how',
+    'what',
+    'why',
+    'when',
+    'where',
 ]);
 
 function deriveKeywordsFromName(name: string): string {
@@ -157,7 +200,6 @@ function submitCategory() {
         form.post(route('admin.content.categories.store'));
     }
 }
-
 </script>
 
 <template>
@@ -168,12 +210,19 @@ function submitCategory() {
                 <Link :href="route('admin.content.categories.index')" class="text-sm underline">Back</Link>
             </div>
 
-            <form
-                class="grid gap-3"
-                @submit.prevent="submitCategory"
-            >
-                <input v-model="form.name" type="text" placeholder="Name" class="rounded border border-zinc-300 bg-white p-2 text-zinc-900 placeholder:text-zinc-400 focus:ring-2 focus:ring-zinc-500 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:focus:ring-zinc-400" />
-                <input v-model="form.slug" type="text" placeholder="Slug (optional)" class="rounded border border-zinc-300 bg-white p-2 text-zinc-900 placeholder:text-zinc-400 focus:ring-2 focus:ring-zinc-500 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:focus:ring-zinc-400" />
+            <form class="grid gap-3" @submit.prevent="submitCategory">
+                <input
+                    v-model="form.name"
+                    type="text"
+                    placeholder="Name"
+                    class="rounded border border-zinc-300 bg-white p-2 text-zinc-900 placeholder:text-zinc-400 focus:ring-2 focus:ring-zinc-500 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:focus:ring-zinc-400"
+                />
+                <input
+                    v-model="form.slug"
+                    type="text"
+                    placeholder="Slug (optional)"
+                    class="rounded border border-zinc-300 bg-white p-2 text-zinc-900 placeholder:text-zinc-400 focus:ring-2 focus:ring-zinc-500 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:focus:ring-zinc-400"
+                />
 
                 <!-- Parent selector -->
                 <div class="flex flex-col gap-1.5">
@@ -183,17 +232,17 @@ function submitCategory() {
                         class="rounded border border-zinc-300 bg-white p-2 text-zinc-900 focus:border-zinc-400 focus:ring-2 focus:ring-zinc-500/30 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
                     >
                         <option :value="null">Root (no parent)</option>
-                        <option
-                            v-for="opt in parentOptions"
-                            :key="opt.id"
-                            :value="opt.id"
-                        >
+                        <option v-for="opt in parentOptions" :key="opt.id" :value="opt.id">
                             {{ opt.label }}
                         </option>
                     </select>
                 </div>
 
-                <textarea v-model="form.description" placeholder="Description" class="rounded border border-zinc-300 bg-white p-2 text-zinc-900 placeholder:text-zinc-400 focus:ring-2 focus:ring-zinc-500 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:focus:ring-zinc-400"></textarea>
+                <textarea
+                    v-model="form.description"
+                    placeholder="Description"
+                    class="rounded border border-zinc-300 bg-white p-2 text-zinc-900 placeholder:text-zinc-400 focus:ring-2 focus:ring-zinc-500 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:focus:ring-zinc-400"
+                ></textarea>
 
                 <!-- Meta Title (SEO) -->
                 <div class="flex flex-col gap-1.5">
@@ -206,9 +255,26 @@ function submitCategory() {
                         placeholder="SEO title shown in SERPs (aim for 30–60 characters)."
                         class="rounded border border-zinc-300 bg-white p-2 text-zinc-900 placeholder:text-zinc-400 focus:ring-2 focus:ring-zinc-500 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:focus:ring-zinc-400"
                     />
-                    <div class="flex justify-between text-xs" :class="metaTitleLen === 0 ? 'text-amber-600' : metaTitleLen < 30 || metaTitleLen > 60 ? 'text-amber-600' : 'text-zinc-500 dark:text-zinc-400'">
+                    <div
+                        class="flex justify-between text-xs"
+                        :class="
+                            metaTitleLen === 0
+                                ? 'text-amber-600'
+                                : metaTitleLen < 30 || metaTitleLen > 60
+                                  ? 'text-amber-600'
+                                  : 'text-zinc-500 dark:text-zinc-400'
+                        "
+                    >
                         <span>
-                            {{ metaTitleLen === 0 ? 'Provide a clear, unique title.' : metaTitleLen < 30 ? 'Title may be too short.' : metaTitleLen > 60 ? 'Title may be truncated in search results.' : 'Looks good.' }}
+                            {{
+                                metaTitleLen === 0
+                                    ? 'Provide a clear, unique title.'
+                                    : metaTitleLen < 30
+                                      ? 'Title may be too short.'
+                                      : metaTitleLen > 60
+                                        ? 'Title may be truncated in search results.'
+                                        : 'Looks good.'
+                            }}
                         </span>
                         <span>{{ metaTitleLen }}/60</span>
                     </div>
@@ -226,18 +292,36 @@ function submitCategory() {
                         placeholder="Comma-separated keywords (1–10)."
                         class="rounded border border-zinc-300 bg-white p-2 text-zinc-900 placeholder:text-zinc-400 focus:ring-2 focus:ring-zinc-500 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:focus:ring-zinc-400"
                     />
-                    <div class="flex justify-between text-xs" :class="keywordsCount === 0 || keywordsCount > 10 ? 'text-amber-600' : 'text-zinc-500 dark:text-zinc-400'">
+                    <div
+                        class="flex justify-between text-xs"
+                        :class="keywordsCount === 0 || keywordsCount > 10 ? 'text-amber-600' : 'text-zinc-500 dark:text-zinc-400'"
+                    >
                         <span>
-                            {{ keywordsCount === 0 ? 'Add 1–10 relevant keywords separated by commas.' : keywordsCount > 10 ? 'Limit keywords to 10 for clarity.' : 'Looks good.' }}
+                            {{
+                                keywordsCount === 0
+                                    ? 'Add 1–10 relevant keywords separated by commas.'
+                                    : keywordsCount > 10
+                                      ? 'Limit keywords to 10 for clarity.'
+                                      : 'Looks good.'
+                            }}
                         </span>
                         <span>{{ keywordsCount }} keyword{{ keywordsCount === 1 ? '' : 's' }}</span>
                     </div>
                 </div>
 
                 <!-- Meta Description -->
-                <textarea v-model="form.meta_description" placeholder="Meta description" class="rounded border border-zinc-300 bg-white p-2 text-zinc-900 placeholder:text-zinc-400 focus:ring-2 focus:ring-zinc-500 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:focus:ring-zinc-400"></textarea>
+                <textarea
+                    v-model="form.meta_description"
+                    placeholder="Meta description"
+                    class="rounded border border-zinc-300 bg-white p-2 text-zinc-900 placeholder:text-zinc-400 focus:ring-2 focus:ring-zinc-500 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:focus:ring-zinc-400"
+                ></textarea>
 
-                <input v-model="form.canonical_url" type="text" placeholder="Canonical URL" class="rounded border border-zinc-300 bg-white p-2 text-zinc-900 focus:ring-2 focus:ring-zinc-500 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:focus:ring-zinc-400" />
+                <input
+                    v-model="form.canonical_url"
+                    type="text"
+                    placeholder="Canonical URL"
+                    class="rounded border border-zinc-300 bg-white p-2 text-zinc-900 focus:ring-2 focus:ring-zinc-500 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:focus:ring-zinc-400"
+                />
                 <button type="submit" class="w-fit rounded bg-primary px-3 py-2 text-white">Save</button>
             </form>
         </div>

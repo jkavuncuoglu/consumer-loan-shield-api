@@ -49,11 +49,7 @@ function allowDrop(e: DragEvent) {
 
 function onDropOn(targetId: number | null) {
     if (!draggedId || draggedId === targetId) return;
-    router.post(
-        route('admin.content.categories.move'),
-        { id: draggedId, new_parent_id: targetId },
-        { preserveScroll: true }
-    );
+    router.post(route('admin.content.categories.move'), { id: draggedId, new_parent_id: targetId }, { preserveScroll: true });
     draggedId = null;
 }
 
@@ -100,7 +96,7 @@ const CategoryItem = defineComponent({
                                     'rounded border border-zinc-200 px-2 py-1 text-zinc-700 hover:bg-zinc-100 ' +
                                     'dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800',
                             },
-                            { default: () => 'Edit' }
+                            { default: () => 'Edit' },
                         ),
                         h(
                             'button',
@@ -111,10 +107,10 @@ const CategoryItem = defineComponent({
                                 onClick: () => onDelete(props.node.id),
                                 type: 'button',
                             },
-                            'Delete'
+                            'Delete',
                         ),
                     ]),
-                ]
+                ],
             );
 
         const children = () =>
@@ -125,14 +121,10 @@ const CategoryItem = defineComponent({
                     onDragover: allowDrop,
                     onDrop: () => onDropOn(props.node.id),
                 },
-                (props.node.children || []).map((child) => h(CategoryItem, { node: child, key: child.id }))
+                (props.node.children || []).map((child) => h(CategoryItem, { node: child, key: child.id })),
             );
 
-        return () =>
-            h('div', { class: 'space-y-2' }, [
-                card(),
-                (props.node.children && props.node.children.length) ? children() : null,
-            ]);
+        return () => h('div', { class: 'space-y-2' }, [card(), props.node.children && props.node.children.length ? children() : null]);
     },
 });
 </script>
@@ -142,10 +134,7 @@ const CategoryItem = defineComponent({
         <div class="space-y-4 p-6">
             <div class="flex items-center justify-between">
                 <h1 class="text-xl font-semibold text-zinc-900 dark:text-zinc-100">Categories</h1>
-                <Link
-                    :href="route('admin.content.categories.create')"
-                    class="rounded bg-primary px-3 py-2 text-white hover:opacity-90"
-                >
+                <Link :href="route('admin.content.categories.create')" class="rounded bg-primary px-3 py-2 text-white hover:opacity-90">
                     New Category
                 </Link>
             </div>

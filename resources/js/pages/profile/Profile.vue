@@ -5,9 +5,9 @@ import DeleteUser from '@/components/DeleteUser.vue';
 import HeadingSmall from '@/components/HeadingSmall.vue';
 import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Checkbox } from '@/components/ui/checkbox';
 import PageLayout from '@/layouts/PageLayout.vue';
 import { type BreadcrumbItem, type User } from '@/types';
 
@@ -18,9 +18,7 @@ interface Props {
 
 const props = defineProps<Props>();
 
-const breadcrumbItems: BreadcrumbItem[] = [
-    { title: 'Profile', href: '/profile' },
-];
+const breadcrumbItems: BreadcrumbItem[] = [{ title: 'Profile', href: '/profile' }];
 
 const page = usePage();
 const user = page.props.auth.user as User;
@@ -105,7 +103,11 @@ const promotePendingEmail = () => {
 
                         <div class="grid gap-2">
                             <Label for="gender">Gender</Label>
-                            <select id="gender" v-model="profileForm.gender" class="mt-1 block w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-400 dark:bg-zinc-900 dark:text-white dark:border-zinc-700">
+                            <select
+                                id="gender"
+                                v-model="profileForm.gender"
+                                class="mt-1 block w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm focus:ring-2 focus:ring-zinc-400 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 dark:text-white"
+                            >
                                 <option v-for="g in genders" :key="g.value" :value="g.value">{{ g.label }}</option>
                             </select>
                             <InputError class="mt-2" :message="profileForm.errors.gender" />
@@ -154,7 +156,12 @@ const promotePendingEmail = () => {
 
                         <div class="flex items-center gap-4">
                             <Button :disabled="profileForm.processing">Save</Button>
-                            <Transition enter-active-class="transition ease-in-out" enter-from-class="opacity-0" leave-active-class="transition ease-in-out" leave-to-class="opacity-0">
+                            <Transition
+                                enter-active-class="transition ease-in-out"
+                                enter-from-class="opacity-0"
+                                leave-active-class="transition ease-in-out"
+                                leave-to-class="opacity-0"
+                            >
                                 <p v-show="profileForm.recentlySuccessful" class="text-sm text-zinc-600">Saved.</p>
                             </Transition>
                         </div>
@@ -165,29 +172,52 @@ const promotePendingEmail = () => {
                     <HeadingSmall title="Email address" description="Manage your email change process." />
 
                     <div class="space-y-4">
-                        <p class="text-sm text-muted-foreground">Current email: <span class="font-medium text-foreground">{{ user.email }}</span></p>
+                        <p class="text-sm text-muted-foreground">
+                            Current email: <span class="font-medium text-foreground">{{ user.email }}</span>
+                        </p>
                         <div v-if="mustVerifyEmail && !user.email_verified_at" class="text-sm text-muted-foreground">
                             Your primary email address is unverified.
-                            <Link :href="route('verification.send')" method="post" as="button" class="text-foreground underline decoration-zinc-300 underline-offset-4 transition-colors duration-300 ease-out hover:decoration-current! dark:decoration-zinc-500">
+                            <Link
+                                :href="route('verification.send')"
+                                method="post"
+                                as="button"
+                                class="text-foreground underline decoration-zinc-300 underline-offset-4 transition-colors duration-300 ease-out hover:decoration-current! dark:decoration-zinc-500"
+                            >
                                 Resend verification email
                             </Link>
                         </div>
 
-                        <div v-if="props.status === 'verification-link-sent'" class="text-sm font-medium text-green-600">A verification link was sent to the pending email address.</div>
-                        <div v-if="props.status === 'pending-email-verified'" class="text-sm font-medium text-green-600">Pending email verified. You can now promote it.</div>
-                        <div v-if="props.status === 'email-updated'" class="text-sm font-medium text-green-600">Your email address has been updated.</div>
+                        <div v-if="props.status === 'verification-link-sent'" class="text-sm font-medium text-green-600">
+                            A verification link was sent to the pending email address.
+                        </div>
+                        <div v-if="props.status === 'pending-email-verified'" class="text-sm font-medium text-green-600">
+                            Pending email verified. You can now promote it.
+                        </div>
+                        <div v-if="props.status === 'email-updated'" class="text-sm font-medium text-green-600">
+                            Your email address has been updated.
+                        </div>
                         <div v-if="props.status === 'email-unchanged'" class="text-sm font-medium text-zinc-600">Your email remains the same.</div>
                         <div v-if="props.status === 'no-pending-email'" class="text-sm font-medium text-zinc-600">No pending email on file.</div>
 
                         <div class="rounded-md border border-zinc-200 p-4 dark:border-zinc-800">
                             <form @submit.prevent="requestEmailChange" class="space-y-3">
                                 <Label for="new_email">Add a new email address</Label>
-                                <Input id="new_email" type="email" v-model="emailForm.email" placeholder="new-email@example.com" autocomplete="email" />
+                                <Input
+                                    id="new_email"
+                                    type="email"
+                                    v-model="emailForm.email"
+                                    placeholder="new-email@example.com"
+                                    autocomplete="email"
+                                />
                                 <InputError :message="emailForm.errors.email" />
                                 <div class="flex items-center gap-3">
                                     <Button :disabled="emailForm.processing">Send verification link</Button>
-                                    <span v-if="user.pending_email && !user.pending_email_verified_at" class="text-sm text-muted-foreground">Pending: {{ user.pending_email }} (awaiting verification)</span>
-                                    <span v-else-if="user.pending_email && user.pending_email_verified_at" class="text-sm text-green-600">Pending: {{ user.pending_email }} (verified)</span>
+                                    <span v-if="user.pending_email && !user.pending_email_verified_at" class="text-sm text-muted-foreground"
+                                        >Pending: {{ user.pending_email }} (awaiting verification)</span
+                                    >
+                                    <span v-else-if="user.pending_email && user.pending_email_verified_at" class="text-sm text-green-600"
+                                        >Pending: {{ user.pending_email }} (verified)</span
+                                    >
                                 </div>
                             </form>
                         </div>
@@ -217,7 +247,10 @@ const promotePendingEmail = () => {
                                 </p>
                             </div>
                             <div class="shrink-0">
-                                <Link :href="route('two-factor.edit')" class="inline-flex items-center justify-center rounded-md bg-emerald-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-emerald-700">
+                                <Link
+                                    :href="route('two-factor.edit')"
+                                    class="inline-flex items-center justify-center rounded-md bg-emerald-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-emerald-700"
+                                >
                                     Manage 2FA
                                 </Link>
                             </div>

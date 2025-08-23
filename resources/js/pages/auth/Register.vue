@@ -67,12 +67,29 @@ const submit = () => {
                 <template v-if="step === 1">
                     <div class="grid gap-2">
                         <Label for="first_name">First name</Label>
-                        <Input id="first_name" type="text" required autofocus :tabindex="1" autocomplete="given-name" v-model="form.first_name" placeholder="First name" />
+                        <Input
+                            id="first_name"
+                            type="text"
+                            required
+                            autofocus
+                            :tabindex="1"
+                            autocomplete="given-name"
+                            v-model="form.first_name"
+                            placeholder="First name"
+                        />
                         <InputError :message="form.errors.first_name" />
                     </div>
                     <div class="grid gap-2">
                         <Label for="last_name">Last name</Label>
-                        <Input id="last_name" type="text" required :tabindex="2" autocomplete="family-name" v-model="form.last_name" placeholder="Last name" />
+                        <Input
+                            id="last_name"
+                            type="text"
+                            required
+                            :tabindex="2"
+                            autocomplete="family-name"
+                            v-model="form.last_name"
+                            placeholder="Last name"
+                        />
                         <InputError :message="form.errors.last_name" />
                     </div>
                     <div class="grid gap-2">
@@ -82,7 +99,15 @@ const submit = () => {
                     </div>
                     <div class="grid gap-2">
                         <Label for="email">Email address</Label>
-                        <Input id="email" type="email" required :tabindex="4" autocomplete="email" v-model="form.email" placeholder="email@example.com" />
+                        <Input
+                            id="email"
+                            type="email"
+                            required
+                            :tabindex="4"
+                            autocomplete="email"
+                            v-model="form.email"
+                            placeholder="email@example.com"
+                        />
                         <InputError :message="form.errors.email" />
                     </div>
                     <div class="grid gap-2">
@@ -92,12 +117,28 @@ const submit = () => {
                     </div>
                     <div class="grid gap-2">
                         <Label for="password">Password</Label>
-                        <Input id="password" type="password" required :tabindex="6" autocomplete="new-password" v-model="form.password" placeholder="Password" />
+                        <Input
+                            id="password"
+                            type="password"
+                            required
+                            :tabindex="6"
+                            autocomplete="new-password"
+                            v-model="form.password"
+                            placeholder="Password"
+                        />
                         <InputError :message="form.errors.password" />
                     </div>
                     <div class="grid gap-2">
                         <Label for="password_confirmation">Confirm password</Label>
-                        <Input id="password_confirmation" type="password" required :tabindex="7" autocomplete="new-password" v-model="form.password_confirmation" placeholder="Confirm password" />
+                        <Input
+                            id="password_confirmation"
+                            type="password"
+                            required
+                            :tabindex="7"
+                            autocomplete="new-password"
+                            v-model="form.password_confirmation"
+                            placeholder="Confirm password"
+                        />
                         <InputError :message="form.errors.password_confirmation" />
                     </div>
                 </template>
@@ -130,7 +171,7 @@ const submit = () => {
                         <Input id="address_line2" type="text" :tabindex="4" v-model="form.address_line2" />
                         <InputError :message="form.errors.address_line2" />
                     </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    <div class="grid grid-cols-1 gap-2 sm:grid-cols-3">
                         <div class="grid gap-2">
                             <Label for="city">City</Label>
                             <Input id="city" type="text" :tabindex="5" v-model="form.city" />

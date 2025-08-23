@@ -5,7 +5,7 @@ import NavUser from '@/components/NavUser.vue';
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar';
 import { type NavItem } from '@/types';
 import { Link } from '@inertiajs/vue3';
-import { UsersIcon, LayoutGrid, Settings2Icon, FileTextIcon, FolderKanban, Image as ImageIcon, Share2 } from 'lucide-vue-next';
+import { FileTextIcon, FolderKanban, Image as ImageIcon, LayoutGrid, Settings2Icon, Share2, UsersIcon } from 'lucide-vue-next';
 import AppLogo from './AppLogo.vue';
 
 const mainNavItems: NavItem[] = [
@@ -54,13 +54,16 @@ const footerNavItems: NavItem[] = [];
     <Sidebar
         collapsible="icon"
         variant="inset"
-        class="admin-sidebar sidebar rounded-2xl shadow-xl/20 ring-1 ring-sidebar-border/60 backdrop-blur supports-[backdrop-filter]:bg-sidebar/95 bg-sidebar/95"
+        class="admin-sidebar sidebar rounded-2xl bg-sidebar/95 shadow-xl/20 ring-1 ring-sidebar-border/60 backdrop-blur supports-[backdrop-filter]:bg-sidebar/95"
     >
         <SidebarHeader class="px-3 pt-3">
             <SidebarMenu>
                 <SidebarMenuItem>
                     <SidebarMenuButton size="lg" as-child class="w-full">
-                        <Link :href="route('admin.dashboard')" class="flex items-center gap-2 rounded-xl bg-secondary/40 hover:bg-secondary/60 px-3 py-2 transition">
+                        <Link
+                            :href="route('admin.dashboard')"
+                            class="flex items-center gap-2 rounded-xl bg-secondary/40 px-3 py-2 transition hover:bg-secondary/60"
+                        >
                             <AppLogo />
                         </Link>
                     </SidebarMenuButton>
@@ -74,7 +77,7 @@ const footerNavItems: NavItem[] = [];
 
         <div class="mx-3 my-2 h-px bg-sidebar-border/60"></div>
 
-        <SidebarFooter class="px-3 pb-3 pt-2 border-t border-sidebar-border/60">
+        <SidebarFooter class="border-t border-sidebar-border/60 px-3 pt-2 pb-3">
             <NavFooter :items="footerNavItems" />
             <div class="mt-2 flex justify-between">
                 <NavUser />
@@ -90,13 +93,11 @@ const footerNavItems: NavItem[] = [];
 
 /* Dark, elegant sidebar look and feel for links and groups */
 .admin-sidebar :deep(a) {
-    @apply text-sidebar-foreground opacity-80 hover:opacity-100
-    flex items-center gap-3 rounded-xl px-3 py-2 transition-colors
-    hover:bg-sidebar-accent/60;
+    @apply flex items-center gap-3 rounded-xl px-3 py-2 text-sidebar-foreground opacity-80 transition-colors hover:bg-sidebar-accent/60 hover:opacity-100;
 }
 
 /* Active route emphasis (Ziggy/Router often sets aria-current="page") */
-.admin-sidebar :deep(a[aria-current="page"]),
+.admin-sidebar :deep(a[aria-current='page']),
 .admin-sidebar :deep(a.router-link-active) {
     @apply bg-sidebar-accent text-sidebar-foreground ring-1 ring-sidebar-ring;
 }
@@ -106,24 +107,23 @@ const footerNavItems: NavItem[] = [];
     @apply text-sidebar-foreground opacity-70;
 }
 .admin-sidebar :deep(a:hover svg),
-.admin-sidebar :deep(a[aria-current="page"] svg) {
+.admin-sidebar :deep(a[aria-current='page'] svg) {
     @apply text-sidebar-foreground opacity-100;
 }
 
 /* Group headers or section labels if present inside NavMain */
 .admin-sidebar :deep(.group-label) {
-    @apply text-muted-foreground/70 uppercase tracking-wide text-[10px] px-3 mt-2 mb-1;
+    @apply mt-2 mb-1 px-3 text-[10px] tracking-wide text-muted-foreground/70 uppercase;
 }
 
 /* Compact children indentation look */
 .admin-sidebar :deep(.nav-children),
 .admin-sidebar :deep(ul ul) {
-    @apply pl-2 border-l border-sidebar-border/60 ml-2;
+    @apply ml-2 border-l border-sidebar-border/60 pl-2;
 }
 
 /* Improve focus states for keyboard nav */
 .admin-sidebar :deep(a:focus-visible) {
-    @apply outline-none ring-2 ring-sidebar-ring/60;
+    @apply ring-2 ring-sidebar-ring/60 outline-none;
 }
 </style>
-

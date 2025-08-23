@@ -4,5 +4,5 @@ import { router } from '@inertiajs/vue3';
 router.visit('/profile', { replace: true });
 </script>
 <template>
-  <div />
+    <div />
 </template>

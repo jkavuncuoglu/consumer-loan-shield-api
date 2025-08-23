@@ -45,14 +45,14 @@ const submit = async () => {
             headers: {
                 'Content-Type': 'application/json',
                 'X-CSRF-TOKEN': csrf,
-                'Accept': 'application/json'
+                Accept: 'application/json',
             },
             body: JSON.stringify({
                 email: email.value,
                 source: 'coming_soon',
-                captcha_token: captchaToken
+                captcha_token: captchaToken,
             }),
-            credentials: 'same-origin'
+            credentials: 'same-origin',
         });
 
         if (!res.ok) {
@@ -73,68 +73,82 @@ const submit = async () => {
     <div class="mx-auto flex min-h-dvh max-w-4xl items-center justify-center px-6">
         <div class="w-full text-center">
             <div class="mx-auto mb-8 flex items-center justify-center">
-                <a href="/" class="inline-flex items-center gap-2 rounded-xl bg-secondary/60 px-3 py-2 text-sm font-medium text-foreground/80 ring-1 ring-border transition hover:bg-secondary hover:text-foreground">
-          <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
-            <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8">
-              <path d="M12 3l7 3v5c0 5-3.5 9-7 10-3.5-1-7-5-7-10V6l7-3z" />
-            </svg>
-          </span>
+                <a
+                    href="/"
+                    class="inline-flex items-center gap-2 rounded-xl bg-secondary/60 px-3 py-2 text-sm font-medium text-foreground/80 ring-1 ring-border transition hover:bg-secondary hover:text-foreground"
+                >
+                    <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                        <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8">
+                            <path d="M12 3l7 3v5c0 5-3.5 9-7 10-3.5-1-7-5-7-10V6l7-3z" />
+                        </svg>
+                    </span>
                     <span class="text-sm font-semibold">Consumer Loan Shield</span>
                 </a>
             </div>
 
             <!-- Hero section -->
-            <div class="rounded-2xl shadow-lg p-8 md:p-12 bg-white dark:bg-gray-900">
-                <p class="text-xs font-medium uppercase tracking-wider text-muted-foreground">We’re getting ready</p>
-                <h1 class="mt-2 text-3xl md:text-5xl font-semibold text-gray-900 dark:text-gray-100">Coming Soon</h1>
+            <div class="rounded-2xl bg-white p-8 shadow-lg md:p-12 dark:bg-gray-900">
+                <p class="text-xs font-medium tracking-wider text-muted-foreground uppercase">We’re getting ready</p>
+                <h1 class="mt-2 text-3xl font-semibold text-gray-900 md:text-5xl dark:text-gray-100">Coming Soon</h1>
                 <p class="mt-3 text-[15px] leading-relaxed text-muted-foreground">
-                    Consumer Loan Shield is your upcoming one-stop platform for smarter, safer borrowing decisions.
-                    We’ll help you analyze loans, avoid hidden costs, and confidently choose financing that protects your future.
-                    Join the waitlist and be the first to access tools and insights when we launch.
+                    Consumer Loan Shield is your upcoming one-stop platform for smarter, safer borrowing decisions. We’ll help you analyze loans,
+                    avoid hidden costs, and confidently choose financing that protects your future. Join the waitlist and be the first to access tools
+                    and insights when we launch.
                 </p>
             </div>
 
             <!-- Extra context -->
-            <div class="mt-12 grid gap-8 md:grid-cols-3 text-left">
-                <div class="rounded-xl bg-white dark:bg-gray-800 p-6 shadow">
-                    <h3 class="text-lg font-semibold mb-2 text-gray-900 dark:text-gray-100">Loan Analyzer Tools</h3>
+            <div class="mt-12 grid gap-8 text-left md:grid-cols-3">
+                <div class="rounded-xl bg-white p-6 shadow dark:bg-gray-800">
+                    <h3 class="mb-2 text-lg font-semibold text-gray-900 dark:text-gray-100">Loan Analyzer Tools</h3>
                     <p class="text-sm text-muted-foreground">
                         Compare different loan options side-by-side, calculate total repayment costs, and uncover hidden fees before signing.
                     </p>
                 </div>
-                <div class="rounded-xl bg-white dark:bg-gray-800 p-6 shadow">
-                    <h3 class="text-lg font-semibold mb-2 text-gray-900 dark:text-gray-100">Educational Blog</h3>
+                <div class="rounded-xl bg-white p-6 shadow dark:bg-gray-800">
+                    <h3 class="mb-2 text-lg font-semibold text-gray-900 dark:text-gray-100">Educational Blog</h3>
                     <p class="text-sm text-muted-foreground">
                         Access clear, practical articles about borrowing, credit, debt management, and financial protection — updated regularly.
                     </p>
                 </div>
-                <div class="rounded-xl bg-white dark:bg-gray-800 p-6 shadow">
-                    <h3 class="text-lg font-semibold mb-2 text-gray-900 dark:text-gray-100">Early Access Updates</h3>
+                <div class="rounded-xl bg-white p-6 shadow dark:bg-gray-800">
+                    <h3 class="mb-2 text-lg font-semibold text-gray-900 dark:text-gray-100">Early Access Updates</h3>
                     <p class="text-sm text-muted-foreground">
                         Be the first to know about new features, beta releases, and financial resources tailored to smarter loan decisions.
                     </p>
                 </div>
                 <!-- AI Feature Teaser Card -->
             </div>
-            <div class="mt-12 grid gap-8 md:grid-cols-12 text-left">
-                <div class="rounded-xl border bg-card p-6 text-card-foreground shadow-sm w-full md:col-span-12">
-                    <h3 class="text-lg font-semibold">AI-Powered Insights <span class="ml-2 inline-block rounded bg-emerald-100 px-2 py-0.5 text-xs font-medium text-emerald-800">Coming Soon</span></h3>
+            <div class="mt-12 grid gap-8 text-left md:grid-cols-12">
+                <div class="w-full rounded-xl border bg-card p-6 text-card-foreground shadow-sm md:col-span-12">
+                    <h3 class="text-lg font-semibold">
+                        AI-Powered Insights
+                        <span class="ml-2 inline-block rounded bg-emerald-100 px-2 py-0.5 text-xs font-medium text-emerald-800">Coming Soon</span>
+                    </h3>
                     <p class="mt-2 text-sm text-muted-foreground">
-                        Our upcoming AI assistant will analyze your loan documents and financial
-                        situation, offering tailored insights, risk flags, and personalized
-                        recommendations — helping you make smarter decisions with confidence.
+                        Our upcoming AI assistant will analyze your loan documents and financial situation, offering tailored insights, risk flags,
+                        and personalized recommendations — helping you make smarter decisions with confidence.
                     </p>
                 </div>
             </div>
-            <div class="mt-12 rounded-2xl border bg-white dark:bg-gray-900 shadow-lg p-8 md:p-10 mx-auto">
+            <div class="mx-auto mt-12 rounded-2xl border bg-white p-8 shadow-lg md:p-10 dark:bg-gray-900">
                 <h2 class="text-xl font-semibold dark:text-white">Join the Waitlist</h2>
-                <p class="mt-2 text-sm text-muted-foreground">
-                    Be the first to know when we launch and get early access to our loan tools.
-                </p>
+                <p class="mt-2 text-sm text-muted-foreground">Be the first to know when we launch and get early access to our loan tools.</p>
 
-                <div class="mt-6 flex flex-col sm:flex-row items-center justify-center gap-3 ">
-                    <input v-model="email" type="email" placeholder="you@example.com" class="input input-bordered w-full sm:w-72 dark:bg-gray-800 dark:text-white dark:border-gray-700 dark:placeholder:text-gray-400 py-2 px-4 rounded-xl" :class="{ 'border-red-500': status === 'error' }" @keydown.enter="submit" />
-                    <button class="bg-emerald-600 hover:bg-emerald-700 text-white dark:bg-emerald-500 dark:hover:bg-emerald-600 rounded-xl px-4 py-2 text-sm font-medium shadow transition disabled:opacity-60" :disabled="status === 'loading'" @click="submit">
+                <div class="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row">
+                    <input
+                        v-model="email"
+                        type="email"
+                        placeholder="you@example.com"
+                        class="input input-bordered w-full rounded-xl px-4 py-2 sm:w-72 dark:border-gray-700 dark:bg-gray-800 dark:text-white dark:placeholder:text-gray-400"
+                        :class="{ 'border-red-500': status === 'error' }"
+                        @keydown.enter="submit"
+                    />
+                    <button
+                        class="rounded-xl bg-emerald-600 px-4 py-2 text-sm font-medium text-white shadow transition hover:bg-emerald-700 disabled:opacity-60 dark:bg-emerald-500 dark:hover:bg-emerald-600"
+                        :disabled="status === 'loading'"
+                        @click="submit"
+                    >
                         <span v-if="status !== 'loading'">Notify me</span>
                         <span v-else>Submitting…</span>
                     </button>
@@ -144,7 +158,7 @@ const submit = async () => {
                 <p v-if="status === 'error'" class="mt-4 text-red-600">{{ errorMsg }}</p>
             </div>
 
-             <p class="mt-10 text-xs text-muted-foreground">
+            <p class="mt-10 text-xs text-muted-foreground">
                 Follow us for updates and early access. Together, we’ll make borrowing safer, clearer, and fairer.
             </p>
         </div>

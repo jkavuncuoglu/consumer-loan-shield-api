@@ -1,15 +1,15 @@
 <script setup lang="ts">
+import ImagePreviewCard from '@/components/admin/ImagePreviewCard.vue';
 import AdminLayout from '@/layouts/AdminLayout.vue';
-import { Link, useForm, router } from '@inertiajs/vue3';
-import { ref, onMounted, onBeforeUnmount, watch, computed, nextTick } from 'vue';
-import MarkdownIt from 'markdown-it';
+import { titleCase } from '@/utils/string';
+import { Link, router, useForm } from '@inertiajs/vue3';
 import EasyMDE from 'easymde';
 import 'easymde/dist/easymde.min.css';
 import { createIcons, icons } from 'lucide';
-import { Maximize2, Minimize2, XCircle, Save as SaveIcon, PlusSquare, MinusSquare, X as XIcon } from 'lucide-vue-next';
+import { Maximize2, Minimize2, MinusSquare, PlusSquare, Save as SaveIcon, XCircle, X as XIcon } from 'lucide-vue-next';
+import MarkdownIt from 'markdown-it';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import SeoPanel from './SeoPanel.vue';
-import ImagePreviewCard from '@/components/admin/ImagePreviewCard.vue';
-import { titleCase } from '@/utils/string';
 
 const props = defineProps<{
     post: any | null;
@@ -125,7 +125,7 @@ async function restoreSelectedRevision() {
         headers: {
             'X-Requested-With': 'XMLHttpRequest',
             ...(token ? { 'X-CSRF-TOKEN': token } : {}),
-            'Accept': 'application/json',
+            Accept: 'application/json',
         },
         credentials: 'same-origin',
     });
@@ -305,7 +305,10 @@ function extractAllImageUrlsFromContent(mdText: string): string[] {
 function refreshAllContentImages() {
     allContentImages.value = extractAllImageUrlsFromContent(form.content || '');
 }
-watch(() => form.content, () => refreshAllContentImages());
+watch(
+    () => form.content,
+    () => refreshAllContentImages(),
+);
 onMounted(() => refreshAllContentImages());
 
 // --- Import any pasted/typed image URLs into media library ---
@@ -334,21 +337,25 @@ async function ensureInLibrary(url: string | null | undefined) {
 }
 
 // Watch individual image fields for auto-import
-watch(() => form.primary_image, (v) => ensureInLibrary(v));
-watch(() => form.og_image_url, (v) => ensureInLibrary(v));
-watch(() => form.twitter_image_url, (v) => ensureInLibrary(v));
+watch(
+    () => form.primary_image,
+    (v) => ensureInLibrary(v),
+);
+watch(
+    () => form.og_image_url,
+    (v) => ensureInLibrary(v),
+);
+watch(
+    () => form.twitter_image_url,
+    (v) => ensureInLibrary(v),
+);
 
 function openImagePicker(target: 'primary' | 'og' | 'twitter') {
     imagePickerTarget.value = target;
     pickerPage.value = 1;
 
     // Ensure current selection appears in list
-    const current =
-        target === 'primary'
-            ? form.primary_image
-            : target === 'og'
-            ? form.og_image_url
-            : form.twitter_image_url;
+    const current = target === 'primary' ? form.primary_image : target === 'og' ? form.og_image_url : form.twitter_image_url;
 
     const base = extractAllImageUrlsFromContent(form.content || '');
     const list = current && current.length ? [current, ...base] : base.slice();
@@ -498,7 +505,52 @@ function extractFirstImageUrl(md: string): string | null {
 
 // SEO helpers: keywords and meta title normalization
 const STOP_WORDS = new Set([
-    'a','an','and','are','as','at','be','but','by','for','if','in','into','is','it','no','not','of','on','or','s','such','t','that','the','their','then','there','these','they','this','to','was','will','with','your','our','from','you','we','us','how','what','why','when','where'
+    'a',
+    'an',
+    'and',
+    'are',
+    'as',
+    'at',
+    'be',
+    'but',
+    'by',
+    'for',
+    'if',
+    'in',
+    'into',
+    'is',
+    'it',
+    'no',
+    'not',
+    'of',
+    'on',
+    'or',
+    's',
+    'such',
+    't',
+    'that',
+    'the',
+    'their',
+    'then',
+    'there',
+    'these',
+    'they',
+    'this',
+    'to',
+    'was',
+    'will',
+    'with',
+    'your',
+    'our',
+    'from',
+    'you',
+    'we',
+    'us',
+    'how',
+    'what',
+    'why',
+    'when',
+    'where',
 ]);
 
 function deriveKeywordsFromTitle(title: string): string {
@@ -602,9 +654,7 @@ function buildPathStyleSlug(title: string): string {
 function buildCanonical(slug: string): string {
     const origin = window.location.origin.replace(/\/$/, '');
     // If slug already contains '/', treat it as a full path
-    const path = slug.includes('/')
-        ? slug
-        : [...categoryPathSegments((form.category_id as any) ?? null), slug].filter(Boolean).join('/');
+    const path = slug.includes('/') ? slug : [...categoryPathSegments((form.category_id as any) ?? null), slug].filter(Boolean).join('/');
 
     return `${origin}/blog/${path}`;
 }
@@ -1015,7 +1065,8 @@ function submitForm() {
             <div class="flex items-center justify-between gap-3">
                 <h1 class="text-xl font-semibold">
                     <span v-if="props.post">
-                        Edit Post <span class="ml-2 text-sm font-normal text-zinc-500">({{ titleCase((props.post?.status ?? form.status ?? 'draft')) }})</span>
+                        Edit Post
+                        <span class="ml-2 text-sm font-normal text-zinc-500">({{ titleCase(props.post?.status ?? form.status ?? 'draft') }})</span>
                     </span>
                     <span v-else>New Post</span>
                 </h1>
@@ -1054,7 +1105,11 @@ function submitForm() {
                     <button
                         type="button"
                         class="border-b-2 px-2 py-2 text-sm"
-                        :class="activeTab === 'edit' ? 'border-primary text-primary' : 'border-transparent text-zinc-500 hover:text-zinc-700 dark:text-zinc-400 dark:hover:text-zinc-200'"
+                        :class="
+                            activeTab === 'edit'
+                                ? 'border-primary text-primary'
+                                : 'border-transparent text-zinc-500 hover:text-zinc-700 dark:text-zinc-400 dark:hover:text-zinc-200'
+                        "
                         @click="activeTab = 'edit'"
                     >
                         Edit Post
@@ -1062,7 +1117,11 @@ function submitForm() {
                     <button
                         type="button"
                         class="border-b-2 px-2 py-2 text-sm"
-                        :class="activeTab === 'revisions' ? 'border-primary text-primary' : 'border-transparent text-zinc-500 hover:text-zinc-700 dark:text-zinc-400 dark:hover:text-zinc-200'"
+                        :class="
+                            activeTab === 'revisions'
+                                ? 'border-primary text-primary'
+                                : 'border-transparent text-zinc-500 hover:text-zinc-700 dark:text-zinc-400 dark:hover:text-zinc-200'
+                        "
                         @click="activeTab = 'revisions'"
                     >
                         Revisions
@@ -1092,7 +1151,10 @@ function submitForm() {
                             <label class="mb-1 block text-sm font-medium text-zinc-800 dark:text-zinc-200">Slug</label>
                             <input
                                 v-model="form.slug"
-                                @input="userEditedSlug = true; (form as any).userEditedSlug = true"
+                                @input="
+                                    userEditedSlug = true;
+                                    (form as any).userEditedSlug = true;
+                                "
                                 type="text"
                                 placeholder="Slug (optional)"
                                 class="w-full rounded-md border border-zinc-300 bg-white p-2 text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-400 focus:ring-2 focus:ring-zinc-500/30 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:placeholder:text-zinc-500"
@@ -1107,7 +1169,6 @@ function submitForm() {
                                 sidebarOpen ? 'min-h-[48vh]' : 'min-h-[75vh]',
                             ]"
                         />
-
 
                         <!-- SEO Basics (moved below Slug) -->
                         <div class="rounded-lg border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-950">
@@ -1127,7 +1188,10 @@ function submitForm() {
                                     <label class="text-sm font-medium text-zinc-800 dark:text-zinc-200">Canonical URL</label>
                                     <input
                                         v-model="form.canonical_url"
-                                        @input="userEditedCanonical = true; (form as any).userEditedCanonical = true"
+                                        @input="
+                                            userEditedCanonical = true;
+                                            (form as any).userEditedCanonical = true;
+                                        "
                                         type="url"
                                         placeholder="https://example.com/your-post"
                                         class="rounded-md border border-zinc-300 bg-white p-2 text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-400 focus:ring-2 focus:ring-zinc-500/30 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:placeholder:text-zinc-500"
@@ -1146,9 +1210,20 @@ function submitForm() {
                                         placeholder="SEO title shown in SERPs (aim for 30–60 characters)."
                                         class="rounded-md border border-zinc-300 bg-white p-2 text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-400 focus:ring-2 focus:ring-zinc-500/30 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:placeholder:text-zinc-500"
                                     />
-                                    <div class="flex justify-between text-xs" :class="metaTitleStatus === 'good' ? 'text-zinc-500 dark:text-zinc-400' : 'text-amber-600'">
+                                    <div
+                                        class="flex justify-between text-xs"
+                                        :class="metaTitleStatus === 'good' ? 'text-zinc-500 dark:text-zinc-400' : 'text-amber-600'"
+                                    >
                                         <span>
-                                            {{ metaTitleStatus === 'empty' ? 'Provide a clear, unique title.' : metaTitleStatus === 'short' ? 'Title may be too short.' : metaTitleStatus === 'long' ? 'Title may be truncated in search results.' : 'Looks good.' }}
+                                            {{
+                                                metaTitleStatus === 'empty'
+                                                    ? 'Provide a clear, unique title.'
+                                                    : metaTitleStatus === 'short'
+                                                      ? 'Title may be too short.'
+                                                      : metaTitleStatus === 'long'
+                                                        ? 'Title may be truncated in search results.'
+                                                        : 'Looks good.'
+                                            }}
                                         </span>
                                         <span>{{ metaTitleLen }}/60</span>
                                     </div>
@@ -1166,9 +1241,18 @@ function submitForm() {
                                         placeholder="Comma-separated keywords (1–10)."
                                         class="rounded-md border border-zinc-300 bg-white p-2 text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-400 focus:ring-2 focus:ring-zinc-500/30 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:placeholder:text-zinc-500"
                                     />
-                                    <div class="flex justify-between text-xs" :class="keywordsStatus === 'good' ? 'text-zinc-500 dark:text-zinc-400' : 'text-amber-600'">
+                                    <div
+                                        class="flex justify-between text-xs"
+                                        :class="keywordsStatus === 'good' ? 'text-zinc-500 dark:text-zinc-400' : 'text-amber-600'"
+                                    >
                                         <span>
-                                            {{ keywordsStatus === 'empty' ? 'Add 1–10 relevant keywords separated by commas.' : keywordsStatus === 'too_many' ? 'Limit keywords to 10 for clarity.' : 'Looks good.' }}
+                                            {{
+                                                keywordsStatus === 'empty'
+                                                    ? 'Add 1–10 relevant keywords separated by commas.'
+                                                    : keywordsStatus === 'too_many'
+                                                      ? 'Limit keywords to 10 for clarity.'
+                                                      : 'Looks good.'
+                                            }}
                                         </span>
                                         <span>{{ keywordsCount }} keyword{{ keywordsCount === 1 ? '' : 's' }}</span>
                                     </div>
@@ -1176,7 +1260,7 @@ function submitForm() {
 
                                 <div class="flex flex-col gap-2">
                                     <label class="text-sm font-medium text-zinc-800 dark:text-zinc-200"
-                                    >Meta Description <span class="text-red-600">*</span></label
+                                        >Meta Description <span class="text-red-600">*</span></label
                                     >
                                     <textarea
                                         v-model="form.meta_description"
@@ -1190,7 +1274,7 @@ function submitForm() {
                                         class="flex justify-between text-xs"
                                         :class="(form.meta_description || '').length ? 'text-zinc-500 dark:text-zinc-400' : 'text-red-600'"
                                     >
-                                    <span>{{
+                                        <span>{{
                                             (form.meta_description || '').length ? 'Shown in search snippets.' : 'Meta description is required.'
                                         }}</span>
                                         <span>{{ (form.meta_description || '').length }}/160</span>
@@ -1331,14 +1415,16 @@ function submitForm() {
                             @keydown.space.prevent="openPreview"
                             title="Click to enlarge preview"
                         >
-                            <div class="blog-content preview-scale prose-sm max-h-80 overflow-auto preview-clickable">
-                                <h1 v-if="form.title" class="mb-2 text-2xl font-extrabold leading-tight">
+                            <div class="blog-content preview-scale prose-sm preview-clickable max-h-80 overflow-auto">
+                                <h1 v-if="form.title" class="mb-2 text-2xl leading-tight font-extrabold">
                                     {{ form.title }}
                                 </h1>
                                 <div v-html="previewHtml" />
                             </div>
                             <div class="mt-2 flex items-center justify-end">
-                                <span class="inline-flex items-center gap-1 text-xs text-emerald-600 underline decoration-dotted group-hover:decoration-solid dark:text-emerald-400">
+                                <span
+                                    class="inline-flex items-center gap-1 text-xs text-emerald-600 underline decoration-dotted group-hover:decoration-solid dark:text-emerald-400"
+                                >
                                     Open large preview
                                 </span>
                             </div>
@@ -1346,21 +1432,9 @@ function submitForm() {
                     </div>
 
                     <!-- Image previews -->
-                    <ImagePreviewCard
-                        label="Primary image"
-                        :src="form.primary_image"
-                        @click="openImagePicker('primary')"
-                    />
-                    <ImagePreviewCard
-                        label="Open Graph image"
-                        :src="form.og_image_url"
-                        @click="openImagePicker('og')"
-                    />
-                    <ImagePreviewCard
-                        label="Twitter image"
-                        :src="form.twitter_image_url"
-                        @click="openImagePicker('twitter')"
-                    />
+                    <ImagePreviewCard label="Primary image" :src="form.primary_image" @click="openImagePicker('primary')" />
+                    <ImagePreviewCard label="Open Graph image" :src="form.og_image_url" @click="openImagePicker('og')" />
+                    <ImagePreviewCard label="Twitter image" :src="form.twitter_image_url" @click="openImagePicker('twitter')" />
 
                     <!-- Categories (hierarchical) -->
                     <div class="rounded-lg border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-950">
@@ -1376,11 +1450,7 @@ function submitForm() {
                         </div>
 
                         <div class="mb-3">
-                            <button
-                                type="button"
-                                class="text-xs text-emerald-600 underline dark:text-emerald-400"
-                                @click="form.category_id = null"
-                            >
+                            <button type="button" class="text-xs text-emerald-600 underline dark:text-emerald-400" @click="form.category_id = null">
                                 Clear selection (No category)
                             </button>
                         </div>
@@ -1414,7 +1484,7 @@ function submitForm() {
 
                                 <ul
                                     v-if="(cat.children?.length || 0) > 0 && expanded.has(cat.id)"
-                                    class="ml-6 mt-1 space-y-1 border-l border-zinc-200 pl-3 dark:border-zinc-800"
+                                    class="mt-1 ml-6 space-y-1 border-l border-zinc-200 pl-3 dark:border-zinc-800"
                                 >
                                     <li v-for="sub in cat.children" :key="sub.id" class="flex items-center gap-2">
                                         <span class="inline-block w-4"></span>
@@ -1443,9 +1513,7 @@ function submitForm() {
                     >
                         <div class="w-full max-w-lg rounded-lg border border-zinc-200 bg-white p-4 shadow-lg dark:border-zinc-800 dark:bg-zinc-950">
                             <h3 class="text-base font-semibold text-zinc-900 dark:text-zinc-100">Manage Categories</h3>
-                            <p class="mt-1 text-xs text-zinc-600 dark:text-zinc-400">
-                                Add a new category or subcategory.
-                            </p>
+                            <p class="mt-1 text-xs text-zinc-600 dark:text-zinc-400">Add a new category or subcategory.</p>
 
                             <div class="mt-4 space-y-3">
                                 <div class="flex flex-col gap-1.5">
@@ -1491,18 +1559,18 @@ function submitForm() {
 
                     <!-- Tags -->
                     <div class="rounded-lg border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-950">
-                      <div class="mb-2 flex items-center justify-between">
-                        <h2 class="text-sm font-semibold text-zinc-700 dark:text-zinc-300">Tags</h2>
-                        <button
-                          type="button"
-                          class="inline-flex items-center rounded px-2 py-1 text-zinc-700 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-900"
-                          @click="openStatus = !openStatus"
-                        >
-                          <Minimize2 v-if="openStatus" class="h-4 w-4" />
-                          <Maximize2 v-else class="h-4 w-4" />
-                        </button>
-                      </div>
-                      <div v-show="openStatus" class="grid gap-3">
+                        <div class="mb-2 flex items-center justify-between">
+                            <h2 class="text-sm font-semibold text-zinc-700 dark:text-zinc-300">Tags</h2>
+                            <button
+                                type="button"
+                                class="inline-flex items-center rounded px-2 py-1 text-zinc-700 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-900"
+                                @click="openStatus = !openStatus"
+                            >
+                                <Minimize2 v-if="openStatus" class="h-4 w-4" />
+                                <Maximize2 v-else class="h-4 w-4" />
+                            </button>
+                        </div>
+                        <div v-show="openStatus" class="grid gap-3">
                             <div>
                                 <label class="mb-1 block text-sm font-medium text-zinc-800 dark:text-zinc-200">Tags</label>
                                 <select
@@ -1518,18 +1586,18 @@ function submitForm() {
 
                     <!-- Scheduling -->
                     <div class="rounded-lg border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-950">
-                      <div class="mb-2 flex items-center justify-between">
-                        <h2 class="text-sm font-semibold text-zinc-700 dark:text-zinc-300">Scheduling</h2>
-                        <button
-                          type="button"
-                          class="inline-flex items-center rounded px-2 py-1 text-zinc-700 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-900"
-                          @click="openScheduling = !openScheduling"
-                        >
-                          <Minimize2 v-if="openScheduling" class="h-4 w-4" />
-                          <Maximize2 v-else class="h-4 w-4" />
-                        </button>
-                      </div>
-                      <div v-show="openScheduling" class="grid grid-cols-1 gap-3">
+                        <div class="mb-2 flex items-center justify-between">
+                            <h2 class="text-sm font-semibold text-zinc-700 dark:text-zinc-300">Scheduling</h2>
+                            <button
+                                type="button"
+                                class="inline-flex items-center rounded px-2 py-1 text-zinc-700 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-900"
+                                @click="openScheduling = !openScheduling"
+                            >
+                                <Minimize2 v-if="openScheduling" class="h-4 w-4" />
+                                <Maximize2 v-else class="h-4 w-4" />
+                            </button>
+                        </div>
+                        <div v-show="openScheduling" class="grid grid-cols-1 gap-3">
                             <div>
                                 <label class="mb-1 block text-sm font-medium text-zinc-800 dark:text-zinc-200">Schedule at</label>
                                 <input
@@ -1562,7 +1630,9 @@ function submitForm() {
                 aria-modal="true"
                 @click.self="closeImagePicker"
             >
-                <div class="w-full max-w-5xl overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-2xl dark:border-zinc-800 dark:bg-zinc-950">
+                <div
+                    class="w-full max-w-5xl overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-2xl dark:border-zinc-800 dark:bg-zinc-950"
+                >
                     <div class="flex items-center justify-between border-b border-zinc-200 p-3 dark:border-zinc-800">
                         <div class="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
                             Select {{ imagePickerTarget === 'primary' ? 'Primary' : imagePickerTarget === 'og' ? 'Open Graph' : 'Twitter' }} Image
@@ -1613,10 +1683,7 @@ function submitForm() {
                         >
                             Loading more…
                         </div>
-                        <div
-                            v-else-if="!pickerVisibleImages.length"
-                            class="mt-4 text-center text-xs text-zinc-500 dark:text-zinc-400"
-                        >
+                        <div v-else-if="!pickerVisibleImages.length" class="mt-4 text-center text-xs text-zinc-500 dark:text-zinc-400">
                             No images detected yet. Try uploading one.
                         </div>
                     </div>
@@ -1648,7 +1715,7 @@ function submitForm() {
                     </div>
                     <div class="max-h-[80vh] overflow-auto p-5">
                         <article class="blog-content prose lg:prose-lg dark:prose-invert">
-                            <h1 v-if="form.title" class="mb-3 text-3xl font-extrabold leading-tight">
+                            <h1 v-if="form.title" class="mb-3 text-3xl leading-tight font-extrabold">
                                 {{ form.title }}
                             </h1>
                             <div v-html="previewHtml" />
@@ -1705,7 +1772,7 @@ function submitForm() {
                 <!-- Revision preview -->
                 <div class="rounded-lg border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-950">
                     <article class="blog-content prose dark:prose-invert">
-                        <h1 v-if="selectedRevision?.title" class="mb-3 text-2xl font-extrabold leading-tight">
+                        <h1 v-if="selectedRevision?.title" class="mb-3 text-2xl leading-tight font-extrabold">
                             {{ selectedRevision?.title }}
                         </h1>
                         <div v-html="selectedRevisionHtml" />

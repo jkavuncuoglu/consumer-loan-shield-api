@@ -21,7 +21,7 @@ const props = withDefaults(defineProps<Props>(), {
   </Head>
 
   <PageLayout>
-    <section class="bg-white py-14 text-zinc-800 dark:bg-zinc-950 dark:text-zinc-100 md:py-20">
+    <section class="bg-white py-14 w-full text-zinc-800 dark:bg-zinc-950 dark:text-zinc-100 md:py-20">
       <div class="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
         <h1 class="text-3xl font-bold tracking-tight sm:text-4xl">{{ title }}</h1>
         <p v-if="updatedAt" class="mt-2 text-sm text-zinc-500 dark:text-zinc-400">Last updated: {{ updatedAt }}</p>
@@ -31,7 +31,5 @@ const props = withDefaults(defineProps<Props>(), {
         </div>
       </div>
     </section>
-
-    <FooterSection />
   </PageLayout>
 </template>

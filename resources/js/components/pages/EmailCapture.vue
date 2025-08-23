@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue';
+import antiBot from '@/directives/antiBot';
 
 defineOptions({ name: 'EmailCapture' });
+const vAntiBot = antiBot;
 
 const email = ref<string>('');
 const emailTouched = ref(false);
@@ -26,7 +28,7 @@ const submitEmail = () => {
             Join our newsletter for bite-sized lessons on loans and insurance. Unsubscribe anytime.
           </p>
         </div>
-        <form @submit.prevent="submitEmail" class="rounded-xl bg-white/10 p-2 backdrop-blur md:flex">
+        <form v-anti-bot @submit.prevent="submitEmail" class="rounded-xl bg-white/10 p-2 backdrop-blur md:flex">
           <input
             v-model="email"
             @blur="emailTouched = true"

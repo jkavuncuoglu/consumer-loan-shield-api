@@ -47,4 +47,12 @@ return [
         'secret' => env('MARKETCHECK_API_SECRET'),
         'base_url' => env('MARKETCHECK_API_BASE', 'https://marketcheck-prod.apigee.net/v2'),
     ],
+    'google' => [
+        'analytics' => [
+            'key' => env('GA_MEASUREMENT_ID'),
+        ],
+        'tag_manager' => [
+            'key' => env('GTM_ID'),
+        ]
+    ],
 ];

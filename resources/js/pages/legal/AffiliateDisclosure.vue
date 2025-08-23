@@ -27,7 +27,7 @@ import LegalLayout from '@/layouts/LegalLayout.vue';
 
     <h2 class="text-xl font-semibold">Questions</h2>
     <p>
-      If you have questions about our affiliate relationships, contact support@consumerloanshield.auto.
+        If you have questions about our affiliate relationships, you can <a class="underline" href="/contact-us">click here</a> to contact us.
     </p>
   </LegalLayout>
 </template>

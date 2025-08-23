@@ -2,6 +2,9 @@
 import { Head } from '@inertiajs/vue3';
 import { onMounted, ref } from 'vue';
 import PageLayout from '@/layouts/PageLayout.vue';
+import antiBot from '@/directives/antiBot';
+
+const vAntiBot = antiBot;
 
 type CaptchaConfig = {
   enabled: boolean;
@@ -249,25 +252,6 @@ onMounted(async () => {
         <div class="mt-12 grid gap-10 md:grid-cols-2">
           <!-- Contact details -->
           <div class="space-y-6">
-            <div class="rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-950">
-              <p class="text-sm font-semibold text-zinc-900 dark:text-zinc-100">Email</p>
-              <p class="mt-1 text-zinc-700 dark:text-zinc-300">
-                Reach us at
-                <a href="mailto:support@consumerloanshield.auto" class="text-emerald-600 hover:underline dark:text-emerald-400">
-                  support@consumerloanshield.auto
-                </a>
-              </p>
-            </div>
-
-            <div class="rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-950">
-              <p class="text-sm font-semibold text-zinc-900 dark:text-zinc-100">Partnerships</p>
-              <p class="mt-1 text-zinc-700 dark:text-zinc-300">
-                Interested in partnering or advertising?
-                <a href="mailto:partners@consumerloanshield.auto" class="text-emerald-600 hover:underline dark:text-emerald-400">
-                  partners@consumerloanshield.auto
-                </a>
-              </p>
-            </div>
 
             <ul class="space-y-3 text-sm text-zinc-600 dark:text-zinc-400">
               <li class="flex items-center gap-2">
@@ -284,7 +268,7 @@ onMounted(async () => {
 
           <!-- Contact form -->
           <div class="rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-950">
-            <form @submit.prevent="onSubmit" class="space-y-4">
+            <form v-anti-bot @submit.prevent="onSubmit" class="space-y-4">
               <div id="hcaptcha-invisible" class="hidden" aria-hidden="true"></div>
               <input v-if="security.honeypot_enabled" :name="security.honeypot_field || 'company'" v-model="honeypotValue" type="text" class="hidden" tabindex="-1" aria-hidden="true" autocomplete="off" />
               <div v-if="submitted" class="rounded-md border border-emerald-300 bg-emerald-50 p-4 text-emerald-800 dark:border-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-200">

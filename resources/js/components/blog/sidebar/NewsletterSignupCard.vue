@@ -1,5 +1,8 @@
 <script setup lang="ts">
 import { ref } from 'vue';
+import antiBot from '@/directives/antiBot';
+
+const vAntiBot = antiBot;
 
 const name = ref('');
 const email = ref('');
@@ -30,7 +33,7 @@ async function submit() {
     <h3 class="mb-2 text-sm font-medium">Newsletter</h3>
     <p class="mb-3 text-xs text-zinc-600 dark:text-zinc-300">Get top stories and tips in your inbox.</p>
 
-    <form class="space-y-2" @submit.prevent="submit">
+    <form class="space-y-2" v-anti-bot @submit.prevent="submit">
       <input v-model="name" type="text" placeholder="Full name" class="w-full rounded border px-3 py-2" required />
       <input v-model="email" type="email" placeholder="Email address" class="w-full rounded border px-3 py-2" required />
       <label class="flex items-center gap-2 text-xs text-zinc-600">

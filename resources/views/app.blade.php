@@ -101,13 +101,13 @@
         {!! $site->toScript() !!}
 
         <!-- Google Analytics (GA4) -->
-        @if (env('GA_MEASUREMENT_ID'))
-            <script async src="https://www.googletagmanager.com/gtag/js?id={{ env('GA_MEASUREMENT_ID') }}"></script>
+        @if (config('services.google.analytics.key'))
+            <script async src="https://www.googletagmanager.com/gtag/js?id={{ config('services.google.analytics.key') }}"></script>
             <script>
                 window.dataLayer = window.dataLayer || [];
                 function gtag(){dataLayer.push(arguments);}
                 gtag('js', new Date());
-                gtag('config', '{{ env('GA_MEASUREMENT_ID') }}', { 'anonymize_ip': true });
+                gtag('config', '{{ config('services.google.analytics.key') }}', { 'anonymize_ip': true });
             </script>
         @endif
     </head>

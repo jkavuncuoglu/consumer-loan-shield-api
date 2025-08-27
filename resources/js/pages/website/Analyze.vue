@@ -170,7 +170,7 @@ function onSubmit(e: Event) {
     <PageLayout>
         <div class="mx-auto items-center">
             <!-- Hero-like header matching Welcome style -->
-            <section class="relative overflow-hidden bg-[#FDFDFC] dark:bg-[#0a0a0a]">
+            <section v-if="!(currentStep === 2 && analysisTriggered)" class="relative overflow-hidden bg-[#FDFDFC] dark:bg-[#0a0a0a]">
                 <div class="mx-auto grid max-w-7xl grid-cols-1 items-center gap-10 px-4 py-14 md:grid-cols-2 md:py-20 lg:px-8">
                     <div>
                         <h1 class="text-4xl leading-tight font-extrabold text-zinc-900 md:text-5xl dark:text-zinc-50">Analyze your auto loan</h1>
@@ -218,7 +218,7 @@ function onSubmit(e: Event) {
             </section>
 
             <!-- Analyze form section -->
-            <section id="analyze" class="bg-[#F8FAFC] py-14 md:py-20 dark:bg-zinc-900">
+            <section v-if="!(currentStep === 2 && analysisTriggered)" id="analyze" class="bg-[#F8FAFC] py-14 md:py-20 dark:bg-zinc-900">
                 <div class="mx-auto max-w-7xl px-4 lg:px-8">
                     <div class="mb-8">
                         <h2 class="text-2xl font-bold text-zinc-900 md:text-3xl dark:text-white">Vehicle and Loan Details</h2>
@@ -429,20 +429,6 @@ function onSubmit(e: Event) {
                         </template>
                     </form>
 
-                    <!-- Analysis Results -->
-                    <AnalyzeResults
-                        v-if="currentStep === 2 && analysisTriggered && loanAmount && apr && loanTerm"
-                        class="mt-6"
-                        :snapshot="valueSnapshot"
-                        :condition="condition"
-                        :loan-amount="loanAmount"
-                        :down-payment="downPayment"
-                        :trade-in-or-negative="tradeInOrNegative"
-                        :apr="apr"
-                        :loan-term="loanTerm"
-                        :yearly-miles="yearlyMiles"
-                        :mileage="mileage"
-                    />
 
                     <!-- Terms and Conditions Modal -->
                     <div v-if="showTermsModal" class="fixed inset-0 z-50 flex items-center justify-center p-4">
@@ -487,6 +473,26 @@ function onSubmit(e: Event) {
                             </div>
                         </div>
                     </div>
+                </div>
+            </section>
+
+            <!-- Analysis Results -->
+            <section v-if="currentStep === 2 && analysisTriggered" class="bg-[#F8FAFC] py-6 md:py-10 dark:bg-zinc-900">
+                <div class="mx-auto max-w-7xl px-4 lg:px-8">
+                    <AnalyzeResults
+                        v-if="loanAmount && apr && loanTerm"
+                        class="mt-6"
+                        :snapshot="valueSnapshot"
+                        :condition="condition"
+                        :loan-amount="loanAmount"
+                        :down-payment="downPayment"
+                        :trade-in-or-negative="tradeInOrNegative"
+                        :apr="apr"
+                        :loan-term="loanTerm"
+                        :yearly-miles="yearlyMiles"
+                        :mileage="mileage"
+                        @reset="analysisTriggered = false; currentStep = 1"
+                    />
                 </div>
             </section>
         </div>

@@ -138,6 +138,10 @@ const chartEl = ref<HTMLDivElement | null>(null);
 const printRoot = ref<HTMLDivElement | null>(null);
 let chart: echarts.ECharts | null = null;
 
+// Local popups for Terms and Disclaimer within results
+const showTermsModal = ref(false);
+const showDisclaimerModal = ref(false);
+
 function printPage() {
   const root = printRoot.value as HTMLElement | null;
   if (!root) { window.print(); return; }
@@ -337,7 +341,7 @@ onBeforeUnmount(() => {
       <h3 class="text-lg font-semibold text-zinc-900 dark:text-zinc-100">Loan vs Vehicle Value Projection</h3>
       <div class="flex items-center gap-3">
         <div class="text-xs text-zinc-500 dark:text-zinc-400">Term: {{ n }} mo • APR: {{ (asNumber(apr) || 0).toFixed(2) }}%</div>
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-2 no-print">
           <button @click="printPage" type="button" class="inline-flex items-center rounded-md border border-zinc-300 bg-white px-2.5 py-1.5 text-xs font-medium text-zinc-700 shadow-sm hover:bg-zinc-50 focus:outline-none focus:ring-2 focus:ring-emerald-400 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200">
             <svg viewBox="0 0 24 24" class="mr-1.5 h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 9V4h12v5M6 14H4a2 2 0 01-2-2v-1a2 2 0 012-2h16a2 2 0 012 2v1a2 2 0 01-2 2h-2M7 14h10v6H7z"/></svg>
             Print
@@ -422,6 +426,58 @@ onBeforeUnmount(() => {
         </table>
       </div>
     </details>
+
+    <!-- Legal and actions row -->
+    <div class="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between no-print">
+      <div class="text-xs text-zinc-600 dark:text-zinc-400">
+        Terms and Conditions apply. <button type="button" class="underline decoration-emerald-500 hover:text-emerald-700 dark:hover:text-emerald-300" @click="showTermsModal = true">Read</button>
+        • Legal Disclaimer: <button type="button" class="underline decoration-emerald-500 hover:text-emerald-700 dark:hover:text-emerald-300" @click="showDisclaimerModal = true">View</button>
+      </div>
+      <div class="flex items-center gap-2">
+        <button type="button" @click="emit('reset')" class="inline-flex items-center rounded-md border border-zinc-300 bg-white px-4 py-2 text-sm font-medium text-zinc-800 shadow-sm hover:bg-zinc-50 focus:outline-none focus:ring-2 focus:ring-emerald-400 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100">Calculate another loan</button>
+      </div>
+    </div>
+
+    <!-- Terms Modal -->
+    <div v-if="showTermsModal" class="fixed inset-0 z-50 flex items-center justify-center p-4">
+      <div class="absolute inset-0 bg-black/50" @click="showTermsModal = false" aria-hidden="true"></div>
+      <div role="dialog" aria-modal="true" aria-label="Terms and Conditions" class="relative z-10 w-full max-w-2xl overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-2xl dark:border-zinc-800 dark:bg-zinc-900">
+        <div class="flex items-center justify-between border-b border-zinc-200 p-4 dark:border-zinc-800">
+          <h3 class="text-lg font-semibold text-zinc-900 dark:text-zinc-100">Terms and Conditions</h3>
+          <button @click="showTermsModal = false" class="rounded p-1 text-zinc-500 hover:bg-zinc-100 hover:text-zinc-700 dark:hover:bg-zinc-800" aria-label="Close">
+            <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M6 18L18 6"/></svg>
+          </button>
+        </div>
+        <div class="max-h-[70vh] space-y-3 overflow-y-auto p-4 text-sm text-zinc-700 dark:text-zinc-300">
+          <p>These Terms and Conditions govern your use of the Loan Shield Car Analyzer. Estimates are for informational purposes only and do not constitute financial advice.</p>
+          <p>Values are based on aggregated market data and may not reflect the exact price offered by sellers or lenders. Verify all information before entering any agreement.</p>
+        </div>
+        <div class="flex items-center justify-end gap-2 border-t border-zinc-200 p-4 dark:border-zinc-800">
+          <button @click="showTermsModal = false" class="rounded-md bg-emerald-600 px-4 py-2 text-white hover:bg-emerald-700">I understand</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Disclaimer Modal -->
+    <div v-if="showDisclaimerModal" class="fixed inset-0 z-50 flex items-center justify-center p-4">
+      <div class="absolute inset-0 bg-black/50" @click="showDisclaimerModal = false" aria-hidden="true"></div>
+      <div role="dialog" aria-modal="true" aria-label="Legal Disclaimer" class="relative z-10 w-full max-w-2xl overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-2xl dark:border-zinc-800 dark:bg-zinc-900">
+        <div class="flex items-center justify-between border-b border-zinc-200 p-4 dark:border-zinc-800">
+          <h3 class="text-lg font-semibold text-zinc-900 dark:text-zinc-100">Legal Disclaimer</h3>
+          <button @click="showDisclaimerModal = false" class="rounded p-1 text-zinc-500 hover:bg-zinc-100 hover:text-zinc-700 dark:hover:bg-zinc-800" aria-label="Close">
+            <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M6 18L18 6"/></svg>
+          </button>
+        </div>
+        <div class="max-h-[70vh] space-y-3 overflow-y-auto p-4 text-sm text-zinc-700 dark:text-zinc-300">
+          <p>The information provided is not a commitment to lend or an insurance policy. Calculations may vary; actual terms may differ.</p>
+          <p>Loan Shield is not liable for decisions made based on this information. Use at your own risk.</p>
+        </div>
+        <div class="flex items-center justify-end gap-2 border-t border-zinc-200 p-4 dark:border-zinc-800">
+          <button @click="showDisclaimerModal = false" class="rounded-md bg-emerald-600 px-4 py-2 text-white hover:bg-emerald-700">I understand</button>
+        </div>
+      </div>
+    </div>
+
   </div>
 </template>
 
@@ -434,5 +490,13 @@ onBeforeUnmount(() => {
   body * { visibility: hidden !important; }
   #analyze-results-print, #analyze-results-print * { visibility: visible !important; }
   #analyze-results-print { position: absolute; left: 0; top: 0; width: 100%; }
+  .no-print { display: none !important; }
+  /* Expand amortization in print */
+  #analyze-results-print details { open: open; }
+  #analyze-results-print details > div { max-height: none !important; overflow: visible !important; }
 }
+
+/* PDF mode minimal color normalization to avoid OKLCH issues */
+#analyze-results-print[data-pdf="true"] { color: #111 !important; background: #fff !important; }
+#analyze-results-print[data-pdf="true"] * { color: #111 !important; box-shadow: none !important; }
 </style>

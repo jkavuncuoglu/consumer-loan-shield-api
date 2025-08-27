@@ -17,7 +17,7 @@ import { Head, Link } from '@inertiajs/vue3';
         <Hero
             :title="'Protecting every car buyer from bad loans and hidden costs'"
             cta-text="Start Loan Analyzer"
-            cta-href="/analyze"
+            cta-href="/analyze/car_loan"
             secondary-cta-text="How it works"
             secondary-cta-href="/#how-it-works"
             background="none"
@@ -115,7 +115,7 @@ import { Head, Link } from '@inertiajs/vue3';
                 </div>
                 <div class="mt-8">
                     <Link
-                        href="/analyze"
+                        href="/analyze/car_loan"
                         class="inline-flex items-center gap-2 rounded-md bg-emerald-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm transition hover:bg-emerald-700"
                     >
                         Start analyzing your loan
@@ -168,7 +168,7 @@ import { Head, Link } from '@inertiajs/vue3';
                         <p class="mt-2 text-zinc-700">No credit check. No spam. Just clarity before you buy.</p>
                     </div>
                     <Link
-                        href="/analyze"
+                        href="/analyze/car_loan"
                         class="inline-flex items-center justify-center rounded-md bg-white px-5 py-3 text-sm font-semibold text-emerald-700 shadow-sm hover:bg-zinc-100"
                     >
                         Start free

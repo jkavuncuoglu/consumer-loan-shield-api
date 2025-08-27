@@ -12,6 +12,7 @@ interface Snapshot {
   avg_price_high?: number | null;
   msrp_price?: number | null;
   delta_vs_msrp?: number | null;
+  estimated_value?: number | null;
 }
 
 const props = defineProps<{
@@ -39,9 +40,11 @@ const fmtMiles = (n: number) => `${Math.round(n).toLocaleString()} mi`;
 const principal = computed(() => Math.max(0, asNumber(props.loanAmount) - asNumber(props.downPayment) - asNumber(props.tradeInOrNegative)));
 
 const priceBase = computed<number>(() => {
+  const est = props.snapshot?.estimated_value ?? null;
   const msrp = props.snapshot?.msrp_price ?? null;
   const avg = props.snapshot?.avg_price_average ?? props.snapshot?.avg_price ?? null;
-  // Use MSRP if available; otherwise average sale price; otherwise fallback
+  // Prefer estimated value if available; otherwise MSRP; otherwise average sale price; otherwise fallback
+  if (est) return est;
   if (msrp) return msrp;
   if (avg) return avg;
   // fallback: inferred as loan + down (ignoring trade)
@@ -120,6 +123,19 @@ const endMiles = computed(() => {
   if (rows.length > 0) return rows[rows.length - 1].miles;
   return asNumber(props.mileage);
 });
+
+// Totals and end-of-term summary
+const totalPrincipal = computed(() => principal.value);
+const totalInterest = computed(() => Math.max(0, totalPaid.value - principal.value));
+const lastBalance = computed(() => {
+  const rows = schedule.value;
+  return rows.length > 0 ? rows[rows.length - 1].balance : principal.value;
+});
+const lastValue = computed(() => {
+  const rows = schedule.value;
+  return rows.length > 0 ? rows[rows.length - 1].value : priceBase.value;
+});
+const lastEquity = computed(() => lastValue.value - lastBalance.value);
 
 // Series for charting
 const balanceSeries = computed(() => [principal.value, ...schedule.value.map(r => r.balance)]);
@@ -399,7 +415,7 @@ onBeforeUnmount(() => {
       <summary class="cursor-pointer select-none px-4 py-3 text-sm font-medium text-zinc-800 dark:text-zinc-100">Amortization Schedule</summary>
       <div class="max-h-80 overflow-auto">
         <table class="min-w-full divide-y divide-zinc-200 text-sm dark:divide-zinc-800">
-          <thead class="bg-zinc-50 dark:bg-zinc-800/60">
+          <thead class="sticky top-0 z-10 bg-zinc-50 dark:bg-zinc-800/60">
             <tr>
               <th class="px-4 py-2 text-left font-semibold dark:text-zinc-100">Month</th>
               <th class="px-4 py-2 text-left font-semibold dark:text-zinc-100">Payment</th>
@@ -423,6 +439,18 @@ onBeforeUnmount(() => {
               <td class="px-4 py-2" :class="equityClass(row.value - row.balance)">{{ fmtCurrency(row.value - row.balance) }}</td>
             </tr>
           </tbody>
+          <tfoot class="bg-zinc-100 dark:bg-zinc-800/70">
+            <tr class="font-semibold">
+              <td class="px-4 py-2 text-zinc-700 dark:text-zinc-200">Totals</td>
+              <td class="px-4 py-2 text-zinc-700 dark:text-zinc-200">{{ fmtCurrency(totalPaid) }}</td>
+              <td class="px-4 py-2 text-zinc-700 dark:text-zinc-200">{{ fmtCurrency(totalInterest) }}</td>
+              <td class="px-4 py-2 text-zinc-700 dark:text-zinc-200">{{ fmtCurrency(totalPrincipal) }}</td>
+              <td class="px-4 py-2 text-zinc-700 dark:text-zinc-200">{{ fmtCurrency(lastBalance) }}</td>
+              <td class="px-4 py-2 text-zinc-700 dark:text-zinc-200">{{ fmtCurrency(lastValue) }}</td>
+              <td class="px-4 py-2 text-zinc-700 dark:text-zinc-200">{{ fmtMiles(endMiles) }}</td>
+              <td class="px-4 py-2" :class="equityClass(lastEquity)">{{ fmtCurrency(lastEquity) }}</td>
+            </tr>
+          </tfoot>
         </table>
       </div>
     </details>

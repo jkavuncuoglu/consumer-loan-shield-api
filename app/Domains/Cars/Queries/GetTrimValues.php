@@ -17,6 +17,7 @@ class GetTrimValues
      * - avg_price_high
      * - msrp_price
      * - delta_vs_msrp
+     * - estimated_value        (Car Value = Value_age × MileageFactor)
      */
     public function __invoke(CarTrims $trim): array
     {
@@ -56,6 +57,27 @@ class GetTrimValues
             return $value !== null ? (int) round((float) $value) : null;
         };
 
+        // Estimate Value using simple model: Car Value = Value_age × MileageFactor
+        // - Value_age: prefer market average (avg_price_average), then avg_price, then msrp
+        // - MileageFactor: if both avg_price_lower and avg_price_average exist, use their ratio as a conservative mileage factor; otherwise 1.0
+        $valueAge = $usedAgg?->avg_price_average
+            ?? $usedAgg?->avg_price
+            ?? $msrpPrice
+            ?? null;
+
+        $mileageFactor = 1.0;
+        if (!empty($usedAgg?->avg_price_lower) && !empty($usedAgg?->avg_price_average)) {
+            $avg = (float) $usedAgg->avg_price_average;
+            if ($avg > 0) {
+                $mileageFactor = max(0.0, min(2.0, (float) $usedAgg->avg_price_lower / $avg));
+            }
+        }
+
+        $estimatedValue = null;
+        if ($valueAge !== null) {
+            $estimatedValue = (float) $valueAge * (float) $mileageFactor;
+        }
+
         return [
             'avg_price' => $toInt($usedAgg?->avg_price),
             // Note: "avg_prive_low" intentionally matches the requested key;
@@ -66,6 +88,7 @@ class GetTrimValues
             'avg_price_high' => $toInt($usedAgg?->avg_price_high),
             'msrp_price' => $toInt($msrpPrice),
             'delta_vs_msrp' => $toInt($deltaVsMsrp),
+            'estimated_value' => $toInt($estimatedValue),
         ];
     }
 }

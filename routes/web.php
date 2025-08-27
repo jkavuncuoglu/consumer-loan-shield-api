@@ -22,9 +22,12 @@ Route::get('/faq', function () {
 
 // Blog routes moved to routes/web/content.php
 
-Route::get('/analyze', function () {
+Route::get('/analyze/car_loan', function () {
     return Inertia::render('website/Analyze');
 })->name('analyze');
+
+// Redirect old path to the new one (permanent)
+Route::redirect('/analyze', '/analyze/car_loan', 301);
 
 Route::get('/pricing', function () {
     return Inertia::render('website/Pricing');

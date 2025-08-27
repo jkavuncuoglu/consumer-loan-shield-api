@@ -96,6 +96,28 @@ const step1Errors = reactive({
 const attemptedStep1 = ref(false);
 const currentYear = new Date().getFullYear();
 
+const yearlyMilesSuggestion = computed<number | null>(() => {
+  const y = year.value;
+  const m = mileage.value as any;
+  const now = new Date().getFullYear();
+  // Need both a valid past/present year and a mileage value
+  if (typeof y !== 'number' || y > now) return null;
+  if (m === '' || m === null || m === undefined) return null;
+  const milesTotal = Number(m) || 0;
+  if (milesTotal <= 0) return null;
+  // Approximate vehicle age in years. Use +1 to avoid zero for current-year cars.
+  const ageYears = Math.max(1, now - y + 1);
+  const perYear = milesTotal / ageYears;
+  if (!isFinite(perYear) || perYear <= 0) return null;
+  return Math.round(perYear);
+});
+
+const yearlyMilesPlaceholder = computed<string>(() => {
+  const suggestion = yearlyMilesSuggestion.value;
+  if (suggestion !== null) return suggestion.toLocaleString();
+  return 'Defaults to 12,000';
+});
+
 const requireCondition = computed(() => {
     const y = year.value;
     return typeof y === 'number' && (y === currentYear || y === currentYear + 1);
@@ -371,7 +393,7 @@ function resetAll() {
                                 type="number"
                                 min="0"
                                 class="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-zinc-900 ring-emerald-400 outline-none focus:ring dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100"
-                                placeholder="Defaults to 12,000"
+                                :placeholder="yearlyMilesPlaceholder"
                             />
                         </label>
 

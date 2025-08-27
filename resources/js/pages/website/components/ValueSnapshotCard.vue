@@ -10,6 +10,7 @@ interface Snapshot {
   avg_price_high?: number | null;
   msrp_price?: number | null;
   delta_vs_msrp?: number | null;
+  estimated_value?: number | null;
 }
 
 const props = defineProps<{
@@ -50,7 +51,8 @@ const hasAny = computed(() => {
     s.avg_price_average != null ||
     s.avg_price_high != null ||
     s.msrp_price != null ||
-    s.delta_vs_msrp != null
+    s.delta_vs_msrp != null ||
+    s.estimated_value != null
   );
 });
 
@@ -197,6 +199,11 @@ const downPctLabel = computed(() => {
       <div v-if="snapshot.avg_price_average != null" class="rounded-lg bg-emerald-50 p-4 dark:bg-emerald-900/20">
         <p class="text-xs uppercase tracking-wide text-emerald-700 dark:text-emerald-300">Market Average</p>
         <p class="mt-1 text-xl font-semibold text-emerald-900 dark:text-emerald-200">{{ fmt(snapshot.avg_price_average) }}</p>
+      </div>
+
+      <div v-if="snapshot.estimated_value != null" class="rounded-lg bg-indigo-50 p-4 dark:bg-indigo-900/20">
+        <p class="text-xs uppercase tracking-wide text-indigo-700 dark:text-indigo-300">Estimated Value</p>
+        <p class="mt-1 text-xl font-semibold text-indigo-900 dark:text-indigo-200">{{ fmt(snapshot.estimated_value) }}</p>
       </div>
 
       <div v-if="snapshot.msrp_price != null" class="rounded-lg bg-zinc-50 p-4 dark:bg-zinc-800/60">

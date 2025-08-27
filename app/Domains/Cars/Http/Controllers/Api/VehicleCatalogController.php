@@ -2,6 +2,7 @@
 
 namespace App\Domains\Cars\Http\Controllers\Api;
 
+use App\Domains\Cars\Queries\GetTrimValues;
 use App\Domains\Cars\Models\CarMake;
 use App\Domains\Cars\Models\CarModel;
 use App\Domains\Cars\Models\CarModelYear;
@@ -52,14 +53,14 @@ class VehicleCatalogController extends Controller
             return response()->json(['message' => 'Make not found'], 404);
         }
 
-        $q = CarModel::query()->where('make_id', $makeModel->id)->orderBy('carline');
+        $q = CarModel::query()->where('make_id', $makeModel->id)->orderBy('name');
         if ($year) {
             $q->whereHas('years', fn ($y) => $y->where('year', $year));
         } else {
             $q->whereHas('years');
         }
 
-        $models = $q->get(['id', 'carline as name', 'slug']);
+        $models = $q->get(['id', 'name', 'slug']);
 
         return response()->json($models);
     }
@@ -88,8 +89,8 @@ class VehicleCatalogController extends Controller
 
         $trims = CarTrims::query()
             ->where('model_year_id', $modelYear->id)
-            ->orderByRaw('COALESCE(NULLIF(name, \'\'), trans, drive_sys) asc')
-            ->get(['id', 'name', 'trans', 'drive_sys', 'engine_displ', 'cylinders']);
+            ->orderByRaw('COALESCE(NULLIF(name, \'\')) asc')
+            ->get(['id', 'name']);
 
         // Ensure we return a user-friendly name for selection
         $options = $trims->map(function ($t) use ($year) {
@@ -112,6 +113,13 @@ class VehicleCatalogController extends Controller
 
         return response()->json($options);
     }
+
+    public function carValueSnapshot(Request $request, CarTrims $trim): JsonResponse
+    {
+        $result = app(GetTrimValues::class)($trim);
+        return response()->json(array_filter($result));
+    }
+
 
     private function resolveMake(string $make): ?CarMake
     {

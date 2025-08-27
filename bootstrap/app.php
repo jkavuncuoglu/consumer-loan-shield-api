@@ -1,6 +1,7 @@
 <?php
 
 use App\Domains\Cars\Console\Commands\ImportEpaFuelEconomy;
+use App\Domains\Cars\Console\Commands\ImportCarResearchCsv;
 use App\Domains\Users\Console\Commands\CreateUser;
 use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
@@ -148,6 +149,7 @@ return Application::configure(basePath: dirname(__DIR__))
         \App\Domain\Security\SecurityServiceProvider::class,
     ])->withCommands([
         ImportEpaFuelEconomy::class,
+        ImportCarResearchCsv::class,
         CreateUser::class,
     ])
     ->create();

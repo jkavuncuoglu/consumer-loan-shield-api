@@ -3,6 +3,7 @@ import PageLayout from '@/layouts/PageLayout.vue';
 import VehicleSelector from '@/pages/website/components/VehicleSelector.vue';
 import ValueSnapshotCard from '@/pages/website/components/ValueSnapshotCard.vue';
 import AnalyzeResults from '@/pages/website/components/AnalyzeResults.vue';
+import InfoTooltip from '@/pages/website/components/InfoTooltip.vue';
 import { ref, watch, reactive, computed } from 'vue';
 
 const loanTerms = ref<number[]>([24, 36, 48, 60, 72, 84]);
@@ -30,6 +31,47 @@ const condition = ref<'new' | 'used' | ''>('');
 const monthlyPayment = ref<number | ''>(''); // optional
 const tradeInOrNegative = ref<number | ''>('');
 const yearlyMiles = ref<number | ''>(''); // optional yearly miles
+
+// Credit score selection and dynamic suggestions
+const creditScore = ref<'excellent' | 'good' | 'fair' | 'rebuilding' | ''>('');
+
+type Range = [number, number];
+const creditConfig: Record<'excellent' | 'good' | 'fair' | 'rebuilding', { apr: Range; years: Range }> = {
+  excellent: { apr: [2.5, 4.0], years: [5, 7] },
+  good: { apr: [3.5, 5.0], years: [6, 8] },
+  fair: { apr: [5.5, 7.5], years: [7, 9] },
+  rebuilding: { apr: [7.5, 10.0], years: [7, 10] },
+};
+
+const suggestedAprRange = computed<Range | null>(() => {
+  const cs = creditScore.value as keyof typeof creditConfig;
+  return cs ? creditConfig[cs].apr : null;
+});
+
+const suggestedTermYears = computed<Range | null>(() => {
+  const cs = creditScore.value as keyof typeof creditConfig;
+  return cs ? creditConfig[cs].years : null;
+});
+
+const suggestedAprText = computed(() => {
+  if (!suggestedAprRange.value) return '';
+  const [min, max] = suggestedAprRange.value;
+  return `${min}% - ${max}%`;
+});
+
+const suggestedTermText = computed(() => {
+  if (!suggestedTermYears.value) return '';
+  const [min, max] = suggestedTermYears.value;
+  return `${min}-${max} years`;
+});
+
+// If APR is empty when credit score is chosen, default to lower bound as a starting suggestion
+watch(creditScore, (cs) => {
+  if (cs && (apr.value === '' || apr.value === null || apr.value === undefined)) {
+    const range = creditConfig[cs as keyof typeof creditConfig].apr;
+    apr.value = Number(range[0].toFixed(2));
+  }
+});
 
 // Legal acceptance state
 const acceptedTerms = ref(false);
@@ -195,6 +237,7 @@ function resetAll() {
     loanTerm.value = '';
     monthlyPayment.value = '';
     tradeInOrNegative.value = '';
+    creditScore.value = '';
 
     // Reset legal
     acceptedTerms.value = false;
@@ -310,7 +353,19 @@ function resetAll() {
                         </label>
 
                         <label class="block">
-                            <span class="mb-1 block text-sm text-zinc-700 dark:text-zinc-300">Yearly Miles Driven (optional)</span>
+                            <span class="mb-1 block text-sm text-zinc-700 dark:text-zinc-300">Yearly Miles Driven (optional)
+                                <InfoTooltip label="Yearly miles info">
+                                  <div class="space-y-2">
+                                    <p><strong>Why this is important:</strong> The number of miles driven affects the depreciation of your vehicle. More miles generally mean more wear and tear, which can lower your vehicle’s value.</p>
+                                    <p><strong>What’s considered good mileage:</strong> An average car accumulates about 12,000 to 15,000 miles per year. A car with low mileage (under 10,000 miles per year) is considered a better investment in terms of resale value. For optimal car value retention, aim for a vehicle with lower mileage and consider selling or trading it before reaching high mileage thresholds (e.g., 100,000 miles).</p>
+                                    <div class="divider"></div>
+                                    <ul class="list-disc pl-5">
+                                      <li>"A car with fewer than 12,000 miles per year is typically in high demand in the market."</li>
+                                      <li>"Cars with mileage under 60,000 miles usually maintain a higher resale value."</li>
+                                    </ul>
+                                  </div>
+                                </InfoTooltip>
+                            </span>
                             <input
                                 v-model.number="yearlyMiles"
                                 type="number"
@@ -346,8 +401,52 @@ function resetAll() {
                             />
                         </label>
 
+                        <!-- Credit Score Selection -->
                         <label class="block">
-                            <span class="mb-1 block text-sm text-zinc-700 dark:text-zinc-300">Interest Rate (APR %)  <span class="text-red-500 text-xxs">*</span></span>
+                            <span class="mb-1 block text-sm text-zinc-700 dark:text-zinc-300">Credit Score
+                                <InfoTooltip label="Credit score info">
+                                  <div class="space-y-2">
+                                    <p><strong>Why this is important:</strong> Your credit score affects the interest rate you qualify for and may influence available loan terms. Higher scores typically mean lower rates.</p>
+                                    <div class="divider"></div>
+                                    <ul class="list-disc pl-5">
+                                      <li>Excellent (750+): ~2.5% - 4% APR; common terms 5-7 years</li>
+                                      <li>Good (700-749): ~3.5% - 5% APR; common terms 6-8 years</li>
+                                      <li>Fair (650-699): ~5.5% - 7.5% APR; common terms 7-9 years</li>
+                                      <li>Rebuilding (&lt;650): ~7.5% - 10%+ APR; common terms 7-10 years</li>
+                                    </ul>
+                                    <p class="mt-2">Tip: Selecting a credit score here will show suggested APR and term ranges below relevant fields.</p>
+                                  </div>
+                                </InfoTooltip>
+                            </span>
+                            <select
+                                v-model="creditScore"
+                                class="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-zinc-900 ring-emerald-400 outline-none focus:ring dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100"
+                            >
+                                <option value="">Select your credit score</option>
+                                <option value="excellent">Excellent (750+)</option>
+                                <option value="good">Good (700-749)</option>
+                                <option value="fair">Fair (650-699)</option>
+                                <option value="rebuilding">Rebuilding (below 650)</option>
+                            </select>
+                        </label>
+
+                        <label class="block">
+                            <span class="mb-1 block text-sm text-zinc-700 dark:text-zinc-300">Interest Rate (APR %)  <span class="text-red-500 text-xxs">*</span>
+                                <InfoTooltip label="APR info">
+                                  <div class="space-y-2">
+                                    <p><strong>Why this is important:</strong> The interest rate determines how much you pay for the loan over time. A higher rate can significantly increase the total cost of the loan.</p>
+                                    <p><strong>What a good interest rate is:</strong> A "good" interest rate is typically based on your credit score and the market conditions. Lower rates are available for borrowers with excellent credit.</p>
+                                    <div class="divider"></div>
+                                    <ul class="list-disc pl-5">
+                                      <li>Excellent Credit Score (750+): Average interest rate is around 2.5% to 4%.</li>
+                                      <li>Good Credit Score (700-749): Average interest rate is around 3.5% to 5%.</li>
+                                      <li>Fair Credit Score (650-699): Average interest rate is around 5.5% to 7.5%.</li>
+                                      <li>Rebuilding Credit (below 650): Average interest rate is around 7.5% to 10%+.</li>
+                                    </ul>
+                                    <p class="mt-2">"The lower your credit score, the higher the interest rate."</p>
+                                  </div>
+                                </InfoTooltip>
+                            </span>
                             <input
                                 v-model.number="apr"
                                 type="number"
@@ -359,10 +458,24 @@ function resetAll() {
                                 placeholder="e.g. 6.9"
                             />
                             <p v-if="attemptedStep1 && step1Errors.apr" class="mt-1 text-xs text-red-600">{{ step1Errors.apr }}</p>
+                            <p v-if="suggestedAprRange" class="mt-1 text-xs text-zinc-500 dark:text-zinc-400">Suggested by credit score: {{ suggestedAprText }}</p>
                         </label>
 
                         <label class="block">
-                            <span class="mb-1 block text-sm text-zinc-700 dark:text-zinc-300">Loan Term (months) <span class="text-red-500 text-xxs">*</span></span>
+                            <span class="mb-1 block text-sm text-zinc-700 dark:text-zinc-300">Loan Term (months) <span class="text-red-500 text-xxs">*</span>
+                                <InfoTooltip label="Loan term info">
+                                  <div class="space-y-2">
+                                    <p><strong>Why this is important:</strong> Loan terms affect your monthly payment and the overall cost of the loan. Longer terms mean lower monthly payments but higher total interest paid.</p>
+                                    <p><strong>What’s a good loan term:</strong> A typical loan term is 60 to 72 months (5 to 6 years). Shorter terms reduce total interest paid if affordable.</p>
+                                    <div class="divider"></div>
+                                    <ul class="list-disc pl-5">
+                                      <li>"Shorter loan terms (36-48 months) generally have lower interest rates but higher monthly payments."</li>
+                                      <li>"Longer loan terms (60-72 months) offer lower monthly payments but increase the total interest paid over time."</li>
+                                      <li>"Most car loans range from 36 to 72 months."</li>
+                                    </ul>
+                                  </div>
+                                </InfoTooltip>
+                            </span>
                             <select
                                 v-model.number="loanTerm"
                                 required
@@ -373,6 +486,7 @@ function resetAll() {
                                 <option v-for="term in loanTerms" :key="term" :value="term">{{ term }}</option>
                             </select>
                             <p v-if="attemptedStep1 && step1Errors.loanTerm" class="mt-1 text-xs text-red-600">{{ step1Errors.loanTerm }}</p>
+                            <p v-if="suggestedTermYears" class="mt-1 text-xs text-zinc-500 dark:text-zinc-400">Suggested by credit score: {{ suggestedTermText }}</p>
                         </label>
 
                         <label class="block">
@@ -388,7 +502,19 @@ function resetAll() {
                         </label>
 
                         <label class="block sm:col-span-2">
-                            <span class="mb-1 block text-sm text-zinc-700 dark:text-zinc-300">Trade-In Value or Rolled-In Negative Equity</span>
+                            <span class="mb-1 block text-sm text-zinc-700 dark:text-zinc-300">Trade-In Value or Rolled-In Negative Equity
+                                <InfoTooltip label="Trade-in & negative equity info">
+                                  <div class="space-y-2">
+                                    <p><strong>Why this is important:</strong> The trade-in value of your current vehicle will reduce the amount you need to finance. Negative equity occurs if your car is worth less than the loan balance remaining, which means you'll owe more than the car is worth.</p>
+                                    <div class="divider"></div>
+                                    <ul class="list-disc pl-5">
+                                      <li>"If your car is worth less than your loan balance, you are in negative equity."</li>
+                                      <li>"The higher the trade-in value, the less you need to borrow, which can help keep your monthly payments lower."</li>
+                                    </ul>
+                                    <p class="mt-2">Negative Equity Example: If your car is worth $10,000 but you owe $12,000, you have $2,000 in negative equity, which could be rolled into your new loan.</p>
+                                  </div>
+                                </InfoTooltip>
+                            </span>
                             <input
                                 v-model.number="tradeInOrNegative"
                                 type="number"

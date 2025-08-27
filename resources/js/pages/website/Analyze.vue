@@ -136,6 +136,13 @@ watch([year, trim], ([y, t]) => {
     }
 });
 
+// Clear mileage when condition is set to 'new' so hidden value doesn't persist
+watch(condition, (c) => {
+    if (c === 'new') {
+        mileage.value = '';
+    }
+});
+
 function onSubmit(e: Event) {
     e.preventDefault();
 
@@ -163,6 +170,53 @@ function onSubmit(e: Event) {
 
     console.log('Analyze submit:', payload);
         analysisTriggered.value = true;
+}
+function resetAll() {
+    // Reset multi-step
+    currentStep.value = 1;
+    analysisTriggered.value = false;
+
+    // Reset vehicle selections and labels
+    year.value = '';
+    make.value = '';
+    model.value = '';
+    trim.value = '';
+    condition.value = '';
+    mileage.value = '';
+    yearlyMiles.value = '';
+    makeLabel.value = '';
+    modelLabel.value = '';
+    trimLabel.value = '';
+
+    // Reset loan inputs
+    loanAmount.value = '';
+    downPayment.value = '';
+    apr.value = '';
+    loanTerm.value = '';
+    monthlyPayment.value = '';
+    tradeInOrNegative.value = '';
+
+    // Reset legal
+    acceptedTerms.value = false;
+    acceptedDisclaimer.value = false;
+    showTermsModal.value = false;
+    showDisclaimerModal.value = false;
+
+    // Reset validation state
+    attemptedStep1.value = false;
+    step1Errors.year = '';
+    step1Errors.condition = '';
+    step1Errors.make = '';
+    step1Errors.model = '';
+    step1Errors.trim = '';
+    step1Errors.loanAmount = '';
+    step1Errors.apr = '';
+    step1Errors.loanTerm = '';
+
+    // Reset fetched snapshot
+    valueSnapshot.value = null;
+    valueLoading.value = false;
+    valueError.value = null;
 }
 </script>
 
@@ -244,7 +298,7 @@ function onSubmit(e: Event) {
                             @trim-label="trimLabel = $event"
                         />
 
-                        <label class="block">
+                        <label class="block" v-if="condition !== 'new'">
                             <span class="mb-1 block text-sm text-zinc-700 dark:text-zinc-300">Mileage (optional)</span>
                             <input
                                 v-model.number="mileage"
@@ -345,7 +399,12 @@ function onSubmit(e: Event) {
                         </label>
 
                         <!-- Step 1 navigation -->
-                        <div class="mt-2 sm:col-span-2 flex items-center justify-end">
+                        <div class="mt-2 sm:col-span-2 flex items-center justify-between">
+                            <button type="button"
+                                    @click="resetAll()"
+                                    class="inline-flex items-center justify-center rounded-md border border-zinc-300 bg-white px-5 py-3 font-medium text-zinc-800 shadow-sm transition hover:bg-zinc-50 focus:ring-2 focus:ring-emerald-400 focus:outline-none dark:bg-zinc-800 dark:text-zinc-100 dark:border-zinc-700">
+                                Reset
+                            </button>
                             <button type="button"
                                     @click="onNextClick"
                                     :disabled="!canProceedStep1"
@@ -411,9 +470,14 @@ function onSubmit(e: Event) {
                         </div>
 
                         <div class="mt-2 sm:col-span-2 flex items-center justify-between">
-                            <button type="button" @click="currentStep = 1" class="inline-flex items-center justify-center rounded-md border border-zinc-300 bg-white px-5 py-3 font-medium text-zinc-800 shadow-sm transition hover:bg-zinc-50 focus:ring-2 focus:ring-emerald-400 focus:outline-none dark:bg-zinc-800 dark:text-zinc-100 dark:border-zinc-700">
-                                Back
-                            </button>
+                            <div class="flex items-center gap-2">
+                                <button type="button" @click="currentStep = 1" class="inline-flex items-center justify-center rounded-md border border-zinc-300 bg-white px-5 py-3 font-medium text-zinc-800 shadow-sm transition hover:bg-zinc-50 focus:ring-2 focus:ring-emerald-400 focus:outline-none dark:bg-zinc-800 dark:text-zinc-100 dark:border-zinc-700">
+                                    Back
+                                </button>
+                                <button type="button" @click="resetAll()" class="inline-flex items-center justify-center rounded-md border border-zinc-300 bg-white px-5 py-3 font-medium text-zinc-800 shadow-sm transition hover:bg-zinc-50 focus:ring-2 focus:ring-emerald-400 focus:outline-none dark:bg-zinc-800 dark:text-zinc-100 dark:border-zinc-700">
+                                    Reset
+                                </button>
+                            </div>
                             <button
                                 type="submit"
                                 :disabled="!acceptedTerms || !acceptedDisclaimer"
@@ -491,7 +555,7 @@ function onSubmit(e: Event) {
                         :loan-term="loanTerm"
                         :yearly-miles="yearlyMiles"
                         :mileage="mileage"
-                        @reset="analysisTriggered = false; currentStep = 1"
+                        @reset="resetAll()"
                     />
                 </div>
             </section>

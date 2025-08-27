@@ -434,7 +434,7 @@ onBeforeUnmount(() => {
         • Legal Disclaimer: <button type="button" class="underline decoration-emerald-500 hover:text-emerald-700 dark:hover:text-emerald-300" @click="showDisclaimerModal = true">View</button>
       </div>
       <div class="flex items-center gap-2">
-        <button type="button" @click="emit('reset')" class="inline-flex items-center rounded-md border border-zinc-300 bg-white px-4 py-2 text-sm font-medium text-zinc-800 shadow-sm hover:bg-zinc-50 focus:outline-none focus:ring-2 focus:ring-emerald-400 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100">Calculate another loan</button>
+        <button type="button" @click="emit('reset')" class="inline-flex items-center rounded-md border border-zinc-300 bg-white px-4 py-2 text-sm font-medium text-zinc-800 shadow-sm hover:bg-zinc-50 focus:outline-none focus:ring-2 focus:ring-emerald-400 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100">Analyze another loan</button>
       </div>
     </div>
 
@@ -494,9 +494,11 @@ onBeforeUnmount(() => {
   /* Expand amortization in print */
   #analyze-results-print details { open: open; }
   #analyze-results-print details > div { max-height: none !important; overflow: visible !important; }
+  /* Remove rounded corners in print */
+  #analyze-results-print, #analyze-results-print * { border-radius: 0 !important; border: 0 none !important; }
 }
 
 /* PDF mode color and background normalization to avoid OKLCH issues */
 #analyze-results-print[data-pdf="true"] { color: #111 !important; background: #fff !important; }
-#analyze-results-print[data-pdf="true"] * { color: #111 !important; background: #fff !important; background-image: none !important; box-shadow: none !important; }
+#analyze-results-print[data-pdf="true"] * { color: #111 !important; background: #fff !important; background-image: none !important; box-shadow: none !important; border-radius: 0 !important; }
 </style>

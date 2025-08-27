@@ -36,7 +36,7 @@ const fmtCurrency = (n: number) => n.toLocaleString(undefined, { style: 'currenc
 const fmtPercent = (n: number) => `${n.toFixed(2)}%`;
 const fmtMiles = (n: number) => `${Math.round(n).toLocaleString()} mi`;
 
-const principal = computed(() => Math.max(0, asNumber(props.loanAmount) - asNumber(props.downPayment) + asNumber(props.tradeInOrNegative)));
+const principal = computed(() => Math.max(0, asNumber(props.loanAmount) - asNumber(props.downPayment) - asNumber(props.tradeInOrNegative)));
 
 const priceBase = computed<number>(() => {
   const msrp = props.snapshot?.msrp_price ?? null;
@@ -496,7 +496,7 @@ onBeforeUnmount(() => {
   #analyze-results-print details > div { max-height: none !important; overflow: visible !important; }
 }
 
-/* PDF mode minimal color normalization to avoid OKLCH issues */
+/* PDF mode color and background normalization to avoid OKLCH issues */
 #analyze-results-print[data-pdf="true"] { color: #111 !important; background: #fff !important; }
-#analyze-results-print[data-pdf="true"] * { color: #111 !important; box-shadow: none !important; }
+#analyze-results-print[data-pdf="true"] * { color: #111 !important; background: #fff !important; background-image: none !important; box-shadow: none !important; }
 </style>

@@ -63,8 +63,8 @@ const totalLoanAmount = computed(() => {
   const loan = asNumber(props.loanAmount) ?? 0;
   const down = asNumber(props.downPayment) ?? 0;
   const trade = asNumber(props.tradeInOrNegative) ?? 0;
-  // Total loan amount: loan - down + trade (trade may be negative or positive)
-  return loan - down + trade;
+  // Net financed amount: loan - down - trade (positive trade reduces, negative trade increases)
+  return loan - down - trade;
 });
 
 const hasLoanSection = computed(() => {

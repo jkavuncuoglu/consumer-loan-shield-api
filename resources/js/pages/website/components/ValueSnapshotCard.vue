@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
+import InfoTooltip from '@/pages/website/components/InfoTooltip.vue';
 
 interface Snapshot {
   avg_price?: number | null;
@@ -161,7 +162,18 @@ const downPctLabel = computed(() => {
     <div class="my-5 border-t border-zinc-200 dark:border-zinc-800"></div>
 
     <div class="mb-3 flex items-center justify-between">
-      <h3 class="text-lg font-semibold text-zinc-900 dark:text-zinc-100">Current Market Snapshot</h3>
+      <h3 class="text-lg font-semibold text-zinc-900 dark:text-zinc-100">
+        Current Market Snapshot
+        <InfoTooltip label="What these values mean">
+          <div class="space-y-2">
+            <p><strong>Average Used Price:</strong> Typical market price based on listings for similar vehicles.</p>
+            <p><strong>Lower/Upper Range:</strong> Approximate range where many listings fall. Condition, mileage, and region affect this.</p>
+            <p><strong>Market Average:</strong> Smoothed average; useful as a reference point.</p>
+            <p><strong>MSRP:</strong> Manufacturer’s suggested retail price for new vehicles.</p>
+            <p><strong>Delta vs MSRP:</strong> How far current market is from MSRP (negative = below MSRP, positive = above).</p>
+          </div>
+        </InfoTooltip>
+      </h3>
       <span v-if="loading" class="text-sm text-zinc-500 dark:text-zinc-400">Loading…</span>
     </div>
     <p class="-mt-2 mb-3 text-xs text-zinc-500 dark:text-zinc-400">Estimates only — not exact or fully accurate. Actual market prices vary.</p>
@@ -193,7 +205,18 @@ const downPctLabel = computed(() => {
       </div>
 
       <div v-if="snapshot.delta_vs_msrp != null" class="rounded-lg bg-zinc-50 p-4 dark:bg-zinc-800/60">
-        <p class="text-xs uppercase tracking-wide text-zinc-500 dark:text-zinc-400">Delta vs MSRP</p>
+        <p class="text-xs uppercase tracking-wide text-zinc-500 dark:text-zinc-400">Delta vs MSRP
+          <InfoTooltip label="Delta vs MSRP info">
+            <div class="space-y-2">
+              <p>Shows how the current market compares to MSRP.</p>
+              <ul class="list-disc pl-5">
+                <li>Negative value: market is below MSRP (potential savings).</li>
+                <li>Positive value: market is above MSRP (higher demand/markup).</li>
+                <li>Zero: roughly at MSRP.</li>
+              </ul>
+            </div>
+          </InfoTooltip>
+        </p>
         <p class="mt-1 text-xl font-semibold" :class="{
           'text-emerald-700 dark:text-emerald-300': (snapshot?.delta_vs_msrp ?? 0) < 0,
           'text-red-700 dark:text-red-300': (snapshot?.delta_vs_msrp ?? 0) > 0,
@@ -212,7 +235,16 @@ const downPctLabel = computed(() => {
     <!-- Loan details section -->
     <div class="space-y-4" v-if="hasLoanSection">
       <div class="mb-2 flex items-center justify-between">
-        <h3 class="text-lg font-semibold text-zinc-900 dark:text-zinc-100">Loan Details</h3>
+        <h3 class="text-lg font-semibold text-zinc-900 dark:text-zinc-100">
+          Loan Details
+          <InfoTooltip label="How we calculate these">
+            <div class="space-y-2">
+              <p><strong>Total Loan Amount:</strong> Loan Amount − Down Payment − Trade-In/Negative Equity.</p>
+              <p><strong>Down Payment:</strong> We show your effective down payment, which includes trade-in (positive) or negative equity (negative).</p>
+              <p><strong>APR & Term:</strong> Provided by you; used downstream to estimate payments.</p>
+            </div>
+          </InfoTooltip>
+        </h3>
       </div>
       <div class="grid grid-cols-1 gap-4 sm:grid-cols-4">
         <div class="rounded-lg bg-zinc-50 p-4 dark:bg-zinc-800/60">
@@ -221,7 +253,14 @@ const downPctLabel = computed(() => {
         </div>
         <div class="rounded-lg bg-zinc-50 p-4 dark:bg-zinc-800/60">
           <div class="flex items-center justify-between">
-            <p class="text-xs uppercase tracking-wide text-zinc-500 dark:text-zinc-400">Down Payment</p>
+            <p class="text-xs uppercase tracking-wide text-zinc-500 dark:text-zinc-400">Down Payment
+              <InfoTooltip label="Down payment percent">
+                <div class="space-y-1">
+                  <p>Effective down payment includes your trade-in (positive) or negative equity (negative).</p>
+                  <p>Percent is relative to MSRP (new) or market average/price when available.</p>
+                </div>
+              </InfoTooltip>
+            </p>
             <p class="text-xs font-semibold" :class="downPctClass">{{ downPctLabel }}</p>
           </div>
           <p class="mt-1 text-xl font-semibold text-zinc-900 dark:text-zinc-100">{{ fmt(effectiveDown) }}</p>
@@ -239,11 +278,23 @@ const downPctLabel = computed(() => {
       <!-- Interest Rate and Loan Term below Loan Amount -->
       <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div class="rounded-lg bg-zinc-50 p-4 dark:bg-zinc-800/60">
-          <p class="text-xs uppercase tracking-wide text-zinc-500 dark:text-zinc-400">Interest Rate (APR)</p>
+          <p class="text-xs uppercase tracking-wide text-zinc-500 dark:text-zinc-400">Interest Rate (APR)
+            <InfoTooltip label="APR info">
+              <div class="space-y-1">
+                <p>APR is your yearly interest rate. Higher APR increases the total cost of borrowing.</p>
+              </div>
+            </InfoTooltip>
+          </p>
           <p class="mt-1 text-xl font-semibold text-zinc-900 dark:text-zinc-100">{{ percentFmt(apr) }}</p>
         </div>
         <div class="rounded-lg bg-zinc-50 p-4 dark:bg-zinc-800/60">
-          <p class="text-xs uppercase tracking-wide text-zinc-500 dark:text-zinc-400">Loan Term</p>
+          <p class="text-xs uppercase tracking-wide text-zinc-500 dark:text-zinc-400">Loan Term
+            <InfoTooltip label="Loan term info">
+              <div class="space-y-1">
+                <p>Term is the length of your loan in months. Longer terms lower monthly payments but may increase total interest.</p>
+              </div>
+            </InfoTooltip>
+          </p>
           <p class="mt-1 text-xl font-semibold text-zinc-900 dark:text-zinc-100">{{ asNumber(loanTerm) !== null ? asNumber(loanTerm) + ' months' : '—' }}</p>
         </div>
       </div>

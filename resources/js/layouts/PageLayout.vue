@@ -18,7 +18,7 @@ const props = withDefaults(defineProps<Props>(), {
 
 <template>
     <PageHeader :breadcrumbs="breadcrumbs" :fixed="props.headerFixed" />
-    <main class="mx-auto flex items-center justify-between px-4 py-3 md:px-6 lg:px-8">
+    <main class="mx-auto px-4 py-3 md:px-6 lg:px-8">
         <slot />
     </main>
 

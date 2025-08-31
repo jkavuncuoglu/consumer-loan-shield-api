@@ -86,12 +86,12 @@ onBeforeUnmount(() => {
                     >
                         <Link href="/analyze/car_loan" class="block px-3 py-2 text-sm text-zinc-700 hover:bg-zinc-50 hover:text-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-white" @click="closeAnalyze">Analyze Car Loan</Link>
                         <Link href="/analyze/housing_loan" class="block px-3 py-2 text-sm text-zinc-700 hover:bg-zinc-50 hover:text-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-white" @click="closeAnalyze">Analyze Housing Loan</Link>
+                        <Link href="/analyze/personal_loan" class="block px-3 py-2 text-sm text-zinc-700 hover:bg-zinc-50 hover:text-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-white" @click="closeAnalyze">Analyze Personal Loan</Link>
                     </div>
                 </div>
-                <Link href="/faq" class="text-zinc-700 hover:text-zinc-900 dark:text-zinc-300 dark:hover:text-white">FAQ</Link>
                 <Link href="/blog" class="text-zinc-700 hover:text-zinc-900 dark:text-zinc-300 dark:hover:text-white">Blog</Link>
                 <Link href="/contact-us" class="text-zinc-700 hover:text-zinc-900 dark:text-zinc-300 dark:hover:text-white">Contact</Link>
-                <WebsiteUserNav />
+<!--                <WebsiteUserNav />-->
                 <ThemeToggle class="inline-flex h-10 w-10 items-center justify-center text-[#1b1b18] dark:text-[#EDEDEC]" />
             </nav>
         </div>

@@ -1,7 +1,10 @@
 <?php
 
+use App\Domain\Security\SecurityServiceProvider;
+use App\Domain\Users\UsersServiceProvider;
 use App\Domains\Cars\Console\Commands\ImportEpaFuelEconomy;
 use App\Domains\Cars\Console\Commands\ImportCarResearchCsv;
+use App\Domains\Content\PostServiceProvider;
 use App\Domains\Users\Console\Commands\CreateUser;
 use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
@@ -17,6 +20,7 @@ use Spatie\LaravelImageOptimizer\Middlewares\OptimizeImages;
 use Spatie\Permission\Middleware\PermissionMiddleware;
 use Spatie\Permission\Middleware\RoleMiddleware;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -66,7 +70,7 @@ return Application::configure(basePath: dirname(__DIR__))
         });
 
         // 404 Not Found -> Inertia errors/NotFound
-        $exceptions->renderable(function (\Symfony\Component\HttpKernel\Exception\NotFoundHttpException $e, $request) {
+        $exceptions->renderable(function (NotFoundHttpException $e, $request) {
             if ($request->expectsJson()) {
                 return null;
             }
@@ -145,8 +149,9 @@ return Application::configure(basePath: dirname(__DIR__))
             return redirect()->guest(route('login'));
         });
     })->withProviders([
-        \App\Domain\Users\UsersServiceProvider::class,
-        \App\Domain\Security\SecurityServiceProvider::class,
+        UsersServiceProvider::class,
+        SecurityServiceProvider::class,
+        PostServiceProvider::class,
     ])->withCommands([
         ImportEpaFuelEconomy::class,
         ImportCarResearchCsv::class,

@@ -30,6 +30,10 @@ Route::get('/analyze/housing_loan', function () {
     return Inertia::render('website/AnalyzeHousingLoan');
 })->name('analyze.housing');
 
+Route::get('/analyze/personal_loan', function () {
+    return Inertia::render('website/AnalyzePersonalLoan');
+})->name('analyze.personal');
+
 // Redirect old path to the new one (permanent)
 Route::redirect('/analyze', '/analyze/car_loan', 301);
 

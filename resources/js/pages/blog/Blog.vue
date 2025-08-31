@@ -251,7 +251,16 @@ watch(sort, () => submitSearch());
                     <div v-else-if="!items.length" class="text-sm text-zinc-500">No posts found.</div>
                 </section>
 
-                <RightSidebar :query="query" :flat-categories="flatCategories" :expanded="expanded" :tags="tags" />
+                <RightSidebar
+                    :query="query"
+                    :flat-categories="flatCategories"
+                    :expanded="expanded"
+                    :tags="tags"
+                    @submit-search="submitSearch"
+                    @reset-search="resetSearch"
+                    @filter-category="onFilterCategory"
+                    @toggle-expand="toggleExpand"
+                />
             </div>
         </div>
     </BlogLayout>

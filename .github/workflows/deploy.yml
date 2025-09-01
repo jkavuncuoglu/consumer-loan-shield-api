@@ -31,9 +31,15 @@ jobs:
           set -e
           mkdir -p ~/.ssh
           chmod 700 ~/.ssh
-          echo "${{ secrets.DEPLOY_SSH_KEY_BASE64 }}" | base64 --decode > ~/.ssh/id_ed25519
-          chmod 600 ~/.ssh/id_ed25519
-          ssh-keyscan -H "${{ secrets.DEPLOY_HOST }}" >> ~/.ssh/known_hosts || true
+              chmod 700 ~/.ssh
+              echo "${{ secrets.DEPLOY_SSH_KEY_BASE64 }}" | base64 --decode > ~/.ssh/id_ed25519
+              chmod 600 ~/.ssh/id_ed25519
+              ssh-keyscan -H "${{ secrets.DEPLOY_HOST }}" >> ~/.ssh/known_hosts || true
+
+          - name: Add SSH key to agent (for agent forwarding)
+            run: |
+              eval "$(ssh-agent -s)"
+              ssh-add ~/.ssh/id_ed25519
         shell: bash
 
       # Test SSH connectivity

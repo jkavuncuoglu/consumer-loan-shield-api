@@ -10,6 +10,7 @@ import { Maximize2, Minimize2, MinusSquare, PlusSquare, Save as SaveIcon, XCircl
 import MarkdownIt from 'markdown-it';
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import SeoPanel from './SeoPanel.vue';
+import MediaManagerModal from '@/components/admin/MediaManagerModal.vue';
 
 const props = defineProps<{
     post: any | null;
@@ -228,13 +229,6 @@ const imageTitle = ref('');
 const imageCaption = ref('');
 
 // Open modal after successful upload
-function openImageMetaModal(url: string) {
-    imageMetaUrl.value = url;
-    imageAlt.value = '';
-    imageTitle.value = '';
-    imageCaption.value = '';
-    showImageMetaModal.value = true;
-}
 
 function cancelImageMeta() {
     showImageMetaModal.value = false;
@@ -261,9 +255,6 @@ function confirmImageMeta() {
     }
 
     cm.replaceSelection(finalInsert);
-
-    // Ensure the inserted image is captured by media library
-    ensureInLibrary(imageMetaUrl.value);
 
     // Reset modal
     showImageMetaModal.value = false;
@@ -320,45 +311,41 @@ watch(
 );
 onMounted(() => refreshAllContentImages());
 
-// --- Import any pasted/typed image URLs into media library ---
-const importedUrls = new Set<string>();
-async function ensureInLibrary(url: string | null | undefined) {
-    const u = (url || '').trim();
-    if (!u || importedUrls.has(u)) return;
-    try {
-        const token = (document.querySelector('meta[name="csrf-token"]') as HTMLMetaElement)?.content;
-        const resp = await fetch('/admin/media/import', {
-            method: 'POST',
-            headers: {
-                'X-Requested-With': 'XMLHttpRequest',
-                'Content-Type': 'application/json',
-                ...(token ? { 'X-CSRF-TOKEN': token } : {}),
-            },
-            credentials: 'same-origin',
-            body: JSON.stringify({ url: u }),
-        });
-        if (resp.ok) {
-            importedUrls.add(u);
-        }
-    } catch {
-        // swallow - non-blocking UX
+// --- Media Manager Modal (for editor and social images) ---
+const showMediaManager = ref(false);
+const mediaContext = ref<'editor' | 'primary' | 'og' | 'twitter'>('editor');
+function openMediaManager(ctx: 'editor' | 'primary' | 'og' | 'twitter') {
+    mediaContext.value = ctx;
+    showMediaManager.value = true;
+}
+function onMediaSelected(payload: { id: number; url: string; alt: string; title?: string; caption?: string }) {
+    const url = payload.url;
+    if (mediaContext.value === 'editor') {
+        if (!easyMde) return;
+        const cm = (easyMde as any).codemirror;
+        const alt = (payload.alt || 'image').trim();
+        const title = (payload.title || '').trim();
+        const caption = (payload.caption || '').trim();
+        const titlePart = title ? ` "${title.replace(/"/g, '\"')}"` : '';
+        let mdInsert = `![${alt}](${url}${titlePart})`;
+        if (caption) mdInsert += `\n\n*${caption}*\n`;
+        cm.replaceSelection(mdInsert);
+    } else if (mediaContext.value === 'primary') {
+        form.primary_image = url;
+        userEditedPrimaryImage.value = true;
+    } else if (mediaContext.value === 'og') {
+        form.og_image_url = url;
+        userEditedOgImageUrl.value = true;
+    } else if (mediaContext.value === 'twitter') {
+        form.twitter_image_url = url;
+        userEditedTwitterImageUrl.value = true;
     }
+    showMediaManager.value = false;
 }
 
-// Watch individual image fields for auto-import
-watch(
-    () => form.primary_image,
-    (v) => ensureInLibrary(v),
-);
-watch(
-    () => form.og_image_url,
-    (v) => ensureInLibrary(v),
-);
-watch(
-    () => form.twitter_image_url,
-    (v) => ensureInLibrary(v),
-);
 
+
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 function openImagePicker(target: 'primary' | 'og' | 'twitter') {
     imagePickerTarget.value = target;
     pickerPage.value = 1;
@@ -877,38 +864,8 @@ onMounted(async () => {
             {
                 name: 'image',
                 title: 'Insert image',
-                // eslint-disable-next-line @typescript-eslint/no-unused-vars
-                action: async (_editor: any) => {
-                    const picker = document.createElement('input');
-                    picker.type = 'file';
-                    picker.accept = 'image/*';
-                    picker.onchange = async () => {
-                        const file = picker.files?.[0];
-                        if (!file) return;
-
-                        const fd = new FormData();
-                        fd.append('image', file);
-                        const token = (document.querySelector('meta[name="csrf-token"]') as HTMLMetaElement)?.content;
-
-                        const resp = await fetch('/admin/content/images/upload', {
-                            method: 'POST',
-                            headers: {
-                                'X-Requested-With': 'XMLHttpRequest',
-                                ...(token ? { 'X-CSRF-TOKEN': token } : {}),
-                            },
-                            body: fd,
-                            credentials: 'same-origin',
-                        });
-
-                        if (!resp.ok) return;
-                        const data = await resp.json().catch(() => null);
-                        const url = data?.url;
-                        if (!url) return;
-
-                        // Open SEO modal to collect alt/title/caption, then insert markdown
-                        openImageMetaModal(url);
-                    };
-                    picker.click();
+                action: () => {
+                    openMediaManager('editor');
                 },
             },
             { name: 'table', action: EasyMDE.drawTable, title: 'Insert table' },
@@ -1472,9 +1429,9 @@ function submitForm() {
                     </div>
 
                     <!-- Image previews -->
-                    <ImagePreviewCard label="Primary image" :src="form.primary_image" @click="openImagePicker('primary')" />
-                    <ImagePreviewCard label="Open Graph image" :src="form.og_image_url" @click="openImagePicker('og')" />
-                    <ImagePreviewCard label="Twitter image" :src="form.twitter_image_url" @click="openImagePicker('twitter')" />
+                    <ImagePreviewCard label="Primary image" :src="form.primary_image" @click="openMediaManager('primary')" />
+                    <ImagePreviewCard label="Open Graph image" :src="form.og_image_url" @click="openMediaManager('og')" />
+                    <ImagePreviewCard label="Twitter image" :src="form.twitter_image_url" @click="openMediaManager('twitter')" />
 
                     <!-- Categories (hierarchical) -->
                     <div class="rounded-lg border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-950">
@@ -1888,7 +1845,7 @@ function submitForm() {
 
             <!-- Image Picker Modal -->
             <div
-                v-if="imagePickerOpen"
+                v-if="false && imagePickerOpen"
                 class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
                 role="dialog"
                 aria-modal="true"
@@ -1953,6 +1910,8 @@ function submitForm() {
                     </div>
                 </div>
             </div>
+
+            <MediaManagerModal v-model="showMediaManager" @selected="onMediaSelected" />
 
             <!-- XL Preview Modal -->
             <div

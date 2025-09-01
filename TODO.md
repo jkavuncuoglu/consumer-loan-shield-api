@@ -1,4 +1,4 @@
-TODO: Media Upload
+# TODO: Media Upload
 You are tasked with creating a complete media upload and image optimization system in a Laravel project that already uses Spatie Laravel MediaLibrary, the Media Manager component, and the Media Manager Modal component.
 
 Requirements:
@@ -53,7 +53,7 @@ Goal:
 
 Create a fully functional, performance-focused, SEO-friendly, and accessible media upload system integrated with Spatie MediaLibrary and the existing Media Manager components. Ensure responsive images, WebP support, lazy-loading, high-priority loading for above-the-fold images, and proper <picture> markup.
 
-TODO: Sitemap
+# TODO: Sitemap
 You are tasked with creating a fully functional, SEO-friendly sitemap system for a Laravel project using Spatie’s spatie/laravel-sitemap package. The system must handle all content types and ensure proper integration with search engines and website structure.
 
 Requirements:
@@ -101,3 +101,78 @@ Ensure image and video entries follow Google’s sitemap guidelines, including r
 Goal:
 
 Create a complete, fully automated, SEO-optimized sitemap system using Spatie/Laravel-Sitemap that integrates with pages, posts, tags, categories, images, videos, redirects, canonical URLs, and alternate URLs. Also integrate the sitemap with robots.txt, the page head, and the footer for maximum discoverability.
+
+# Auto Canonical Url for Category and Tag Urls
+Create a full taxonomy system in Laravel with the following requirements:
+
+Database & Migration
+
+Create a taxonomies relationship table.
+
+Each taxonomy record must include:
+
+id
+
+post_id (FK → posts)
+
+category_id (FK → categories, marks primary category)
+
+tag_id (FK → tags, nullable, for tag-based taxonomies)
+
+slug (unique, auto-generated)
+
+url (auto-generated from slug + primary category/post relationship)
+
+Timestamps.
+
+Models & Relationships
+
+Create a Taxonomy model.
+
+Define relationships:
+
+taxonomy → post (belongsTo)
+
+taxonomy → category (belongsTo)
+
+taxonomy → tag (belongsTo, nullable).
+
+Ensure Post model has:
+
+primaryCategory() → belongsTo(Category)
+
+taxonomies() → hasMany(Taxonomy).
+
+Controller & Logic
+
+Create a TaxonomyController to manage CRUD operations.
+
+When a post is created or updated:
+
+Generate/update taxonomies for its primary category + tags.
+
+When a post is deleted:
+
+Automatically delete related taxonomies.
+
+Canonical URLs
+
+Each taxonomy must have a canonical URL (primary category + post slug).
+
+Auto-assign canonical URL to avoid duplicate content if post appears in multiple categories/tags.
+
+Slug & URL Generation
+
+Slugs must be auto-generated from the taxonomy name (category/tag).
+
+URL format example:
+
+/{category-slug}/{post-slug} → canonical primary URL.
+
+/{tag-slug}/{post-slug} → secondary, with canonical pointing back to primary.
+
+Automation
+
+Auto-create/update taxonomies when a post is created/updated.
+
+Auto-delete taxonomies when post is deleted.

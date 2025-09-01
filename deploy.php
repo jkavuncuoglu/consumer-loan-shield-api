@@ -25,24 +25,18 @@ task('deploy:npm_build', function () {
     run('cd {{release_path}} && npm run build');
 })->desc('Build frontend assets');
 
-// migrate
+// Laravel migrations & seeders
 task('deploy:artisan_migrate', function () {
     run('cd {{release_path}} && php artisan migrate --force');
     run('cd {{release_path}} && php artisan db:seed --force');
 });
 
-// storage symlink
+// Storage symlink
 task('deploy:storage_link', function () {
     run('cd {{release_path}} && php artisan storage:link');
 })->desc('Create storage symlink');
 
-// fix permissions
-task('deploy:fix_permissions', function () {
-    run('chown -R www-data:www-data {{deploy_path}}/shared/storage {{deploy_path}}/shared/bootstrap/cache');
-    run('chmod -R ug+rwX {{deploy_path}}/shared/storage {{deploy_path}}/shared/bootstrap/cache');
-})->desc('Fix storage & cache permissions');
-
-// clear & warm caches
+// Clear & optimize caches
 task('deploy:artisan_optimize', function () {
     run('cd {{release_path}} && php artisan config:clear');
     run('cd {{release_path}} && php artisan route:clear');
@@ -60,7 +54,7 @@ task('artisan:up', function () {
     run('cd {{release_path}} && php artisan up');
 })->desc('Disable maintenance mode');
 
-// Queue handling
+// Restart Laravel queues
 task('queue:restart', function () {
     run('cd {{release_path}} && php artisan queue:restart');
 })->desc('Restart Laravel queue workers');
@@ -68,7 +62,6 @@ task('queue:restart', function () {
 // Hooks
 before('deploy:symlink', 'artisan:down');       // Enable maintenance before switching
 after('deploy:symlink', 'deploy:storage_link');
-after('deploy:symlink', 'deploy:fix_permissions');
 after('deploy:symlink', 'deploy:artisan_optimize');
 after('deploy:symlink', 'artisan:up');          // Disable maintenance after release
 after('deploy:symlink', 'queue:restart');       // Restart queues

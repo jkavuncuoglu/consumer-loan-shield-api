@@ -28,10 +28,10 @@
         "spatie/laravel-sitemap": "^7.2",
         "spatie/schema-org": "^3.23",
         "symfony/filesystem": "^7.3",
-        "tightenco/ziggy": "^2.4"
+        "tightenco/ziggy": "^2.4",
+        "deployer/deployer": "^7.5"
     },
     "require-dev": {
-        "deployer/deployer": "^7.5",
         "fakerphp/faker": "^1.23",
         "friendsofphp/php-cs-fixer": "^3.86",
         "laravel/pail": "^1.2.2",

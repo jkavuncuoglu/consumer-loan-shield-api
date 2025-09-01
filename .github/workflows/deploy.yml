@@ -1,12 +1,15 @@
 name: Deploy Consumerloanshield to GCP
 
 on:
-  push:
+  pull_request:
+    types:
+      - closed
     branches:
-      - main   # Deploy only on push to main
+      - main  # Deploy only when a PR into main is closed (merged)
 
 jobs:
   deploy:
+    if: github.event.pull_request.merged == true
     runs-on: ubuntu-latest
 
     steps:

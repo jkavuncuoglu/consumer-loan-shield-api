@@ -17,6 +17,7 @@ Route::prefix('admin/content')
 
         Route::resource('posts', PostsController::class);
         Route::post('posts/{post}/restore', [PostsController::class, 'restore'])->name('posts.restore');
+        Route::delete('posts/{post}/force-delete', [PostsController::class, 'forceDestroy'])->name('posts.force-destroy');
 
         Route::resource('categories', CategoriesController::class);
         Route::post('categories/move', [CategoriesController::class, 'move'])->name('categories.move');

@@ -6,7 +6,7 @@ import { Link, router, useForm } from '@inertiajs/vue3';
 import EasyMDE from 'easymde';
 import 'easymde/dist/easymde.min.css';
 import { createIcons, icons } from 'lucide';
-import { Maximize2, Minimize2, MinusSquare, PlusSquare, Save as SaveIcon, XCircle, X as XIcon } from 'lucide-vue-next';
+import { Maximize2, Minimize2, MinusSquare, PlusSquare, Save as SaveIcon, XCircle, X as XIcon, Trash2 } from 'lucide-vue-next';
 import MarkdownIt from 'markdown-it';
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import SeoPanel from './SeoPanel.vue';
@@ -150,6 +150,15 @@ watch(
 const sidebarOpen = ref(true);
 function toggleSidebar() {
     sidebarOpen.value = !sidebarOpen.value;
+}
+
+function deleteFromEdit() {
+    if (!props.post?.id) return;
+    if (!confirm('Archive this post? You can restore it from Archived Posts.')) return;
+    router.delete(route('admin.content.posts.destroy', props.post.id), {
+        preserveScroll: true,
+        onSuccess: () => router.visit(route('admin.content.posts.index')),
+    });
 }
 
 // Collapsible sidebar cards
@@ -1079,6 +1088,15 @@ function submitForm() {
                         <Maximize2 v-if="sidebarOpen" class="h-4 w-4" />
                         <Minimize2 v-else class="h-4 w-4" />
                         <span>{{ sidebarOpen ? 'Focus mode' : 'Show sidebar' }}</span>
+                    </button>
+                    <button
+                        v-if="props.post"
+                        type="button"
+                        @click="deleteFromEdit"
+                        class="inline-flex items-center gap-2 rounded border border-red-200 bg-white px-3 py-1.5 text-sm font-medium text-red-700 hover:bg-red-50 focus:outline-none dark:border-red-700/50 dark:bg-zinc-900 dark:text-red-300 dark:hover:bg-red-950/30"
+                    >
+                        <Trash2 class="h-4 w-4" />
+                        <span>Delete</span>
                     </button>
                     <Link
                         :href="route('admin.content.posts.index')"

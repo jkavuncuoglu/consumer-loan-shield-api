@@ -20,25 +20,42 @@ class PostsController extends Controller
 {
     public function index(Request $request): Response
     {
-        $query = Post::query()->with(['category', 'tags', 'author'])->latest('published_at')->latest();
+        $baseQuery = Post::query()->with(['category', 'tags', 'author']);
 
-        if ($status = $request->string('status')->toString()) {
-            $query->where('status', $status);
-        }
-        if ($category = $request->integer('category_id')) {
-            $query->where('category_id', $category);
-        }
-        if ($search = $request->string('q')->toString()) {
-            $query->where(function ($q) use ($search) {
-                $q->where('title', 'like', "%$search%")
-                    ->orWhere('content', 'like', "%$search%");
-            });
-        }
+        // Apply filters
+        $applyFilters = function ($query) use ($request) {
+            if ($status = $request->string('status')->toString()) {
+                $query->where('status', $status);
+            }
+            if ($category = $request->integer('category_id')) {
+                $query->where('category_id', $category);
+            }
+            if ($search = $request->string('q')->toString()) {
+                $query->where(function ($q) use ($search) {
+                    $q->where('title', 'like', "%$search%")
+                        ->orWhere('content', 'like', "%$search%");
+                });
+            }
+        };
 
-        $posts = $query->paginate(10)->withQueryString();
+        // Active (non-deleted)
+        $activeQuery = (clone $baseQuery)->latest('published_at')->latest();
+        $applyFilters($activeQuery);
+        $posts = $activeQuery->paginate(10)->withQueryString();
+
+        // Archived (soft-deleted)
+        $archivedQuery = (clone $baseQuery)->onlyTrashed()->latest('deleted_at')->latest();
+        $applyFilters($archivedQuery);
+        $archived = $archivedQuery->paginate(10)->withQueryString();
+
+        // For filters prop values
+        $status = $request->string('status')->toString();
+        $category = $request->integer('category_id');
+        $search = $request->string('q')->toString();
 
         return Inertia::render('admin/content/posts/Index', [
-            'posts' => $posts,
+            'posts' => $posts, // active posts (backward compatible)
+            'archived' => $archived,
             'filters' => [
                 'status' => $status,
                 'category_id' => $category,
@@ -360,5 +377,13 @@ class PostsController extends Controller
         $model->restore();
 
         return back()->with('success', 'Post restored');
+    }
+
+    public function forceDestroy($post): RedirectResponse
+    {
+        $model = Post::withTrashed()->findOrFail($post);
+        $model->forceDelete();
+
+        return redirect()->route('admin.content.posts.index')->with('success', 'Post permanently deleted');
     }
 }

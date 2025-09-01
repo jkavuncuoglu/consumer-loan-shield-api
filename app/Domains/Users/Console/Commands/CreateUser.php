@@ -11,7 +11,7 @@ use Spatie\Permission\Models\Role;
 
 class CreateUser extends Command
 {
-    protected $signature = 'users:create
+    protected $signature = 'user:create
         {--first-name= : First name}
         {--last-name= : Last name}
         {--email= : Email address}

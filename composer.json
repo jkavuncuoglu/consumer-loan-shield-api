@@ -81,6 +81,9 @@
         "test": [
             "@php artisan config:clear --ansi",
             "@php artisan test"
+        ],
+        "deploy": [
+            "vendor/bin/dep deploy gce"
         ]
     },
     "extra": {

@@ -30,14 +30,25 @@ jobs:
       - name: Install Composer dependencies (with dev)
         run: composer install --no-interaction --no-progress --prefer-dist
 
-      - name: Decode base64 SSH key and add to agent
-        if: ${{ secrets.DEPLOY_SSH_KEY_BASE64 != '' }}
+      - name: Setup SSH key (supports plaintext and base64; uses main environment secrets)
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_SSH_KEY_BASE64: ${{ secrets.DEPLOY_SSH_KEY_BASE64 }}
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p ~/.ssh
           chmod 700 ~/.ssh
-          echo "${{ secrets.DEPLOY_SSH_KEY_BASE64 }}" | base64 --decode > ~/.ssh/id_ed25519
+          if [ -n "${DEPLOY_SSH_KEY:-}" ]; then
+            echo "Using plaintext SSH key from main environment secret"
+            printf "%s" "$DEPLOY_SSH_KEY" > ~/.ssh/id_ed25519
+          elif [ -n "${DEPLOY_SSH_KEY_BASE64:-}" ]; then
+            echo "Decoding base64 SSH key from main environment secret"
+            echo "$DEPLOY_SSH_KEY_BASE64" | base64 --decode > ~/.ssh/id_ed25519
+          else
+            echo "Error: No SSH key provided in main environment secrets (DEPLOY_SSH_KEY or DEPLOY_SSH_KEY_BASE64)." >&2
+            exit 1
+          fi
           chmod 600 ~/.ssh/id_ed25519
           eval "$(ssh-agent -s)"
           ssh-add ~/.ssh/id_ed25519
@@ -69,7 +80,7 @@ jobs:
         run: |
           vendor/bin/dep deploy "$STAGE" -vvv
 
-# Required repository secrets:
+# Required environment secrets (environment: main):
 # - DEPLOY_SSH_KEY: Private SSH key (PEM/OPENSSH) with access to the target server (preferred)
 # - OR DEPLOY_SSH_KEY_BASE64: Base64-encoded private key (fallback)
 # - DEPLOY_HOST: Server hostname or IP

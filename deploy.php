@@ -61,6 +61,7 @@ task('queue:restart', function () {
 
 // Hooks
 before('deploy:symlink', 'artisan:down');       // Enable maintenance before switching
+before('deploy:symlink', 'deploy:npm_build');   // Build Vite assets so manifest.json exists
 after('deploy:symlink', 'deploy:storage_link');
 after('deploy:symlink', 'deploy:artisan_optimize');
 after('deploy:symlink', 'artisan:up');          // Disable maintenance after release

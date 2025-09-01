@@ -80,10 +80,26 @@ class Post extends Model implements HasMedia
             ->sharpen(10)
             ->nonQueued();
 
+        // JPEG fallback thumbnail
+        $this
+            ->addMediaConversion('thumb_jpg')
+            ->width(368)
+            ->height(232)
+            ->format('jpg')
+            ->sharpen(10)
+            ->nonQueued();
+
         // Web delivery conversion with responsive images (WebP)
         $this
             ->addMediaConversion('web')
             ->format('webp')
+            ->withResponsiveImages()
+            ->nonQueued();
+
+        // Fallback JPEG delivery with responsive images
+        $this
+            ->addMediaConversion('web_jpg')
+            ->format('jpg')
             ->withResponsiveImages()
             ->nonQueued();
     }
@@ -108,9 +124,16 @@ class Post extends Model implements HasMedia
     {
         $sort = $sort ?: 'newest';
         $driver = DB::connection()->getDriverName();
-        $jsonVisits = $driver === 'pgsql'
-            ? "COALESCE((stats->>'visits')::int, 0)"
-            : "COALESCE(CAST(JSON_UNQUOTE(JSON_EXTRACT(stats, '$.visits')) AS UNSIGNED), 0)";
+
+        if ($driver === 'pgsql') {
+            $jsonVisits = "COALESCE((stats->>'visits')::int, 0)";
+        } elseif ($driver === 'sqlite') {
+            // SQLite JSON1 extension: json_extract returns text; cast to integer
+            $jsonVisits = "COALESCE(CAST(json_extract(stats, '$.visits') AS INTEGER), 0)";
+        } else {
+            // MySQL / MariaDB
+            $jsonVisits = "COALESCE(CAST(JSON_UNQUOTE(JSON_EXTRACT(stats, '$.visits')) AS UNSIGNED), 0)";
+        }
 
         return match ($sort) {
             'oldest' => $query->orderBy('published_at', 'asc'),
@@ -127,6 +150,11 @@ class Post extends Model implements HasMedia
         if ($driver === 'pgsql') {
             DB::update(
                 "update posts set stats = jsonb_set(COALESCE(stats, '{}'::jsonb), '{visits}', to_jsonb(COALESCE((stats->>'visits')::int,0)+1), true) where id = ?",
+                [$this->id],
+            );
+        } elseif ($driver === 'sqlite') {
+            DB::update(
+                "update posts set stats = json_set(COALESCE(stats, '{}'), '$.visits', COALESCE(CAST(json_extract(stats, '$.visits') AS INTEGER), 0) + 1) where id = ?",
                 [$this->id],
             );
         } else {
@@ -164,13 +192,49 @@ class Post extends Model implements HasMedia
                 return $m[0];
             }
 
-            $src = $media->getUrl('web');
-            $srcset = method_exists($media, 'getSrcset') ? $media->getSrcset('web') : '';
-            $sizes = '(max-width: 768px) 100vw, 768px';
+            $sizes = '(max-width: 1200px) 100vw, 1200px';
 
-            $imgTag = '<img src="' . e($src) . '"' . ($srcset ? ' srcset="' . e($srcset) . '" sizes="' . e($sizes) . '"' : '') . ' alt="">';
+            $buildSrcSet = function(Media $m, string $conv): string {
+                if (method_exists($m, 'getSrcset')) {
+                    return (string) $m->getSrcset($conv);
+                }
+                $urls = $m->getResponsiveImageUrls($conv);
+                if (empty($urls)) {
+                    $url = $m->getUrl($conv);
+                    return $url ? ($url.' 1200w') : '';
+                }
+                $parts = [];
+                foreach ($urls as $u) {
+                    $w = 0;
+                    if (preg_match('/-(\\d+)x\./', $u, $mm)) {
+                        $w = (int) ($mm[1] ?? 0);
+                    }
+                    if ($w > 0) {
+                        $parts[] = $u.' '.$w.'w';
+                    }
+                }
+                usort($parts, function($a, $b) {
+                    $aw = (int) preg_replace('/^.*\\s(\\d+)w$/', '$1', $a);
+                    $bw = (int) preg_replace('/^.*\\s(\\d+)w$/', '$1', $b);
+                    return $aw <=> $bw;
+                });
+                return implode(', ', $parts);
+            };
 
-            return $imgTag;
+            $webpSrc = $media->getUrl('web');
+            $jpgSrc = $media->getUrl('web_jpg') ?: $media->getUrl();
+            $webpSrcset = $buildSrcSet($media, 'web');
+            $jpgSrcset = $buildSrcSet($media, 'web_jpg');
+
+            $alt = ucwords(str_replace(['-', '_'], ' ', pathinfo($basename, PATHINFO_FILENAME)));
+
+            $picture = '<picture>'
+                . ($webpSrc ? '<source type="image/webp" srcset="' . e($webpSrcset) . '" sizes="' . e($sizes) . '">' : '')
+                . ($jpgSrc ? '<source type="image/jpeg" srcset="' . e($jpgSrcset) . '" sizes="' . e($sizes) . '">' : '')
+                . '<img src="' . e($jpgSrc ?: $webpSrc) . '" alt="' . e($alt) . '" loading="lazy" decoding="async">'
+                . '</picture>';
+
+            return $picture;
         };
 
         // Replace Markdown image syntax

@@ -21,7 +21,7 @@ const props = defineProps<{
 
 const form = useForm({
     title: props.post?.title ?? '',
-    slug: props.post?.slug ?? '',
+    slug: (props.post?.slug ?? '').split('/').pop() ?? '',
     excerpt: props.post?.excerpt ?? '',
     content: props.post?.content ?? '',
     status: props.post?.status ?? 'draft',
@@ -649,11 +649,13 @@ function categoryPathSegments(selectedId: number | null): string[] {
     return segments;
 }
 
+// Non-editable prefix used in the slug UI
+const slugPrefix = computed(() => categoryPathSegments((form.category_id as any) ?? null).filter(Boolean).join('/'));
+
 // Build a path-style slug: category/subcategory/title-slug
 function buildPathStyleSlug(title: string): string {
-    const segs = categoryPathSegments((form.category_id as any) ?? null);
     const t = slugify(title || '');
-    return [...segs, t].filter(Boolean).join('/');
+    return t;
 }
 
 // Build canonical URL using a full path slug when available
@@ -1020,6 +1022,12 @@ function submitForm() {
         form.meta_keywords = normalizeKeywords(form.meta_keywords);
     }
 
+    // Sanitize slug: ensure only title-based slug (no categories)
+    const currentSlug = String(form.slug || '').trim();
+    const lastSegment = currentSlug.split('/').pop() || '';
+    const baseForSlug = lastSegment || titleStr;
+    form.slug = slugify(baseForSlug);
+
     (form as any).schema = schemaPreview.value;
 
     if (props.post) {
@@ -1146,16 +1154,22 @@ function submitForm() {
                         <!-- Slug -->
                         <div class="rounded-lg border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-950">
                             <label class="mb-1 block text-sm font-medium text-zinc-800 dark:text-zinc-200">Slug</label>
-                            <input
-                                v-model="form.slug"
-                                @input="
-                                    userEditedSlug = true;
-                                    (form as any).userEditedSlug = true;
-                                "
-                                type="text"
-                                placeholder="Slug (optional)"
-                                class="w-full rounded-md border border-zinc-300 bg-white p-2 text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-400 focus:ring-2 focus:ring-zinc-500/30 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:placeholder:text-zinc-500"
-                            />
+                            <div class="flex items-stretch rounded-md border border-zinc-300 dark:border-zinc-700 overflow-hidden">
+                                <span class="px-2 bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300 flex items-center select-none">
+                                    /blog/<span v-if="slugPrefix">{{ slugPrefix }}/</span>
+                                </span>
+                                <input
+                                    v-model="form.slug"
+                                    @input="
+                                        userEditedSlug = true;
+                                        (form as any).userEditedSlug = true;
+                                    "
+                                    type="text"
+                                    placeholder="title-slug"
+                                    class="flex-1 min-w-0 border-0 bg-white p-2 text-zinc-900 placeholder:text-zinc-400 focus:ring-0 focus:outline-none dark:bg-zinc-900 dark:text-zinc-100 dark:placeholder:text-zinc-500"
+                                />
+                            </div>
+                            <p class="mt-2 text-xs text-zinc-500 dark:text-zinc-400">Full URL preview: {{ buildCanonical(form.slug || '') }}</p>
                         </div>
 
                         <!-- Markdown editor (EasyMDE) -->

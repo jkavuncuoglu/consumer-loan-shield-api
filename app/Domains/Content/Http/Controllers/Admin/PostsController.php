@@ -117,24 +117,25 @@ class PostsController extends Controller
         // Author
         $data['author_id'] = $request->user()->id;
 
-        // Build slug as category/subcategory/title when not provided
-        if (empty($data['slug'])) {
-            $pathSegments = [];
-            if (!empty($data['category_id'])) {
-                $cat = Category::select('id', 'name', 'parent_id')->find($data['category_id']);
-                if ($cat) {
-                    if ($cat->parent_id) {
-                        $parent = Category::select('id', 'name', 'parent_id')->find($cat->parent_id);
-                        if ($parent) {
-                            $pathSegments[] = Str::slug($parent->name);
-                        }
+        // Always compose full slug as [category/subcategory]/[title_slug]
+        $pathSegments = [];
+        if (!empty($data['category_id'])) {
+            $cat = Category::select('id', 'name', 'parent_id')->find($data['category_id']);
+            if ($cat) {
+                if ($cat->parent_id) {
+                    $parent = Category::select('id', 'name', 'parent_id')->find($cat->parent_id);
+                    if ($parent) {
+                        $pathSegments[] = Str::slug($parent->name);
                     }
-                    $pathSegments[] = Str::slug($cat->name);
                 }
+                $pathSegments[] = Str::slug($cat->name);
             }
-            $titleSegment = Str::slug($data['title']);
-            $data['slug'] = str(implode('/', array_filter([...$pathSegments, $titleSegment])))->limit(255, '');
         }
+        // Use provided slug as title segment if present (last path segment), otherwise derive from title
+        $provided = (string)($data['slug'] ?? '');
+        $lastSegment = $provided !== '' ? collect(explode('/', $provided))->filter()->last() : '';
+        $titleSegment = Str::slug($lastSegment !== '' ? $lastSegment : (string)$data['title']);
+        $data['slug'] = str(implode('/', array_filter([...$pathSegments, $titleSegment])))->limit(255, '');
 
         // Primary image fallback
         if (empty($data['primary_image'])) {
@@ -208,27 +209,24 @@ class PostsController extends Controller
             'schema' => ['nullable', 'string'],
         ]);
 
-        // Prepare derived fields
-        if (empty($data['slug'])) {
-            // Build slug as category/subcategory/title when category is set
-            $pathSegments = [];
-
-            if (!empty($data['category_id'])) {
-                $cat = Category::select('id', 'name', 'parent_id')->find($data['category_id']);
-                if ($cat) {
-                    if ($cat->parent_id) {
-                        $parent = Category::select('id', 'name', 'parent_id')->find($cat->parent_id);
-                        if ($parent) {
-                            $pathSegments[] = Str::slug($parent->name);
-                        }
+        // Always compose full slug as [category/subcategory]/[title_slug]
+        $pathSegments = [];
+        if (!empty($data['category_id'])) {
+            $cat = Category::select('id', 'name', 'parent_id')->find($data['category_id']);
+            if ($cat) {
+                if ($cat->parent_id) {
+                    $parent = Category::select('id', 'name', 'parent_id')->find($cat->parent_id);
+                    if ($parent) {
+                        $pathSegments[] = Str::slug($parent->name);
                     }
-                    $pathSegments[] = Str::slug($cat->name);
                 }
+                $pathSegments[] = Str::slug($cat->name);
             }
-
-            $titleSegment = Str::slug($data['title']);
-            $data['slug'] = str(implode('/', array_filter([...$pathSegments, $titleSegment])))->limit(255, '');
         }
+        $provided = (string)($data['slug'] ?? '');
+        $lastSegment = $provided !== '' ? collect(explode('/', $provided))->filter()->last() : '';
+        $titleSegment = Str::slug($lastSegment !== '' ? $lastSegment : (string)$data['title']);
+        $data['slug'] = str(implode('/', array_filter([...$pathSegments, $titleSegment])))->limit(255, '');
 
         // Avoid mass-assigning tags on the model
         $tags = $data['tags'] ?? [];

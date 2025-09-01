@@ -17,7 +17,9 @@ const props = defineProps<{
     post: Post;
 }>();
 
+console.log(props.post);
 const href = computed(() => route('blog.post', props.post.slug));
+
 const dateStr = computed(() => (props.post.published_at ? new Date(props.post.published_at).toLocaleDateString() : ''));
 
 const md = new MarkdownIt({

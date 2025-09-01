@@ -2,7 +2,12 @@
 
 namespace App\Domains\Content\Http\Controllers\Web;
 
+use App\Domains\Content\Enums\PostStatus;
+use App\Domains\Content\Models\Category;
+use App\Domains\Content\Models\Post as PostModel;
+use App\Facades\Post;
 use App\Http\Controllers\Controller;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response as HttpResponse;
 use Inertia\Inertia;
@@ -15,22 +20,45 @@ class BlogController extends Controller
         $sort = $request->string('sort')->toString();
         $search = $request->string('q')->toString();
 
-        $data = \App\Facades\Post::getIndexData($search, $sort);
-
+        $data = Post::getIndexData($search, $sort);
         return Inertia::render('blog/Blog', $data);
     }
 
-    public function show(string $slug): Response
+    public function show(string $path): RedirectResponse|Response
     {
-        $data = \App\Facades\Post::getPostDetails($slug);
+        // Support nested paths like category/subcategory/slug. Try to resolve by category + slug when possible.
+        $trimmed = trim($path, '/');
+        $segments = $trimmed === '' ? [] : explode('/', $trimmed);
+        $slug = $segments ? end($segments) : $trimmed;
 
+        // If we have at least 2 segments, assume first is category slug and last is post slug.
+        $exists = PostModel::query()
+            ->where('slug', $trimmed)
+            ->where('status', PostStatus::Published)
+            ->exists();
+
+        if ($exists) {
+            $data = Post::getPostDetails($trimmed);
+            return Inertia::render('blog/Post', $data);
+        }
+
+        $category = Category::query()
+            ->where('slug', $segments[0] ?? '')
+            ->first();
+
+        if ($category) {
+            return redirect("/blog?category={$category->slug}");
+        }
+
+        // Fallback to slug-only behavior
+        $data = Post::getPostDetails($slug);
         return Inertia::render('blog/Post', $data);
     }
 
     public function categories(Request $request): Response
     {
         $sort = $request->string('sort')->toString();
-        $data = \App\Facades\Post::getCategoriesData($sort);
+        $data = Post::getCategoriesData($sort);
 
         return Inertia::render('blog/Categories', $data);
     }
@@ -38,7 +66,7 @@ class BlogController extends Controller
     public function tags(Request $request): Response
     {
         $sort = $request->string('sort')->toString();
-        $data = \App\Facades\Post::getTagsData($sort);
+        $data = Post::getTagsData($sort);
 
         return Inertia::render('blog/Tags', $data);
     }
@@ -46,7 +74,7 @@ class BlogController extends Controller
     public function category(Request $request, string $slug): Response
     {
         $sort = $request->string('sort')->toString();
-        $data = \App\Facades\Post::getCategoryData($slug, $sort);
+        $data = Post::getCategoryData($slug, $sort);
 
         return Inertia::render('blog/Category', $data);
     }
@@ -54,7 +82,7 @@ class BlogController extends Controller
     public function tag(Request $request, string $slug): Response
     {
         $sort = $request->string('sort')->toString();
-        $data = \App\Facades\Post::getTagData($slug, $sort);
+        $data = Post::getTagData($slug, $sort);
 
         return Inertia::render('blog/Tag', $data);
     }
@@ -63,7 +91,7 @@ class BlogController extends Controller
     {
         $sort = $request->string('sort')->toString();
         $search = $request->string('q')->toString();
-        $data = \App\Facades\Post::getSearchData($search, $sort);
+        $data = Post::getSearchData($search, $sort);
 
         return Inertia::render('blog/Search', $data);
     }
@@ -76,7 +104,7 @@ class BlogController extends Controller
         $tagIds = $request->input('tag_ids', []);
         $withFacets = $request->boolean('with_facets');
 
-        $data = \App\Facades\Post::getPostsFeedData($search, $sort, (array)$categoryIds, (array)$tagIds, $withFacets);
+        $data = Post::getPostsFeedData($search, $sort, (array)$categoryIds, (array)$tagIds, $withFacets);
 
         if (!$withFacets) {
             return response()->json($data['posts']);

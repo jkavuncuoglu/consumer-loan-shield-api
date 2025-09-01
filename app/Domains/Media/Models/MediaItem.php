@@ -45,10 +45,26 @@ class MediaItem extends Model implements HasMedia
             ->sharpen(10)
             ->nonQueued();
 
+        // JPEG fallback thumbnail
+        $this
+            ->addMediaConversion('thumb_jpg')
+            ->width(368)
+            ->height(232)
+            ->format('jpg')
+            ->sharpen(10)
+            ->nonQueued();
+
         // Main web delivery conversion (WebP) with responsive images
         $this
             ->addMediaConversion('web')
             ->format('webp')
+            ->withResponsiveImages()
+            ->nonQueued();
+
+        // Fallback JPEG delivery with responsive images
+        $this
+            ->addMediaConversion('web_jpg')
+            ->format('jpg')
             ->withResponsiveImages()
             ->nonQueued();
     }

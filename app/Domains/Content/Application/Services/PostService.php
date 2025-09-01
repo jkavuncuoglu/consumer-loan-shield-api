@@ -19,7 +19,7 @@ class PostService implements PostServiceContract
     ) {
     }
 
-    public function getIndexData(?string $search, ?string $sort): array
+    public function getIndexData(?string $search = null, ?string $sort = null): array
     {
         $sort = $sort ?: '';
         $baseQuery = Post::query()

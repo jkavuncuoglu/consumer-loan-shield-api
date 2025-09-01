@@ -30,7 +30,7 @@ jobs:
       - name: Install Composer dependencies (with dev)
         run: composer install --no-interaction --no-progress --prefer-dist
 
-      - name: Setup SSH key (supports plaintext and base64; uses main environment secrets)
+      - name: Setup Server connectivity
         env:
           DEPLOY_SSH_KEY_BASE64: ${{ secrets.DEPLOY_SSH_KEY_BASE64 }}
         shell: bash
@@ -74,7 +74,7 @@ jobs:
           DEPLOY_PHP_PATH: ${{ secrets.DEPLOY_PHP_PATH }}
           DEPLOY_BRANCH: ${{ secrets.DEPLOY_BRANCH || 'main' }}
         run: |
-          vendor/bin/dep deploy "$STAGE" -vvv
+          vendor/bin/dep deploy gce -vvv
 
 # Required environment secrets (environment: main):
 # - DEPLOY_SSH_KEY: Private SSH key (PEM/OPENSSH) with access to the target server (preferred)

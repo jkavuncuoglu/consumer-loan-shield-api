@@ -1,52 +1,70 @@
-name: Deploy Consumerloanshield to GCP
+name: Deploy
 
 on:
   pull_request:
-    types:
-      - closed
-    branches:
-      - main  # Deploy only when a PR into main is closed (merged)
+    types: [closed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      stage:
+        description: "Target stage"
+        required: false
+        default: "production"
 
 jobs:
   deploy:
-    if: github.event.pull_request.merged == true
+    if: github.event.pull_request.merged == true || github.event_name == 'workflow_dispatch'
     environment: main
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
 
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
         with:
           php-version: '8.4'
+          tools: composer:v2
 
-      - name: Install dependencies
-        run: composer install --no-dev --no-interaction --prefer-dist
+      - name: Install Composer dependencies (with dev)
+        run: composer install --no-interaction --no-progress --prefer-dist
 
-      # Configure SSH
-      - name: Configure SSH
+      - name: Start ssh-agent and add key
+        uses: webfactory/ssh-agent@v0.9.0
+        with:
+          ssh-private-key: |
+            ${{ secrets.DEPLOY_SSH_KEY }}
+
+      - name: Add known_hosts
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
         run: |
-          set -e
           mkdir -p ~/.ssh
-          chmod 700 ~/.ssh
-              chmod 700 ~/.ssh
-              echo "${{ secrets.DEPLOY_SSH_KEY_BASE64 }}" | base64 --decode > ~/.ssh/id_ed25519
-              chmod 600 ~/.ssh/id_ed25519
-              ssh-keyscan -H "${{ secrets.DEPLOY_HOST }}" >> ~/.ssh/known_hosts || true
+          ssh-keyscan -H "$DEPLOY_HOST" >> ~/.ssh/known_hosts
 
-          - name: Add SSH key to agent (for agent forwarding)
-            run: |
-              eval "$(ssh-agent -s)"
-              ssh-add ~/.ssh/id_ed25519
-        shell: bash
-
-      # Test SSH connectivity
-      - name: Test SSH
+      - name: Test SSH connectivity
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
         run: |
-          set -e
-          ssh -i ~/.ssh/id_ed25519 "${{ secrets.DEPLOY_USER }}"@"${{ secrets.DEPLOY_HOST }}" "echo 'SSH OK'" || { echo "SSH connection failed"; exit 1; }
+          ssh -o BatchMode=yes "$DEPLOY_USER@$DEPLOY_HOST" "echo SSH OK"
 
       - name: Run Deployer
-        run: vendor/bin/dep deploy gce -vvv
+        env:
+          STAGE: ${{ github.event.inputs.stage || 'production' }}
+          REPO: ${{ github.repositoryUrl }}
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
+          DEPLOY_PHP_PATH: ${{ secrets.DEPLOY_PHP_PATH }}
+          DEPLOY_BRANCH: ${{ secrets.DEPLOY_BRANCH || 'main' }}
+        run: |
+          vendor/bin/dep deploy "$STAGE" -vvv
+
+# Required repository secrets:
+# - DEPLOY_SSH_KEY: Private SSH key with access to the target server
+# - DEPLOY_HOST: Server hostname or IP
+# - DEPLOY_USER: SSH user
+# - DEPLOY_PATH: Deploy base path, e.g., /var/www/loan-shield
+# - (optional) DEPLOY_PHP_PATH: Path to PHP binary on server

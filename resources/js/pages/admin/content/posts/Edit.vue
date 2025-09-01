@@ -58,7 +58,7 @@ const form = useForm({
 (form as any).schema = props.post?.schema ?? '';
 
 // Tabs and preview modal state
-const activeTab = ref<'edit' | 'revisions'>('edit');
+const activeTab = ref<'edit' | 'seo' | 'revisions'>('edit');
 const showPreviewModal = ref(false);
 function openPreview() {
     showPreviewModal.value = true;
@@ -629,6 +629,16 @@ const keywordsStatus = computed(() => {
     return 'good';
 });
 
+// Google SERP preview computed values
+const serpTitle = computed(() => (form.meta_title || '').trim() || (form.title || '').trim());
+const serpUrl = computed(() => {
+    const canon = (form.canonical_url || '').trim();
+    if (canon) return canon;
+    const slug = (form.slug || '').trim() || buildPathStyleSlug(form.title || '');
+    return buildCanonical(slug);
+});
+const serpDescription = computed(() => (form.meta_description || '').trim() || (form.excerpt || '').trim());
+
 // Build category path segments from current selection
 function categoryPathSegments(selectedId: number | null): string[] {
     const segments: string[] = [];
@@ -1136,6 +1146,18 @@ function submitForm() {
                         type="button"
                         class="border-b-2 px-2 py-2 text-sm"
                         :class="
+                            activeTab === 'seo'
+                                ? 'border-primary text-primary'
+                                : 'border-transparent text-zinc-500 hover:text-zinc-700 dark:text-zinc-400 dark:hover:text-zinc-200'
+                        "
+                        @click="activeTab = 'seo'"
+                    >
+                        SEO
+                    </button>
+                    <button
+                        type="button"
+                        class="ml-auto border-b-2 px-2 py-2 text-sm"
+                        :class="
                             activeTab === 'revisions'
                                 ? 'border-primary text-primary'
                                 : 'border-transparent text-zinc-500 hover:text-zinc-700 dark:text-zinc-400 dark:hover:text-zinc-200'
@@ -1189,7 +1211,7 @@ function submitForm() {
                         />
 
                         <!-- SEO Basics (moved below Slug) -->
-                        <div class="rounded-lg border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-950">
+                        <div v-if="false" class="rounded-lg border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-950">
                             <div class="mb-2 flex items-center justify-between">
                                 <h2 class="text-sm font-semibold text-zinc-700 dark:text-zinc-300">SEO Basics</h2>
                                 <button
@@ -1313,7 +1335,7 @@ function submitForm() {
                         </div>
 
                         <!-- Schema preview and helpers -->
-                        <div class="space-y-2 rounded-md border border-zinc-200 bg-white p-3 dark:border-zinc-800 dark:bg-zinc-950">
+                        <div v-if="false" class="space-y-2 rounded-md border border-zinc-200 bg-white p-3 dark:border-zinc-800 dark:bg-zinc-950">
                             <div class="flex items-center justify-between">
                                 <div class="flex items-center gap-1">
                                     <h3 class="text-sm font-medium text-zinc-800 dark:text-zinc-200">Schema preview</h3>
@@ -1630,7 +1652,231 @@ function submitForm() {
 
                     <!-- Publishing panel removed -->
 
-                    <!-- SEO -->
+                    <!-- SEO moved to SEO tab -->
+                </aside>
+            </form>
+
+            <!-- SEO Tab Content -->
+            <div v-if="activeTab === 'seo'" :class="['grid grid-cols-1 gap-6', sidebarOpen ? 'md:grid-cols-10' : 'md:grid-cols-1']">
+                <div :class="[sidebarOpen ? 'md:col-span-7' : 'md:col-span-10']" class="space-y-4">
+                    <!-- SEO Basics -->
+                    <div class="rounded-lg border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-950">
+                        <div class="mb-2 flex items-center justify-between">
+                            <h2 class="text-sm font-semibold text-zinc-700 dark:text-zinc-300">SEO Basics</h2>
+                            <button
+                                type="button"
+                                class="inline-flex items-center rounded px-2 py-1 text-zinc-700 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-900"
+                                @click="openSeoBasics = !openSeoBasics"
+                            >
+                                <Minimize2 v-if="openSeoBasics" class="h-4 w-4" />
+                                <Maximize2 v-else class="h-4 w-4" />
+                            </button>
+                        </div>
+                        <div v-show="openSeoBasics" class="grid gap-3">
+                            <div class="flex flex-col gap-2">
+                                <label class="text-sm font-medium text-zinc-800 dark:text-zinc-200">Canonical URL</label>
+                                <input
+                                    v-model="form.canonical_url"
+                                    @input="
+                                        userEditedCanonical = true;
+                                        (form as any).userEditedCanonical = true;
+                                    "
+                                    type="url"
+                                    placeholder="https://example.com/your-post"
+                                    class="rounded-md border border-zinc-300 bg-white p-2 text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-400 focus:ring-2 focus:ring-zinc-500/30 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:placeholder:text-zinc-500"
+                                />
+                                <p class="text-xs text-zinc-500 dark:text-zinc-400">Preferred URL for search engines.</p>
+                            </div>
+
+                            <!-- Meta Title -->
+                            <div class="flex flex-col gap-2">
+                                <label class="text-sm font-medium text-zinc-800 dark:text-zinc-200">Meta Title</label>
+                                <input
+                                    v-model="form.meta_title"
+                                    @input="userEditedMetaTitle = true"
+                                    type="text"
+                                    maxlength="70"
+                                    placeholder="SEO title shown in SERPs (aim for 30–60 characters)."
+                                    class="rounded-md border border-zinc-300 bg-white p-2 text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-400 focus:ring-2 focus:ring-zinc-500/30 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:placeholder:text-zinc-500"
+                                />
+                                <div
+                                    class="flex justify-between text-xs"
+                                    :class="metaTitleStatus === 'good' ? 'text-zinc-500 dark:text-zinc-400' : 'text-amber-600'"
+                                >
+                                    <span>
+                                        {{
+                                            metaTitleStatus === 'empty'
+                                                ? 'Provide a clear, unique title.'
+                                                : metaTitleStatus === 'short'
+                                                  ? 'Title may be too short.'
+                                                  : metaTitleStatus === 'long'
+                                                    ? 'Title may be truncated in search results.'
+                                                    : 'Looks good.'
+                                        }}
+                                    </span>
+                                    <span>{{ metaTitleLen }}/60</span>
+                                </div>
+                            </div>
+
+                            <!-- Meta Keywords -->
+                            <div class="flex flex-col gap-2">
+                                <label class="text-sm font-medium text-zinc-800 dark:text-zinc-200">Meta Keywords</label>
+                                <input
+                                    v-model="form.meta_keywords"
+                                    @input="userEditedMetaKeywords = true"
+                                    @blur="form.meta_keywords = normalizeKeywords(form.meta_keywords || '')"
+                                    type="text"
+                                    maxlength="255"
+                                    placeholder="Comma-separated keywords (1–10)."
+                                    class="rounded-md border border-zinc-300 bg-white p-2 text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-400 focus:ring-2 focus:ring-zinc-500/30 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:placeholder:text-zinc-500"
+                                />
+                                <div
+                                    class="flex justify-between text-xs"
+                                    :class="keywordsStatus === 'good' ? 'text-zinc-500 dark:text-zinc-400' : 'text-amber-600'"
+                                >
+                                    <span>
+                                        {{
+                                            keywordsStatus === 'empty'
+                                                ? 'Add 1–10 relevant keywords separated by commas.'
+                                                : keywordsStatus === 'too_many'
+                                                  ? 'Limit keywords to 10 for clarity.'
+                                                  : 'Looks good.'
+                                        }}
+                                    </span>
+                                    <span>{{ keywordsCount }} keyword{{ keywordsCount === 1 ? '' : 's' }}</span>
+                                </div>
+                            </div>
+
+                            <div class="flex flex-col gap-2">
+                                <label class="text-sm font-medium text-zinc-800 dark:text-zinc-200"
+                                    >Meta Description <span class="text-red-600">*</span></label
+                                >
+                                <textarea
+                                    v-model="form.meta_description"
+                                    rows="3"
+                                    maxlength="160"
+                                    required
+                                    placeholder="Up to ~160 characters describing this post."
+                                    class="rounded-md border border-zinc-300 bg-white p-2 text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-400 focus:ring-2 focus:ring-red-500/30 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:placeholder:text-zinc-500"
+                                />
+                                <div
+                                    class="flex justify-between text-xs"
+                                    :class="(form.meta_description || '').length ? 'text-zinc-500 dark:text-zinc-400' : 'text-red-600'"
+                                >
+                                    <span>{{ (form.meta_description || '').length ? 'Shown in search snippets.' : 'Meta description is required.' }}</span>
+                                    <span>{{ (form.meta_description || '').length }}/160</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Google SERP Preview -->
+                    <div class="rounded-lg border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-950">
+                        <div class="mb-2 text-sm font-semibold text-zinc-800 dark:text-zinc-200">Google result preview</div>
+                        <div class="space-y-1">
+                            <div class="text-lg leading-snug text-[#1a0dab] dark:text-blue-400">{{ serpTitle || 'Example result title' }}</div>
+                            <div class="text-xs text-green-700 dark:text-emerald-400 break-all">{{ serpUrl }}</div>
+                            <div class="text-sm text-zinc-700 dark:text-zinc-300 line-clamp-2">{{ serpDescription || 'This is an example meta description preview. It will show how your snippet might look in Google results.' }}</div>
+                        </div>
+                    </div>
+
+                    <!-- Schema preview and helpers -->
+                    <div class="space-y-2 rounded-md border border-zinc-200 bg-white p-3 dark:border-zinc-800 dark:bg-zinc-950">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-1">
+                                <h3 class="text-sm font-medium text-zinc-800 dark:text-zinc-200">Schema preview</h3>
+                                <div class="ml-3 rounded border border-zinc-300 p-0.5 text-xs dark:border-zinc-700">
+                                    <button
+                                        type="button"
+                                        :class="[
+                                            'rounded px-2 py-0.5',
+                                            schemaView === 'formatted'
+                                                ? 'bg-zinc-200 text-zinc-900 dark:bg-zinc-800 dark:text-zinc-100'
+                                                : 'text-zinc-600 dark:text-zinc-400',
+                                        ]"
+                                        @click="schemaView = 'formatted'"
+                                    >
+                                        Formatted
+                                    </button>
+                                    <button
+                                        type="button"
+                                        :class="[
+                                            'rounded px-2 py-0.5',
+                                            schemaView === 'json'
+                                                ? 'bg-zinc-200 text-zinc-900 dark:bg-zinc-800 dark:text-zinc-100'
+                                                : 'text-zinc-600 dark:text-zinc-400',
+                                        ]"
+                                        @click="schemaView = 'json'"
+                                    >
+                                        JSON
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <button
+                                    type="button"
+                                    @click="useFirstImageForSocial"
+                                    class="inline-flex items-center gap-1 rounded border border-zinc-300 bg-white px-2 py-1 text-xs text-zinc-800 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
+                                >
+                                    Use first image for social
+                                </button>
+                                <button
+                                    type="button"
+                                    @click="copySchema"
+                                    class="inline-flex items-center gap-1 rounded bg-primary px-2 py-1 text-xs text-white"
+                                >
+                                    Copy
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Formatted view -->
+                        <div v-if="schemaView === 'formatted'" class="rounded-md border border-zinc-100 p-3 dark:border-zinc-800">
+                            <div v-if="schemaObj" class="space-y-2 text-sm">
+                                <div class="grid grid-cols-3 gap-2">
+                                    <div class="text-zinc-500 dark:text-zinc-400">Headline</div>
+                                    <div class="col-span-2 text-zinc-900 dark:text-zinc-100">{{ schemaObj.headline || '—' }}</div>
+
+                                    <div class="text-zinc-500 dark:text-zinc-400">Description</div>
+                                    <div class="col-span-2 text-zinc-900 dark:text-zinc-100">{{ schemaObj.description || '—' }}</div>
+
+                                    <div class="text-zinc-500 dark:text-zinc-400">URL</div>
+                                    <div class="col-span-2">
+                                        <a
+                                            v-if="schemaObj.url"
+                                            :href="schemaObj.url"
+                                            target="_blank"
+                                            class="text-emerald-600 underline dark:text-emerald-400"
+                                        >{{ schemaObj.url }}</a>
+                                        <span v-else class="text-zinc-900 dark:text-zinc-100">—</span>
+                                    </div>
+
+                                    <div class="text-zinc-500 dark:text-zinc-400">Image</div>
+                                    <div class="col-span-2">
+                                        <div v-if="schemaObj.image && schemaObj.image.length" class="flex items-center gap-2">
+                                            <img :src="schemaObj.image[0]" alt="" class="h-10 w-16 rounded object-cover" />
+                                            <span class="truncate text-zinc-900 dark:text-zinc-100">{{ schemaObj.image[0] }}</span>
+                                        </div>
+                                        <span v-else class="text-zinc-900 dark:text-zinc-100">—</span>
+                                    </div>
+
+                                    <div class="text-zinc-500 dark:text-zinc-400">Published</div>
+                                    <div class="col-span-2 text-zinc-900 dark:text-zinc-100">{{ schemaObj.datePublished || '—' }}</div>
+
+                                    <div class="text-zinc-500 dark:text-zinc-400">Modified</div>
+                                    <div class="col-span-2 text-zinc-900 dark:text-zinc-100">{{ schemaObj.dateModified || '—' }}</div>
+                                </div>
+                            </div>
+                            <div v-else class="text-xs text-red-600">Invalid schema JSON.</div>
+                        </div>
+
+                        <!-- JSON view -->
+                        <pre v-else class="max-h-64 overflow-auto rounded bg-zinc-50 p-3 text-xs text-zinc-800 dark:bg-zinc-900 dark:text-zinc-100"><code>{{ schemaPreview }}</code></pre>
+                    </div>
+                </div>
+
+                <!-- Right: SEO Panel -->
+                <aside v-show="sidebarOpen" class="space-y-4 md:sticky md:top-4 md:col-span-3">
                     <SeoPanel
                         :form="form"
                         @twitter-desc-edited="userEditedTwitterDesc = true"
@@ -1638,7 +1884,7 @@ function submitForm() {
                         @twitter-image-edited="userEditedTwitterImageUrl = true"
                     />
                 </aside>
-            </form>
+            </div>
 
             <!-- Image Picker Modal -->
             <div

@@ -7,8 +7,8 @@ require 'recipe/laravel.php';
 
 set('repository', 'git@github.com:jkavucnuoglu/consumerLoanShieldAuto.git');
 
-add('shared_files', []);
-add('shared_dirs', []);
+add('shared_files', ['.env']);
+add('shared_dirs', ['storage', 'bootstrap/cache']);
 add('writable_dirs', []);
 
 // Hosts
@@ -19,6 +19,14 @@ host('gce')
     ->set('remote_user', 'jkavuncuoglu')
     ->set('deploy_path', '/var/www/consumerloanshield');
 
-// Hooks
 
+// npm build
+
+task('deploy:npm_build', function () {
+    run('cd {{release_path}} && npm install --legacy-peer-deps'); // install dependencies
+    run('cd {{release_path}} && npm run build'); // run build
+})->desc('Build frontend assets');
+
+// Hooks
+after('deploy:vendors', 'deploy:npm_build');
 after('deploy:failed', 'deploy:unlock');

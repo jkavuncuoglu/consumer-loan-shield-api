@@ -30,11 +30,18 @@ jobs:
       - name: Install Composer dependencies (with dev)
         run: composer install --no-interaction --no-progress --prefer-dist
 
-      - name: Start ssh-agent and add key
-        uses: webfactory/ssh-agent@v0.9.0
-        with:
-          ssh-private-key: |
-            ${{ secrets.DEPLOY_SSH_KEY }}
+      - name: Decode base64 SSH key and add to agent
+        if: ${{ secrets.DEPLOY_SSH_KEY_BASE64 != '' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          echo "${{ secrets.DEPLOY_SSH_KEY_BASE64 }}" | base64 --decode > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          eval "$(ssh-agent -s)"
+          ssh-add ~/.ssh/id_ed25519
+          ssh-add -l
 
       - name: Add known_hosts
         env:
@@ -63,7 +70,8 @@ jobs:
           vendor/bin/dep deploy "$STAGE" -vvv
 
 # Required repository secrets:
-# - DEPLOY_SSH_KEY: Private SSH key with access to the target server
+# - DEPLOY_SSH_KEY: Private SSH key (PEM/OPENSSH) with access to the target server (preferred)
+# - OR DEPLOY_SSH_KEY_BASE64: Base64-encoded private key (fallback)
 # - DEPLOY_HOST: Server hostname or IP
 # - DEPLOY_USER: SSH user
 # - DEPLOY_PATH: Deploy base path, e.g., /var/www/loan-shield

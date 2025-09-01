@@ -375,6 +375,9 @@ class PostsController extends Controller
     {
         $model = Post::withTrashed()->findOrFail($post);
         $model->restore();
+        // Upon restore, set status back to draft per requirements
+        $model->status = PostStatus::Draft;
+        $model->save();
 
         return back()->with('success', 'Post restored');
     }

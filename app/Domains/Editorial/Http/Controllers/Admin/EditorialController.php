@@ -2,11 +2,13 @@
 
 namespace App\Domains\Editorial\Http\Controllers\Admin;
 
+use App\Domains\Content\Enums\PostStatus;
 use App\Domains\Content\Models\Post;
 use App\Domains\Editorial\Models\EditorialRecord;
 use App\Domains\Editorial\Models\PostLink;
 use App\Domains\Editorial\Models\Reference;
 use App\Http\Controllers\Controller;
+use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
@@ -20,7 +22,7 @@ class EditorialController extends Controller
 
         $rows = DB::table('posts as p')
             ->leftJoin('editorial_meta as e', 'e.post_id', '=', 'p.id')
-            ->select('p.id', 'p.title', 'p.slug', 'p.status as post_status', DB::raw("COALESCE(e.status, 'draft') as editorial_status"), 'p.category_id')
+            ->select('p.id', 'p.title', 'p.slug', 'p.status as post_status', DB::raw("COALESCE(e.status, 'draft') as editorial_status"), 'p.category_id', 'p.scheduled_at', 'p.published_at')
             ->orderByDesc('p.updated_at')
             ->limit(200)
             ->get();
@@ -71,13 +73,102 @@ class EditorialController extends Controller
         $data = $request->validate([
             'post_id' => ['required', 'integer', 'exists:posts,id'],
             'status' => ['required', 'in:draft,in_review,approved,scheduled,published'],
+            'scheduled_at' => ['nullable', 'date'],
+            'schedule_now' => ['nullable', 'boolean'],
         ]);
-        $meta = EditorialRecord::firstOrCreate(['post_id' => $data['post_id']], ['status' => 'draft']);
-        $meta->status = $data['status'];
-        $meta->save();
-        $this->logEvent($data['post_id'], $request->user()?->id, 'status.changed', ['status' => $data['status']]);
 
-        return response()->json(['message' => 'Status updated']);
+        $post = Post::findOrFail($data['post_id']);
+        $meta = EditorialRecord::firstOrCreate(['post_id' => $post->id], ['status' => 'draft']);
+        $oldEditorial = $meta->status ?? 'draft';
+        $target = $data['status'];
+        $now = CarbonImmutable::now();
+
+        if ($target === 'scheduled') {
+            $scheduleNow = (bool)($data['schedule_now'] ?? false);
+            $scheduledAtInput = $data['scheduled_at'] ?? null;
+
+            // If coming from Approved -> Scheduled without a schedule time, ask for it (UI modal)
+            if (!$scheduleNow && !$scheduledAtInput && $oldEditorial === 'approved') {
+                return response()->json([
+                    'requires_schedule' => true,
+                    'message' => 'Schedule time required to move to Scheduled.',
+                ]);
+            }
+
+            if ($scheduleNow) {
+                $post->status = PostStatus::Published;
+                $post->published_at = $now;
+                $post->scheduled_at = $now;
+                $meta->status = 'published';
+                $effective = 'published';
+            } else {
+                // Validate and apply provided scheduled_at
+                try {
+                    $scheduledAt = CarbonImmutable::parse((string) $scheduledAtInput);
+                } catch (\Throwable $e) {
+                    return response()->json(['errors' => ['scheduled_at' => ['Invalid schedule time.']]], 422);
+                }
+
+                // Reject previous days (earlier than today)
+                if ($scheduledAt->isBefore($now->startOfDay())) {
+                    return response()->json(['errors' => ['scheduled_at' => ['Scheduled time cannot be in the past.']]], 422);
+                }
+
+                if ($scheduledAt->lessThanOrEqualTo($now)) {
+                    // If time is now or earlier (same day), publish immediately
+                    $post->status = PostStatus::Published;
+                    $post->published_at = $post->published_at ?: $now;
+                    $post->scheduled_at = $scheduledAt;
+                    $meta->status = 'published';
+                    $effective = 'published';
+                } else {
+                    // Future -> keep scheduled
+                    $post->status = PostStatus::Scheduled;
+                    $post->scheduled_at = $scheduledAt;
+                    $meta->status = 'scheduled';
+                    $effective = 'scheduled';
+                }
+            }
+
+            $post->save();
+            $meta->save();
+            $this->logEvent($post->id, $request->user()?->id, 'status.changed', ['status' => $target]);
+
+            return response()->json([
+                'message' => 'Status updated',
+                'effective_status' => $effective,
+                'scheduled_at' => $post->scheduled_at,
+                'published_at' => $post->published_at,
+            ]);
+        }
+
+        // Other statuses: sync both editorial and post statuses
+        $effective = $target;
+        switch ($target) {
+            case 'draft':
+                $post->status = PostStatus::Draft;
+                $post->scheduled_at = null; // reset schedule when moving back
+                break;
+            case 'in_review':
+                $post->status = PostStatus::InReview;
+                $post->scheduled_at = null;
+                break;
+            case 'approved':
+                $post->status = PostStatus::Approved;
+                $post->scheduled_at = null;
+                break;
+            case 'published':
+                $post->status = PostStatus::Published;
+                $post->published_at = $post->published_at ?: $now;
+                break;
+        }
+
+        $post->save();
+        $meta->status = $target;
+        $meta->save();
+        $this->logEvent($post->id, $request->user()?->id, 'status.changed', ['status' => $target]);
+
+        return response()->json(['message' => 'Status updated', 'effective_status' => $effective, 'scheduled_at' => $post->scheduled_at, 'published_at' => $post->published_at]);
     }
 
     public function suggestLinks(Request $request)

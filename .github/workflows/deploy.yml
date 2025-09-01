@@ -1,0 +1,105 @@
+name: Deploy
+
+on:
+  pull_request:
+    types: [closed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      stage:
+        description: "Target stage"
+        required: false
+        default: "production"
+
+jobs:
+  deploy:
+    if: github.event.pull_request.merged == true || github.event_name == 'workflow_dispatch'
+    environment: main
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          tools: composer:v2
+
+      - name: Install Composer dependencies (with dev)
+        run: composer install --no-interaction --no-progress --prefer-dist
+
+      - name: Setup Server connectivity
+        env:
+          DEPLOY_SSH_KEY_BASE64: ${{ secrets.DEPLOY_SSH_KEY_BASE64 }}
+          GITHUB_DEPLOY_KEY_BASE64: ${{ secrets.GITHUB_DEPLOY_KEY_BASE64 }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+
+          # Server SSH key (required)
+          if [ -n "${DEPLOY_SSH_KEY_BASE64:-}" ]; then
+            echo "Decoding base64 SSH key for server access"
+            echo "$DEPLOY_SSH_KEY_BASE64" | base64 --decode > ~/.ssh/id_ed25519
+            chmod 600 ~/.ssh/id_ed25519
+          else
+            echo "Error: No server SSH key provided (DEPLOY_SSH_KEY_BASE64)." >&2
+            exit 1
+          fi
+
+          # Optional GitHub deploy key (read access to repo)
+          if [ -n "${GITHUB_DEPLOY_KEY_BASE64:-}" ]; then
+            echo "Decoding base64 GitHub deploy key"
+            echo "$GITHUB_DEPLOY_KEY_BASE64" | base64 --decode > ~/.ssh/id_github
+            chmod 600 ~/.ssh/id_github
+          else
+            echo "Warning: GITHUB_DEPLOY_KEY_BASE64 not set; remote will rely on forwarded keys for GitHub access."
+          fi
+
+          # Start agent and add keys
+          eval "$(ssh-agent -s)"
+          ssh-add ~/.ssh/id_ed25519
+          if [ -f ~/.ssh/id_github ]; then
+            ssh-add ~/.ssh/id_github
+          fi
+          ssh-add -l
+
+      - name: Add known_hosts
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+        run: |
+          mkdir -p ~/.ssh
+          # Target server
+          ssh-keyscan -H "$DEPLOY_HOST" >> ~/.ssh/known_hosts
+          # GitHub host used by remote mirror
+          ssh-keyscan -H github.com >> ~/.ssh/known_hosts
+
+      - name: Test SSH connectivity
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+        run: |
+          ssh -o BatchMode=yes "$DEPLOY_USER@$DEPLOY_HOST" "echo SSH OK"
+
+      - name: Run Deployer
+        env:
+          STAGE: ${{ github.event.inputs.stage || 'production' }}
+          REPO: ${{ github.repositoryUrl }}
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
+          DEPLOY_PHP_PATH: ${{ secrets.DEPLOY_PHP_PATH }}
+          DEPLOY_BRANCH: ${{ secrets.DEPLOY_BRANCH || 'main' }}
+        run: |
+          vendor/bin/dep deploy gce -vvv
+
+# Required environment secrets (environment: main):
+# - DEPLOY_SSH_KEY: Private SSH key (PEM/OPENSSH) with access to the target server (preferred)
+# - OR DEPLOY_SSH_KEY_BASE64: Base64-encoded private key (fallback)
+# - DEPLOY_HOST: Server hostname or IP
+# - DEPLOY_USER: SSH user
+# - DEPLOY_PATH: Deploy base path, e.g., /var/www/loan-shield
+# - (optional) DEPLOY_PHP_PATH: Path to PHP binary on server

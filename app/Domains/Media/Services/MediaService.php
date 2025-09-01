@@ -22,6 +22,8 @@ class MediaService
     {
         $mime = $file->getMimeType();
         $isImage = is_string($mime) && str_starts_with($mime, 'image/');
+        // Enable responsive images only for raster formats supported by GD/Spatie image
+        $enableResponsive = $isImage && !in_array($mime, ['image/svg+xml', 'image/x-icon'], true);
 
         // Optimize in-place for images (works on local tmp path)
         if ($isImage) {
@@ -44,9 +46,12 @@ class MediaService
         $item->save();
 
         /** @var Media $media */
-        $media = $item
-            ->addMedia($file)
-            ->withResponsiveImages()
+        $adder = $item->addMedia($file);
+        if ($enableResponsive) {
+            $adder->withResponsiveImages();
+        }
+
+        $media = $adder
             ->usingName($this->buildName($title ?: $file->getClientOriginalName()))
             ->toMediaCollection($collection, config('media-library.disk_name', 'media'));
 

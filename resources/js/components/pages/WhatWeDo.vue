@@ -71,8 +71,7 @@ defineOptions({ name: 'WhatWeDo' });
                 <div>
                     <h2 class="text-2xl font-bold text-zinc-900 md:text-3xl dark:text-zinc-50">What we do</h2>
                     <p class="mt-4 text-lg leading-relaxed text-zinc-700 dark:text-zinc-300">
-                        Buying a new car should be exciting—not overwhelming. That’s why we’ve built a platform that simplifies the car loan process,
-                        giving you the clear, reliable information and powerful tools you need to:
+                        Managing loans and insurance should be empowering—not overwhelming. Consumer LoanShield gives you clear, reliable information and powerful tools to help you:
                     </p>
                     <ul class="mt-4 pl-6 text-zinc-700 dark:text-zinc-300">
                         <li class="flex items-start gap-2 text-lg leading-relaxed text-zinc-700 dark:text-zinc-300">
@@ -83,7 +82,7 @@ defineOptions({ name: 'WhatWeDo' });
                                     clip-rule="evenodd"
                                 />
                             </svg>
-                            <span>Understand loan terms with confidence</span>
+                            <span>Understand loan and insurance terms so you know exactly what you’re committing to</span>
                         </li>
                         <li class="flex items-start gap-2 text-lg leading-relaxed text-zinc-700 dark:text-zinc-300">
                             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="mt-0.5 h-4 w-4 text-emerald-500">
@@ -93,7 +92,9 @@ defineOptions({ name: 'WhatWeDo' });
                                     clip-rule="evenodd"
                                 />
                             </svg>
-                            <span>Compare offers side-by-side</span>
+                            <span>
+                                Compare offers side-by-side to find the best fit for your budget and lifestyle
+                            </span>
                         </li>
                         <li class="flex items-start gap-2 text-lg leading-relaxed text-zinc-700 dark:text-zinc-300">
                             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="mt-0.5 h-4 w-4 text-emerald-500">
@@ -103,12 +104,13 @@ defineOptions({ name: 'WhatWeDo' });
                                     clip-rule="evenodd"
                                 />
                             </svg>
-                            <span>Find the best lender for your budget and lifestyle</span>
+                            <span>Spot predatory tactics used by lenders, insurers, and salespeople</span>
                         </li>
                     </ul>
                     <p class="mt-4 text-lg leading-relaxed text-zinc-700 dark:text-zinc-300">
-                        With Consumer LoanShield Auto, you’ll have the knowledge to make sound financial choices, so you can enjoy your car ownership
-                        journey for years to come.
+
+
+                        With Consumer LoanShield, you’ll gain the knowledge to make informed, safe financial decisions, giving you confidence and control over your financial commitments.
                     </p>
                     <div class="mt-6">
                         <Link

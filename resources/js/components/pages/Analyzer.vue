@@ -21,7 +21,7 @@ const totalInterest = computed(() => totalPaid.value - loanAmount.value);
 </script>
 
 <template>
-    <section id="analyze" class="bg-[#F8FAFC] py-14 md:py-20 dark:bg-zinc-900">
+    <section id="analyze" class="bg-white py-14 md:py-20 dark:bg-zinc-900">
         <div class="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-4 lg:grid-cols-2 lg:px-8">
             <div>
                 <h3 class="text-2xl font-bold text-zinc-900 md:text-3xl dark:text-white">Analyze your loan offer in seconds</h3>

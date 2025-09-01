@@ -54,7 +54,7 @@ function monthlyPayment(amount: number, apr: number, months: number) {
           <h2 class="text-2xl font-bold text-zinc-900 md:text-3xl dark:text-zinc-50">Interactive Loan Comparison</h2>
           <p class="mt-2 text-zinc-700 dark:text-zinc-300">Enter your details to see tailored recommendations and filter by what matters to you.</p>
         </div>
-        <a href="#calculators" class="hidden rounded-md px-4 py-2 text-sm font-medium text-white md:inline-flex" style="background-color:#50C878;">Try calculators</a>
+        <a href="#calculators" class="hidden rounded-md px-4 py-2 text-sm font-medium text-white md:inline-flex bg-emerald-700 hover:bg-emerald-600">Try calculators</a>
       </div>
 
       <div class="grid gap-8 md:grid-cols-3">
@@ -125,7 +125,7 @@ function monthlyPayment(amount: number, apr: number, months: number) {
             </div>
             <div v-if="filteredOffers.length === 0" class="rounded-md bg-zinc-50 p-4 text-sm text-zinc-600 dark:bg-zinc-900 dark:text-zinc-300">No offers match your filters.</div>
           </div>
-          <a href="#cta" class="mt-5 inline-flex w-full items-center justify-center rounded-md px-4 py-2 font-medium text-white" style="background-color:#50C878;">Compare loans now</a>
+          <a href="#cta" class="mt-5 inline-flex w-full items-center justify-center rounded-md px-4 py-2 font-medium text-white bg-emerald-700 hover:bg-emerald-600">Compare loans now</a>
         </div>
       </div>
     </div>

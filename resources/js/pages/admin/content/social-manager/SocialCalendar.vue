@@ -230,7 +230,7 @@ function handleSaved() {
                     </Link>
                     <button
                         type="button"
-                        class="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white shadow hover:bg-emerald-700 focus:ring-2 focus:ring-emerald-500"
+                        class="rounded-lg bg-emerald-700 hover:bg-emerald-600 px-4 py-2 text-sm font-semibold text-white shadow hover:bg-emerald-700 hover:bg-emerald-600 focus:ring-2 focus:ring-emerald-500"
                         @click="openBlankComposer"
                     >
                         + New Auto Loan Note

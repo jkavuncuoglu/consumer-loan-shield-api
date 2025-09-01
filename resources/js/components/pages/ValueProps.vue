@@ -5,7 +5,7 @@
             <div class="mt-8 grid gap-6 md:grid-cols-2">
                 <div class="space-y-5">
                     <div class="flex items-start gap-3 rounded-lg border border-zinc-200 p-5 dark:border-zinc-800">
-                        <div class="mt-1 h-2 w-2 shrink-0 rounded-full" style="background-color:#50C878;"></div>
+                        <div class="mt-1 h-2 w-2 shrink-0 rounded-full bg-emerald-700 hover:bg-emerald-600"></div>
                         <div>
                             <p class="font-semibold text-zinc-900 dark:text-white">Understanding Consumer Loans</p>
                             <p class="mt-1 text-zinc-600 dark:text-zinc-400">
@@ -15,7 +15,7 @@
                     </div>
 
                     <div class="flex items-start gap-3 rounded-lg border border-zinc-200 p-5 dark:border-zinc-800">
-                        <div class="mt-1 h-2 w-2 shrink-0 rounded-full" style="background-color:#50C878;"></div>
+                        <div class="mt-1 h-2 w-2 shrink-0 rounded-full bg-emerald-700 hover:bg-emerald-600"></div>
                         <div>
                             <p class="font-semibold text-zinc-900 dark:text-white">Spot Scams & Add‑ons</p>
                             <p class="mt-1 text-zinc-600 dark:text-zinc-400">Avoid junk fees, prepayment penalties, and predatory terms.</p>
@@ -25,7 +25,7 @@
 
                 <div class="space-y-5">
                     <div class="flex items-start gap-3 rounded-lg border border-zinc-200 p-5 dark:border-zinc-800">
-                        <div class="mt-1 h-2 w-2 shrink-0 rounded-full" style="background-color:#50C878;"></div>
+                        <div class="mt-1 h-2 w-2 shrink-0 rounded-full bg-emerald-700 hover:bg-emerald-600"></div>
                         <div>
                             <p class="font-semibold text-zinc-900 dark:text-white">Budget With Confidence</p>
                             <p class="mt-1 text-zinc-600 dark:text-zinc-400">
@@ -35,7 +35,7 @@
                     </div>
 
                     <div class="flex items-start gap-3 rounded-lg border border-zinc-200 p-5 dark:border-zinc-800">
-                        <div class="mt-1 h-2 w-2 shrink-0 rounded-full" style="background-color:#50C878;"></div>
+                        <div class="mt-1 h-2 w-2 shrink-0 rounded-full bg-emerald-700 hover:bg-emerald-600"></div>
                         <div>
                             <p class="font-semibold text-zinc-900 dark:text-white">Privacy First</p>
                             <p class="mt-1 text-zinc-600 dark:text-zinc-400">Your data stays private. We never run a credit check.</p>

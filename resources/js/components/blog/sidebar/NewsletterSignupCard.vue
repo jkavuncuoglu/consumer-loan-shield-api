@@ -43,7 +43,7 @@ async function submit() {
             <button
                 type="submit"
                 :disabled="!canSubmit()"
-                class="w-full rounded bg-emerald-600 px-3 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
+                class="w-full rounded bg-emerald-700 hover:bg-emerald-600 px-3 py-2 text-sm font-semibold text-white disabled:opacity-60"
             >
                 {{ submitting ? 'Subscribing…' : 'Subscribe' }}
             </button>

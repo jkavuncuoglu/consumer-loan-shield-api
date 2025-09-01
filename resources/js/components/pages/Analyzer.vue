@@ -82,7 +82,7 @@ const totalInterest = computed(() => totalPaid.value - loanAmount.value);
                     </div>
                     <a
                         href="#cta"
-                        class="mt-6 inline-flex w-full items-center justify-center rounded-md bg-emerald-600 px-4 py-2.5 font-medium text-white hover:bg-emerald-700"
+                        class="mt-6 inline-flex w-full items-center justify-center rounded-md bg-emerald-700 hover:bg-emerald-600 px-4 py-2.5 font-medium text-white"
                         >Compare real offers</a
                     >
                     <p class="mt-3 text-xs text-zinc-500 dark:text-zinc-500">

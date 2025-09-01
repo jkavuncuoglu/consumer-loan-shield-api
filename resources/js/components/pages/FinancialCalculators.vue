@@ -60,9 +60,9 @@ const totalMaintenance = computed(() => {
       <h2 class="text-2xl font-bold text-zinc-900 md:text-3xl dark:text-zinc-50">Financial Calculators</h2>
 
       <div class="mt-6 flex flex-wrap gap-2">
-        <button @click="tab='repayment'" :class="['rounded-md px-4 py-2 text-sm', tab==='repayment' ? 'text-white' : 'text-zinc-700 dark:text-zinc-300']" :style="tab==='repayment' ? 'background-color:#50C878;' : ''">Loan repayment</button>
-        <button @click="tab='consolidation'" :class="['rounded-md px-4 py-2 text-sm', tab==='consolidation' ? 'text-white' : 'text-zinc-700 dark:text-zinc-300']" :style="tab==='consolidation' ? 'background-color:#50C878;' : ''">Debt consolidation</button>
-        <button @click="tab='maintenance'" :class="['rounded-md px-4 py-2 text-sm', tab==='maintenance' ? 'text-white' : 'text-zinc-700 dark:text-zinc-300']" :style="tab==='maintenance' ? 'background-color:#50C878;' : ''">Maintenance costs</button>
+        <button @click="tab='repayment'" :class="['rounded-md px-4 py-2 text-sm', tab==='repayment' ? 'text-white' : 'text-zinc-700 dark:text-zinc-300']" :style="tab==='repayment' ? 'background-color:#007a55;' : ''">Loan repayment</button>
+        <button @click="tab='consolidation'" :class="['rounded-md px-4 py-2 text-sm', tab==='consolidation' ? 'text-white' : 'text-zinc-700 dark:text-zinc-300']" :style="tab==='consolidation' ? 'background-color:#007a55;' : ''">Debt consolidation</button>
+        <button @click="tab='maintenance'" :class="['rounded-md px-4 py-2 text-sm', tab==='maintenance' ? 'text-white' : 'text-zinc-700 dark:text-zinc-300']" :style="tab==='maintenance' ? 'background-color:#007a55;' : ''">Maintenance costs</button>
       </div>
 
       <div class="mt-8 grid gap-8 md:grid-cols-2">
@@ -168,7 +168,7 @@ const totalMaintenance = computed(() => {
             <p class="mt-2 text-xs text-zinc-500 dark:text-zinc-400">Includes maintenance ({{ annualMaintenancePct }}%/yr), insurance, and misc.</p>
           </div>
 
-          <a href="#compare" class="mt-6 inline-flex w-full items-center justify-center rounded-md px-4 py-2.5 font-medium text-white" style="background-color:#50C878;">Compare loan options</a>
+          <a href="#compare" class="mt-6 inline-flex w-full items-center justify-center rounded-md px-4 py-2.5 font-medium text-white bg-emerald-700 hover:bg-emerald-600">Compare loan options</a>
         </div>
       </div>
     </div>

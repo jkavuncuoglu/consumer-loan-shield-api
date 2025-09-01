@@ -254,13 +254,13 @@ onMounted(async () => {
                     <div class="space-y-6">
                         <ul class="space-y-3 text-sm text-zinc-600 dark:text-zinc-400">
                             <li class="flex items-center gap-2">
-                                <span class="h-1.5 w-1.5 rounded-full bg-emerald-600"></span> No credit checks required to use our tools
+                                <span class="h-1.5 w-1.5 rounded-full bg-emerald-700 hover:bg-emerald-600"></span> No credit checks required to use our tools
                             </li>
                             <li class="flex items-center gap-2">
-                                <span class="h-1.5 w-1.5 rounded-full bg-emerald-600"></span> We never sell your personal information
+                                <span class="h-1.5 w-1.5 rounded-full bg-emerald-700 hover:bg-emerald-600"></span> We never sell your personal information
                             </li>
                             <li class="flex items-center gap-2">
-                                <span class="h-1.5 w-1.5 rounded-full bg-emerald-600"></span> Transparent, consumer-first guidance
+                                <span class="h-1.5 w-1.5 rounded-full bg-emerald-700 hover:bg-emerald-600"></span> Transparent, consumer-first guidance
                             </li>
                         </ul>
                     </div>
@@ -343,7 +343,7 @@ onMounted(async () => {
                             <button
                                 type="submit"
                                 :disabled="submitting"
-                                class="inline-flex items-center justify-center rounded-md bg-emerald-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm transition hover:bg-emerald-700 disabled:opacity-60"
+                                class="inline-flex items-center justify-center rounded-md bg-emerald-700 hover:bg-emerald-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm transition hover:bg-emerald-700 hover:bg-emerald-600 disabled:opacity-60"
                             >
                                 <svg
                                     v-if="submitting"

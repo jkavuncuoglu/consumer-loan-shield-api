@@ -30,9 +30,9 @@ import { Head, Link } from '@inertiajs/vue3';
                     life—not the dealer’s playbook.
                 </p>
                 <ul class="mt-4 grid grid-cols-1 gap-3 text-sm text-zinc-600 sm:grid-cols-3 dark:text-zinc-400">
-                    <li class="flex items-center gap-2"><span class="h-1.5 w-1.5 rounded-full bg-emerald-600"></span>No spam or ads</li>
-                    <li class="flex items-center gap-2"><span class="h-1.5 w-1.5 rounded-full bg-emerald-600"></span>Bank-level security</li>
-                    <li class="flex items-center gap-2"><span class="h-1.5 w-1.5 rounded-full bg-emerald-600"></span>Free to get started</li>
+                    <li class="flex items-center gap-2"><span class="h-1.5 w-1.5 rounded-full bg-emerald-700 hover:bg-emerald-600"></span>No spam or ads</li>
+                    <li class="flex items-center gap-2"><span class="h-1.5 w-1.5 rounded-full bg-emerald-700 hover:bg-emerald-600"></span>Bank-level security</li>
+                    <li class="flex items-center gap-2"><span class="h-1.5 w-1.5 rounded-full bg-emerald-700 hover:bg-emerald-600"></span>Free to get started</li>
                 </ul>
             </template>
         </Hero>
@@ -59,7 +59,7 @@ import { Head, Link } from '@inertiajs/vue3';
                     >
                         <div class="relative overflow-hidden rounded-xl bg-zinc-900/40 p-5">
                             <div class="pointer-events-none absolute -top-8 -right-8 h-28 w-28 rounded-full bg-white/5 blur-xl"></div>
-                            <div class="pointer-events-none absolute -bottom-10 -left-10 h-28 w-28 rounded-full bg-emerald-500/10 blur-xl"></div>
+                            <div class="pointer-events-none absolute -bottom-10 -left-10 h-28 w-28 rounded-full  bg-emerald-700 hover:bg-emerald-600/10 blur-xl"></div>
                             <div class="mx-auto flex h-40 w-full items-center justify-center"></div>
                             <div class="mt-4 grid grid-cols-2 gap-3 text-xs text-zinc-300">
                                 <div class="rounded-lg bg-white/25 p-3">
@@ -116,7 +116,7 @@ import { Head, Link } from '@inertiajs/vue3';
                 <div class="mt-8">
                     <Link
                         href="/analyze/car_loan"
-                        class="inline-flex items-center gap-2 rounded-md bg-emerald-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm transition hover:bg-emerald-700"
+                        class="inline-flex items-center gap-2 rounded-md bg-emerald-700 hover:bg-emerald-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm transition hover:bg-emerald-700 hover:bg-emerald-600"
                     >
                         Start analyzing your loan
                         <svg

@@ -79,13 +79,13 @@ const submit = () => {
                             id="remember"
                             v-model="form.remember"
                             :tabindex="3"
-                            class="focus-visible:ring-emerald-700 data-[state=checked]:border-emerald-700 data-[state=checked]:bg-emerald-700 data-[state=checked]:text-white dark:border-emerald-700 dark:bg-white dark:text-emerald-700"
+                            class="focus-visible:ring-emerald-700 data-[state=checked]:border-emerald-700 data-[state=checked]:bg-emerald-700 hover:bg-emerald-600 data-[state=checked]:text-white dark:border-emerald-700 dark:bg-white dark:text-emerald-700"
                         />
                         <span>Remember me</span>
                     </Label>
                 </div>
 
-                <Button type="submit" :tabindex="4" :disabled="form.processing" class="mt-4 w-full bg-emerald-600 text-white hover:bg-emerald-500">
+                <Button type="submit" :tabindex="4" :disabled="form.processing" class="mt-4 w-full bg-emerald-700 hover:bg-emerald-600 text-white hover: bg-emerald-700 hover:bg-emerald-600">
                     <LoaderCircle v-if="form.processing" class="h-4 w-4 animate-spin" />
                     Log in
                 </Button>

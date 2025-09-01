@@ -308,7 +308,7 @@ function statusLabel(s: string) {
                         <button type="button" @click="closeScheduleModal" class="rounded border border-zinc-300 px-3 py-1.5 text-sm dark:border-zinc-700">
                             Cancel
                         </button>
-                        <button type="button" :disabled="submitting" @click="scheduleNowAction" class="rounded border border-emerald-300 bg-emerald-600 px-3 py-1.5 text-sm text-white disabled:opacity-50">
+                        <button type="button" :disabled="submitting" @click="scheduleNowAction" class="rounded border border-emerald-300 bg-emerald-700 hover:bg-emerald-600 px-3 py-1.5 text-sm text-white disabled:opacity-50">
                             {{ submitting ? 'Working...' : 'Schedule now' }}
                         </button>
                         <button type="button" :disabled="submitting" @click="submitSchedule" class="rounded bg-primary px-3 py-1.5 text-sm text-white disabled:opacity-50">

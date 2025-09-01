@@ -481,7 +481,7 @@ onBeforeUnmount(() => {
           <p>Values are based on aggregated market data and may not reflect the exact price offered by sellers or lenders. Verify all information before entering any agreement.</p>
         </div>
         <div class="flex items-center justify-end gap-2 border-t border-zinc-200 p-4 dark:border-zinc-800">
-          <button @click="showTermsModal = false" class="rounded-md bg-emerald-600 px-4 py-2 text-white hover:bg-emerald-700">I understand</button>
+          <button @click="showTermsModal = false" class="rounded-md bg-emerald-700 hover:bg-emerald-600 px-4 py-2 text-white hover:bg-emerald-700 hover:bg-emerald-600">I understand</button>
         </div>
       </div>
     </div>
@@ -501,7 +501,7 @@ onBeforeUnmount(() => {
           <p>Loan Shield is not liable for decisions made based on this information. Use at your own risk.</p>
         </div>
         <div class="flex items-center justify-end gap-2 border-t border-zinc-200 p-4 dark:border-zinc-800">
-          <button @click="showDisclaimerModal = false" class="rounded-md bg-emerald-600 px-4 py-2 text-white hover:bg-emerald-700">I understand</button>
+          <button @click="showDisclaimerModal = false" class="rounded-md bg-emerald-700 hover:bg-emerald-600 px-4 py-2 text-white hover:bg-emerald-700 hover:bg-emerald-600">I understand</button>
         </div>
       </div>
     </div>

@@ -67,8 +67,7 @@ const hasSecondaryCta = computed(() => !!props.secondaryCtaText);
                 <div class="mt-6 flex flex-col gap-3 sm:flex-row">
                     <a v-if="hasPrimaryCta"
                         :href="props.ctaHref"
-                        class="inline-flex items-center justify-center rounded-md px-5 py-3 text-white shadow-sm transition focus:ring-2 focus:outline-none"
-                        style="background-color:#50C878;"
+                        class="inline-flex items-center justify-center rounded-md px-5 py-3 text-white shadow-sm transition focus:ring-2 focus:outline-none bg-emerald-700 hover:bg-emerald-600"
                         >{{ props.ctaText }}</a
                     >
                     <a v-if="hasSecondaryCta"
@@ -79,9 +78,9 @@ const hasSecondaryCta = computed(() => !!props.secondaryCtaText);
                 </div>
 
                 <ul class="mt-6 grid grid-cols-1 gap-3 text-sm text-zinc-600 sm:grid-cols-3 dark:text-zinc-400">
-                    <li class="flex items-center gap-2"><span class="h-1.5 w-1.5 rounded-full" style="background-color:#50C878;"></span>No spam or ads</li>
-                    <li class="flex items-center gap-2"><span class="h-1.5 w-1.5 rounded-full" style="background-color:#50C878;"></span>Bank-level security</li>
-                    <li class="flex items-center gap-2"><span class="h-1.5 w-1.5 rounded-full" style="background-color:#50C878;"></span>Free to get started</li>
+                    <li class="flex items-center gap-2"><span class="h-1.5 w-1.5 rounded-full bg-emerald-700 hover:bg-emerald-600"></span>No spam or ads</li>
+                    <li class="flex items-center gap-2"><span class="h-1.5 w-1.5 rounded-full bg-emerald-700 hover:bg-emerald-600"></span>Bank-level security</li>
+                    <li class="flex items-center gap-2"><span class="h-1.5 w-1.5 rounded-full bg-emerald-700 hover:bg-emerald-600"></span>Free to get started</li>
                 </ul>
             </div>
 
@@ -110,7 +109,7 @@ const hasSecondaryCta = computed(() => !!props.secondaryCtaText);
                                     <p class="mt-1 text-2xl font-semibold">${{ (18000).toLocaleString() }}</p>
                                 </div>
                             </div>
-                            <a href="#analyze" class="mt-5 inline-flex w-full items-center justify-center rounded-md px-4 py-2.5 text-sm font-medium text-white" style="background-color:#50C878;">Analyze Loan</a>
+                            <a href="#analyze" class="mt-5 inline-flex w-full items-center justify-center rounded-md px-4 py-2.5 text-sm font-medium text-white bg-emerald-700 hover:bg-emerald-600">Analyze Loan</a>
                         </div>
                     </div>
                 </slot>

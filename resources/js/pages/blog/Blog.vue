@@ -205,7 +205,7 @@ watch(sort, () => submitSearch());
 
                     <!-- Subscribe banner -->
                     <section
-                        class="my-12 rounded-2xl border border-b-emerald-700/50 bg-emerald-700/90 p-8 text-center text-zinc-900 dark:border-yellow-400/60 dark:bg-yellow-300"
+                        class="my-12 rounded-2xl border border-b-emerald-700/50 bg-emerald-700 hover:bg-emerald-600/90 p-8 text-center text-zinc-900 dark:border-yellow-400/60 dark:bg-yellow-300"
                     >
                         <h3 class="text-xl font-semibold text-white">Get the best of our blog delivered to you daily.</h3>
                         <p class="mt-1 text-sm text-white">No spam. Just top stories and updates.</p>

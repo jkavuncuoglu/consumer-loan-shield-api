@@ -297,9 +297,9 @@ function resetAll() {
                             Enter your vehicle details and loan terms to estimate payments and understand your options before you sign.
                         </p>
                         <ul class="mt-6 grid grid-cols-1 gap-3 text-sm text-zinc-600 sm:grid-cols-3 dark:text-zinc-400">
-                            <li class="flex items-center gap-2"><span class="h-1.5 w-1.5 rounded-full bg-emerald-600"></span>No credit checks</li>
-                            <li class="flex items-center gap-2"><span class="h-1.5 w-1.5 rounded-full bg-emerald-600"></span>Bank‑level security</li>
-                            <li class="flex items-center gap-2"><span class="h-1.5 w-1.5 rounded-full bg-emerald-600"></span>Free to get started</li>
+                            <li class="flex items-center gap-2"><span class="h-1.5 w-1.5 rounded-full bg-emerald-700 hover:bg-emerald-600"></span>No credit checks</li>
+                            <li class="flex items-center gap-2"><span class="h-1.5 w-1.5 rounded-full bg-emerald-700 hover:bg-emerald-600"></span>Bank‑level security</li>
+                            <li class="flex items-center gap-2"><span class="h-1.5 w-1.5 rounded-full bg-emerald-700 hover:bg-emerald-600"></span>Free to get started</li>
                         </ul>
                     </div>
 
@@ -558,7 +558,7 @@ function resetAll() {
                                     :disabled="!canProceedStep1"
                                     class="inline-flex items-center justify-center rounded-md px-5 py-3 font-medium text-white shadow-sm transition focus:ring-2 focus:ring-emerald-400 focus:outline-none"
                                     :class="{
-                                        'bg-emerald-600 hover:bg-emerald-700': canProceedStep1,
+                                        'bg-emerald-600 hover:bg-emerald-700 hover:bg-emerald-600': canProceedStep1,
                                         'bg-emerald-600/60 cursor-not-allowed': !canProceedStep1
                                     }">
                                 Next
@@ -631,7 +631,7 @@ function resetAll() {
                                 :disabled="!acceptedTerms || !acceptedDisclaimer"
                                 class="inline-flex items-center justify-center rounded-md px-5 py-3 font-medium text-white shadow-sm transition focus:ring-2 focus:ring-emerald-400 focus:outline-none"
                                 :class="{
-                                    'bg-emerald-600 hover:bg-emerald-700': acceptedTerms && acceptedDisclaimer,
+                                    'bg-emerald-600 hover:bg-emerald-700 hover:bg-emerald-600': acceptedTerms && acceptedDisclaimer,
                                     'bg-emerald-600/60 cursor-not-allowed': !acceptedTerms || !acceptedDisclaimer
                                 }"
                             >
@@ -659,7 +659,7 @@ function resetAll() {
                                 <p>Do not submit any sensitive personal information beyond what is requested in the form fields.</p>
                             </div>
                             <div class="flex items-center justify-end gap-2 border-t border-zinc-200 p-4 dark:border-zinc-800">
-                                <button @click="acceptedTerms = true; showTermsModal = false" class="rounded-md bg-emerald-600 px-4 py-2 text-white hover:bg-emerald-700">I understand</button>
+                                <button @click="acceptedTerms = true; showTermsModal = false" class="rounded-md bg-emerald-700 hover:bg-emerald-600 px-4 py-2 text-white hover:bg-emerald-700 hover:bg-emerald-600">I understand</button>
                             </div>
                         </div>
                     </div>
@@ -681,7 +681,7 @@ function resetAll() {
                                 <p>By continuing, you acknowledge that you have read and understood this disclaimer.</p>
                             </div>
                             <div class="flex items-center justify-end gap-2 border-t border-zinc-200 p-4 dark:border-zinc-800">
-                                <button @click="acceptedDisclaimer = true; showDisclaimerModal = false" class="rounded-md bg-emerald-600 px-4 py-2 text-white hover:bg-emerald-700">I understand</button>
+                                <button @click="acceptedDisclaimer = true; showDisclaimerModal = false" class="rounded-md bg-emerald-700 hover:bg-emerald-600 px-4 py-2 text-white hover:bg-emerald-700 hover:bg-emerald-600">I understand</button>
                             </div>
                         </div>
                     </div>

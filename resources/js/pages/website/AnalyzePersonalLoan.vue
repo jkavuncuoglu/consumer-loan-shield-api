@@ -141,7 +141,7 @@ function fmtCurrency(n: number): string {
 
               <div class="mt-2 flex items-center justify-between">
                 <button type="button" @click="resetAll()" class="inline-flex items-center justify-center rounded-md border border-zinc-300 bg-white px-5 py-3 font-medium text-zinc-800 shadow-sm transition hover:bg-zinc-50 focus:ring-2 focus:ring-emerald-400 focus:outline-none dark:bg-zinc-800 dark:text-zinc-100 dark:border-zinc-700">Reset</button>
-                <button type="button" @click="onNextClick" :disabled="!canProceedStep1" class="inline-flex items-center justify-center rounded-md px-5 py-3 font-medium text-white shadow-sm transition focus:ring-2 focus:ring-emerald-400 focus:outline-none" :class="{ 'bg-emerald-600 hover:bg-emerald-700': canProceedStep1, 'bg-emerald-600/60 cursor-not-allowed': !canProceedStep1 }">Next</button>
+                <button type="button" @click="onNextClick" :disabled="!canProceedStep1" class="inline-flex items-center justify-center rounded-md px-5 py-3 font-medium text-white shadow-sm transition focus:ring-2 focus:ring-emerald-400 focus:outline-none" :class="{ 'bg-emerald-600 hover:bg-emerald-700 hover:bg-emerald-600': canProceedStep1, 'bg-emerald-600/60 cursor-not-allowed': !canProceedStep1 }">Next</button>
               </div>
             </section>
           </template>
@@ -187,7 +187,7 @@ function fmtCurrency(n: number): string {
                 <button type="button" @click="currentStep = 1" class="inline-flex items-center justify-center rounded-md border border-zinc-300 bg-white px-5 py-3 font-medium text-zinc-800 shadow-sm transition hover:bg-zinc-50 focus:ring-2 focus:ring-emerald-400 focus:outline-none dark:bg-zinc-800 dark:text-zinc-100 dark:border-zinc-700">Back</button>
                 <button type="button" @click="resetAll()" class="inline-flex items-center justify-center rounded-md border border-zinc-300 bg-white px-5 py-3 font-medium text-zinc-800 shadow-sm transition hover:bg-zinc-50 focus:ring-2 focus:ring-emerald-400 focus:outline-none dark:bg-zinc-800 dark:text-zinc-100 dark:border-zinc-700">Reset</button>
               </div>
-              <button type="submit" :disabled="!acceptedTerms || !acceptedDisclaimer" class="inline-flex items-center justify-center rounded-md px-5 py-3 font-medium text-white shadow-sm transition focus:ring-2 focus:ring-emerald-400 focus:outline-none" :class="{ 'bg-emerald-600 hover:bg-emerald-700': acceptedTerms && acceptedDisclaimer, 'bg-emerald-600/60 cursor-not-allowed': !acceptedTerms || !acceptedDisclaimer }">Analyze Now</button>
+              <button type="submit" :disabled="!acceptedTerms || !acceptedDisclaimer" class="inline-flex items-center justify-center rounded-md px-5 py-3 font-medium text-white shadow-sm transition focus:ring-2 focus:ring-emerald-400 focus:outline-none" :class="{ 'bg-emerald-600 hover:bg-emerald-700 hover:bg-emerald-600': acceptedTerms && acceptedDisclaimer, 'bg-emerald-600/60 cursor-not-allowed': !acceptedTerms || !acceptedDisclaimer }">Analyze Now</button>
             </div>
 
             <!-- Terms Modal -->
@@ -204,7 +204,7 @@ function fmtCurrency(n: number): string {
                   <p>These Terms and Conditions govern your use of the Loan Shield Personal Loan Analyzer. Estimates are informational and do not constitute financial advice.</p>
                 </div>
                 <div class="flex items-center justify-end gap-2 border-t border-zinc-200 p-4 dark:border-zinc-800">
-                  <button @click="acceptedTerms = true; showTermsModal = false" class="rounded-md bg-emerald-600 px-4 py-2 text-white hover:bg-emerald-700">I understand</button>
+                  <button @click="acceptedTerms = true; showTermsModal = false" class="rounded-md bg-emerald-700 hover:bg-emerald-600 px-4 py-2 text-white hover:bg-emerald-700 hover:bg-emerald-600">I understand</button>
                 </div>
               </div>
             </div>
@@ -223,7 +223,7 @@ function fmtCurrency(n: number): string {
                   <p>The information provided by Loan Shield is not a commitment to lend, an offer of credit, or an insurance policy. Use at your own risk.</p>
                 </div>
                 <div class="flex items-center justify-end gap-2 border-t border-zinc-200 p-4 dark:border-zinc-800">
-                  <button @click="acceptedDisclaimer = true; showDisclaimerModal = false" class="rounded-md bg-emerald-600 px-4 py-2 text-white hover:bg-emerald-700">I understand</button>
+                  <button @click="acceptedDisclaimer = true; showDisclaimerModal = false" class="rounded-md bg-emerald-700 hover:bg-emerald-600 px-4 py-2 text-white hover:bg-emerald-700 hover:bg-emerald-600">I understand</button>
                 </div>
               </div>
             </div>

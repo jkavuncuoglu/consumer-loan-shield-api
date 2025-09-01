@@ -76,7 +76,7 @@ import Testimonials from '@/components/pages/Testimonials.vue';
                                 </div>
                                 <a
                                     href="#analyze"
-                                    class="mt-5 inline-flex w-full items-center justify-center rounded-md bg-emerald-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-emerald-600"
+                                    class="mt-5 inline-flex w-full items-center justify-center rounded-md  bg-emerald-700 bg-emerald-700 hover:bg-emerald-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-emerald-700 hover:bg-emerald-600"
                                     >Analyze Loan</a
                                 >
                             </div>

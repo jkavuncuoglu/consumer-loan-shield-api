@@ -386,7 +386,7 @@ async function destroy(id: number | null | undefined) {
                                 </button>
                                 <button
                                     type="button"
-                                    class="rounded bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-700"
+                                    class="rounded bg-emerald-700 hover:bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-700 hover:bg-emerald-600"
                                     @click="optimizeImage"
                                     v-if="form.type === 'image' || form.mime_type.startsWith('image/')"
                                 >

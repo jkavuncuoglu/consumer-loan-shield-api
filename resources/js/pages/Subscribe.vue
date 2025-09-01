@@ -47,7 +47,7 @@ async function onSubmit() {
 
                         <a
                             href="#form"
-                            class="rounded-lg bg-emerald-600 px-6 py-3 font-semibold text-white shadow transition duration-200 hover:bg-emerald-700"
+                            class="rounded-lg bg-emerald-700 hover:bg-emerald-600 px-6 py-3 font-semibold text-white shadow transition duration-200 hover:bg-emerald-700 hover:bg-emerald-600"
                         >
                             FILL OUT THE FORM
                         </a>
@@ -65,11 +65,11 @@ async function onSubmit() {
                 <h2 class="mb-6 text-2xl font-bold text-gray-800">Show the next steps</h2>
                 <div class="space-y-4">
                     <div class="flex items-start">
-                        <span class="mr-4 flex h-8 w-8 items-center justify-center rounded-full bg-emerald-600 font-bold text-white">1</span>
+                        <span class="mr-4 flex h-8 w-8 items-center justify-center rounded-full bg-emerald-700 hover:bg-emerald-600 font-bold text-white">1</span>
                         <p class="text-gray-700"><strong>Fill out the form</strong></p>
                     </div>
                     <div class="flex items-start">
-                        <span class="mr-4 flex h-8 w-8 items-center justify-center rounded-full bg-emerald-600 font-bold text-white">2</span>
+                        <span class="mr-4 flex h-8 w-8 items-center justify-center rounded-full bg-emerald-700 hover:bg-emerald-600 font-bold text-white">2</span>
                         <p class="text-gray-700">Get the latest articles and tips</p>
                     </div>
                 </div>
@@ -140,7 +140,7 @@ async function onSubmit() {
                             <button
                                 type="submit"
                                 :disabled="!canSubmit()"
-                                class="w-full rounded-lg bg-emerald-600 px-6 py-3 font-semibold text-white shadow transition duration-200 hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-60"
+                                class="w-full rounded-lg bg-emerald-700 hover:bg-emerald-600 px-6 py-3 font-semibold text-white shadow transition duration-200 disabled:cursor-not-allowed disabled:opacity-60"
                             >
                                 {{ submitting ? 'SENDING…' : 'SEND NOW' }}
                             </button>

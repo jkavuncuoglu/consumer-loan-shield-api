@@ -17,7 +17,7 @@ defineOptions({ name: 'WhatWeDo' });
                         <div class="relative overflow-hidden rounded-xl bg-zinc-900/40 p-5">
                             <!-- Decorative circles -->
                             <div class="pointer-events-none absolute -top-8 -right-8 h-28 w-28 rounded-full bg-white/5 blur-xl"></div>
-                            <div class="pointer-events-none absolute -bottom-10 -left-10 h-28 w-28 rounded-full bg-emerald-500/10 blur-xl"></div>
+                            <div class="pointer-events-none absolute -bottom-10 -left-10 h-28 w-28 rounded-full  bg-emerald-700 hover:bg-emerald-600/10 blur-xl"></div>
 
                             <!-- Illustration: car + shield -->
                             <div class="mx-auto flex h-40 w-full items-center justify-center"></div>
@@ -115,7 +115,7 @@ defineOptions({ name: 'WhatWeDo' });
                     <div class="mt-6">
                         <Link
                             :href="route('about')"
-                            class="inline-flex items-center gap-2 rounded-full bg-emerald-600 px-5 py-2 text-sm font-medium text-white shadow-sm hover:bg-emerald-700 focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 focus:outline-none dark:focus:ring-offset-zinc-950"
+                            class="inline-flex items-center gap-2 rounded-full bg-emerald-700 hover:bg-emerald-600 px-5 py-2 text-sm font-medium text-white shadow-sm hover:bg-emerald-700 hover:bg-emerald-600 focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 focus:outline-none dark:focus:ring-offset-zinc-950"
                         >
                             Read More
                             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="h-4 w-4">

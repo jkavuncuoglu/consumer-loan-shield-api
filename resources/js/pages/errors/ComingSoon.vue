@@ -145,7 +145,7 @@ const submit = async () => {
                         @keydown.enter="submit"
                     />
                     <button
-                        class="rounded-xl bg-emerald-600 px-4 py-2 text-sm font-medium text-white shadow transition hover:bg-emerald-700 disabled:opacity-60 dark:bg-emerald-500 dark:hover:bg-emerald-600"
+                        class="rounded-xl bg-emerald-700 hover:bg-emerald-600 px-4 py-2 text-sm font-medium text-white shadow transition hover:bg-emerald-700 hover:bg-emerald-600 disabled:opacity-60 dark: bg-emerald-700 hover:bg-emerald-600 dark:hover:bg-emerald-700 hover:bg-emerald-600"
                         :disabled="status === 'loading'"
                         @click="submit"
                     >

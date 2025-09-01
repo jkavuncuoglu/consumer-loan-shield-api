@@ -93,7 +93,7 @@ const menuOpen = ref(false);
                 :href="navItems[0].href"
                 :class="[
                     navItems[0].title === 'Sign In'
-                        ? 'rounded-full border border-emerald-600 bg-emerald-600 px-4 py-1.5 text-sm font-medium text-white shadow-sm hover:border-zinc-400 dark:border-zinc-700 dark:text-white dark:hover:border-emerald-600'
+                        ? 'rounded-full border border-emerald-700 bg-emerald-700 hover:bg-emerald-600 px-4 py-1.5 text-sm font-medium text-white shadow-sm hover:border-zinc-400 dark:border-zinc-700 dark:text-white dark:hover:border-emerald-600'
                         : 'rounded-full border border-zinc-300 bg-white px-4 py-1.5 text-sm font-medium text-zinc-900 shadow-sm hover:border-zinc-400 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100',
                 ]"
             >

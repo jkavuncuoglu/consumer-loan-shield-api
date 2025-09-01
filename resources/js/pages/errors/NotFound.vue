@@ -31,7 +31,7 @@ const homeUrl = computed(() => '/');
                 <div class="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row">
                     <a
                         :href="homeUrl"
-                        class="rounded-xl bg-emerald-600 px-4 py-2 text-sm font-medium text-white shadow transition hover:bg-emerald-700 dark:bg-emerald-500 dark:hover:bg-emerald-600"
+                        class="rounded-xl bg-emerald-700 hover:bg-emerald-600 px-4 py-2 text-sm font-medium text-white shadow transition hover:bg-emerald-700 hover:bg-emerald-600 dark: bg-emerald-700 hover:bg-emerald-600 dark:hover:bg-emerald-700 hover:bg-emerald-600"
                     >
                         Go to homepage
                     </a>

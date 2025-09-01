@@ -11,7 +11,8 @@ return new class () extends Migration {
     public function up(): void
     {
         Schema::table('posts', function (Blueprint $table) {
-            $table->string('og_title')->nullable()->after('canonical_url');
+            $table->string('primary_image')->nullable()->after('canonical_url');
+            $table->string('og_title')->nullable()->after('primary_image');
             $table->string('og_description')->nullable()->after('og_title');
             $table->longText('og_image_url')->nullable()->after('og_description');
             $table->longText('twitter_title')->nullable()->after('og_image_url');
@@ -27,6 +28,7 @@ return new class () extends Migration {
     public function down(): void
     {
         Schema::table('posts', function (Blueprint $table) {
+            $table->dropColumn('primary_image');
             $table->dropColumn('og_title');
             $table->dropColumn('og_description');
             $table->dropColumn('og_image_url');

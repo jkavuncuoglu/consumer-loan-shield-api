@@ -32,4 +32,4 @@ jobs:
           ssh-keyscan -H "${{ secrets.DEPLOY_HOST }}" >> ~/.ssh/known_hosts || true
 
       - name: Run Deployer
-        run: vendor/bin/dep deploy production -vvv
+        run: vendor/bin/dep deploy gce -vvv

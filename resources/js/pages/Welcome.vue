@@ -11,15 +11,19 @@ import HowItWorks from '@/components/pages/HowItWorks.vue';
 import ValueProps from '@/components/pages/ValueProps.vue';
 import WhatWeDo from '@/components/pages/WhatWeDo.vue';
 import TopStoriesRail from '@/pages/blog/components/TopStoriesRail.vue';
+import InteractiveLoanComparison from '@/components/pages/InteractiveLoanComparison.vue';
+import FinancialCalculators from '@/components/pages/FinancialCalculators.vue';
+import TrustSignals from '@/components/pages/TrustSignals.vue';
+import Testimonials from '@/components/pages/Testimonials.vue';
 </script>
 
 <template>
-    <Head title="Consumer Loan Shield — Auto">
+    <Head title="Consumer Loan Shield — Compare Consumer Loans">
         <link rel="preconnect" href="https://rsms.me/" />
         <link rel="stylesheet" href="https://rsms.me/inter/inter.css" />
         <meta
             name="description"
-            content="Navigate auto loans and insurance with confidence. Analyze offers, estimate payments, and avoid hidden fees with Consumer Loan Shield Auto."
+            content="Analyze and compare consumer loans to avoid going underwater. Personalized insights, calculators, scam detection, and community ratings to help you make smarter financial choices."
         />
     </Head>
 
@@ -27,10 +31,10 @@ import TopStoriesRail from '@/pages/blog/components/TopStoriesRail.vue';
         <div class="items-ceneter mx-auto">
             <!-- Hero -->
             <Hero
-                :title="'Simplifying auto loans and insurance'"
+                :title="'Protect Your Wallet, Make Loans Work for You'"
                 :subtitle="''"
-                cta-text="Get Started"
-                cta-href="#analyze"
+                cta-text="Get Started / Compare Loans"
+                cta-href="#compare"
                 secondary-cta-text="How it works"
                 secondary-cta-href="#how-it-works"
                 background="none"
@@ -39,14 +43,8 @@ import TopStoriesRail from '@/pages/blog/components/TopStoriesRail.vue';
             >
                 <template #subtitle>
                     <p class="mt-2 text-base leading-relaxed text-[#706f6c] dark:text-[#A1A09A]">
-                        Navigate auto loans and insurance with confidence using our comprehensive tools. Compare offers, spot hidden fees, and choose
-                        the right protection for your ride.
+                        Understand loan terms, uncover hidden fees, and recognize predatory tactics. Our interactive tools and expert guides empower you to make confident, affordable financial decisions—so you only commit to what you can truly afford.
                     </p>
-                    <ul class="mt-4 grid grid-cols-1 gap-3 text-sm text-zinc-600 sm:grid-cols-3 dark:text-zinc-400">
-                        <li class="flex items-center gap-2"><span class="h-1.5 w-1.5 rounded-full bg-emerald-600"></span>No spam or ads</li>
-                        <li class="flex items-center gap-2"><span class="h-1.5 w-1.5 rounded-full bg-emerald-600"></span>Bank-level security</li>
-                        <li class="flex items-center gap-2"><span class="h-1.5 w-1.5 rounded-full bg-emerald-600"></span>Free to get started</li>
-                    </ul>
                 </template>
 
                 <template #media>
@@ -90,11 +88,20 @@ import TopStoriesRail from '@/pages/blog/components/TopStoriesRail.vue';
             <!-- Value props -->
             <ValueProps />
 
+            <!-- Interactive Comparison -->
+            <InteractiveLoanComparison class="bg-white" />
+
+            <!-- Financial Calculators -->
+            <FinancialCalculators class="bg-[#F4F4F4]"/>
+
             <!-- Analyzer -->
             <Analyzer />
 
-            <!-- How it works -->
-            <HowItWorks />
+            <!-- Trust & Security -->
+            <TrustSignals />
+
+            <!-- Community & Testimonials -->
+            <Testimonials />
 
             <!-- Email capture -->
             <EmailCapture />
@@ -102,11 +109,16 @@ import TopStoriesRail from '@/pages/blog/components/TopStoriesRail.vue';
             <!-- What we do -->
             <WhatWeDo />
 
-            <!-- FAQ -->
-            <Faq />
-
-            <!-- Top Stories -->
-            <TopStoriesRail :posts="[]" />
+            <!-- Blog Highlights -->
+            <section class="bg-white py-14 dark:bg-zinc-950">
+                <div class="mx-auto max-w-7xl px-4 lg:px-8">
+                    <div class="mb-6 flex items-center justify-between">
+                        <h2 class="text-2xl font-bold text-zinc-900 md:text-3xl dark:text-zinc-50">Latest from our blog</h2>
+                        <a href="/blog" class="text-sm font-medium" style="color:#50C878;">View all</a>
+                    </div>
+                    <TopStoriesRail :posts="[]" />
+                </div>
+            </section>
         </div>
     </PageLayout>
 </template>

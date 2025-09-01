@@ -17,7 +17,9 @@ host('gce')
     ->set('hostname', '35.208.153.233')
     ->set('identity_file', '~/.ssh/id_ed25519')
     ->set('remote_user', 'jkavuncuoglu')
-    ->set('deploy_path', '/var/www/consumerloanshield');
+    ->set('deploy_path', '/var/www/consumerloanshield')
+    ->set('forward_agent', true);
+
 
 
 // npm build

@@ -31,6 +31,7 @@
         "tightenco/ziggy": "^2.4"
     },
     "require-dev": {
+        "deployer/deployer": "^7.5",
         "fakerphp/faker": "^1.23",
         "friendsofphp/php-cs-fixer": "^3.86",
         "laravel/pail": "^1.2.2",

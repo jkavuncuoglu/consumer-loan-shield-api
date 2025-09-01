@@ -1,99 +1,32 @@
-name: Production Deployment
+name: Deploy Consumerloanshield to GCP
 
 on:
   push:
     branches:
-      - main # Deployment branch
+      - main   # Deploy only on push to main
 
 jobs:
   deploy:
-    environment: main
     runs-on: ubuntu-latest
 
     steps:
-      # Test Secrets
-      - name: Test secrets
-        run: |
-          echo "Host: ${{ secrets.DEPLOY_HOST }}"
-          echo "User: ${{ secrets.DEPLOY_USER }}"
-
-      # Checkout repository
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v3
 
-      # Setup PHP
-      - name: Setup PHP 8.4
+      - name: Setup PHP
         uses: shivammathur/setup-php@v2
         with:
-          php-version: 8.4
-          extensions: mbstring, bcmath, curl, xml, zip, mysql
-          ini-values: post_max_size=256M, upload_max_filesize=256M
+          php-version: '8.4'
 
-      # Install Composer dependencies
-      - name: Install Composer
-        run: composer install --no-dev --optimize-autoloader
+      - name: Install dependencies
+        run: composer install --no-dev --no-interaction --prefer-dist
 
-      # Configure SSH
-      - name: Configure SSH
+      - name: Copy SSH key
         run: |
-          set -e
           mkdir -p ~/.ssh
-          chmod 700 ~/.ssh
           echo "${{ secrets.DEPLOY_SSH_KEY_BASE64 }}" | base64 --decode > ~/.ssh/id_ed25519
           chmod 600 ~/.ssh/id_ed25519
           ssh-keyscan -H "${{ secrets.DEPLOY_HOST }}" >> ~/.ssh/known_hosts || true
-        shell: bash
 
-      # Test SSH connectivity
-      - name: Test SSH
-        run: |
-          set -e
-          ssh -i ~/.ssh/id_ed25519 "${{ secrets.DEPLOY_USER }}"@"${{ secrets.DEPLOY_HOST }}" "echo 'SSH OK'" || { echo "SSH connection failed"; exit 1; }
-
-      # Sync code to server
-      - name: Sync code via rsync
-        run: |
-          set -e
-          rsync -avz --delete \
-            --exclude='.git' \
-            --exclude='vendor' \
-            --exclude='.env' \
-            --exclude='storage' \
-            --exclude='bootstrap/cache' \
-            ./ \
-            "${{ secrets.DEPLOY_USER }}"@"${{ secrets.DEPLOY_HOST }}":"${{ secrets.DEPLOY_PATH }}" \
-            || { echo "rsync failed"; exit 1; }
-
-      - name: Deploy application
-        run: |
-          set -e
-          ssh -i ~/.ssh/id_ed25519 -o StrictHostKeyChecking=no "${{ secrets.DEPLOY_USER }}"@"${{ secrets.DEPLOY_HOST }}" "
-            cd '${{ secrets.DEPLOY_PATH }}' || { echo 'Failed to cd into deploy path'; exit 1; }
-
-            echo 'Clearing old cache files...'
-            rm -rf bootstrap/cache/*.php storage/framework/views/*.php || true
-
-            echo 'Installing PHP dependencies...'
-            composer install --no-dev --optimize-autoloader || { echo 'Composer install failed'; exit 1; }
-
-            echo 'Installing Node.js and building assets...'
-            curl -fsSL https://deb.nodesource.com/setup_20.x | sudo -E bash - || { echo 'Node setup failed'; exit 1; }
-            sudo apt-get install -y nodejs build-essential || { echo 'Node installation failed'; exit 1; }
-            npm install || { echo 'npm install failed'; exit 1; }
-            npm run build || { echo 'npm run build failed'; exit 1; }
-
-            echo 'Running migrations...'
-            php artisan migrate --force || { echo 'Migrations failed'; exit 1; }
-
-            echo 'Caching config/routes/views...'
-            php artisan config:clear
-            php artisan config:cache
-            php artisan route:cache
-            php artisan view:cache
-
-            echo 'Reloading services...'
-            sudo systemctl reload php8.4-fpm || { echo 'PHP-FPM reload failed'; exit 1; }
-            sudo systemctl reload nginx || { echo 'Nginx reload failed'; exit 1; }
-
-            echo 'Deployment completed successfully!'
-          "
+      - name: Run Deployer
+        run: vendor/bin/dep deploy production -vvv

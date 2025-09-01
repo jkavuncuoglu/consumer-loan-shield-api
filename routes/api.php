@@ -81,7 +81,7 @@ if (class_exists(CarController::class) || class_exists(LoanController::class) ||
 Route::get('/vehicles', [VehicleCatalogController::class, 'index'])->name('api.vehicles.index');
 Route::get('/vehicles/makes', [VehicleCatalogController::class, 'makes'])->name('api.vehicles.makes');
 Route::get('/vehicles/makes/{make}/models', [VehicleCatalogController::class, 'models'])->name('api.vehicles.models');
-Route::get('/vehicles/models/{model}/trims', [VehicleCatalogController::class, 'trims'])->name('api.vehicles.trims');
+Route::get('/vehicles/models/{model}/trims', [VehicleCatalogController::class, 'trims'])->name('api.vehicles.models.trims');
 Route::get('/vehicles/trims/{trim}', [VehicleCatalogController::class, 'carValueSnapshot'])->name('api.vehicles.trims');
 
 // CTA tracking (public; uses settings to allow/deny)

@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import AdminLayout from '@/layouts/AdminLayout.vue';
-import { Head, Link, router, useForm } from '@inertiajs/vue3';
-import { ref, watch } from 'vue';
+import { Head, Link, router, useForm, usePage } from '@inertiajs/vue3';
+import { ref, watch, computed } from 'vue';
+import { Pencil, Trash2 } from 'lucide-vue-next';
 
 interface UserItem {
     id: number;
@@ -18,6 +19,12 @@ watch(search, (v) => {
     router.get(route('admin.settings.users.index'), { search: v }, { preserveState: true, replace: true });
 });
 
+const page = usePage();
+const perms = (page.props as any).auth?.permissions || [];
+const canViewTokens = computed(() => perms.includes('api-tokens.view'));
+const canCreateTokens = computed(() => perms.includes('api-tokens.create'));
+const canDeleteTokens = computed(() => perms.includes('api-tokens.delete'));
+
 const changeRole = (userId: number, role: string) => {
     const form = useForm({ role });
     form.patch(route('admin.settings.users.updateRole', { user: userId }), { preserveScroll: true });
@@ -31,6 +38,17 @@ const changeRole = (userId: number, role: string) => {
             <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <h1 class="text-2xl font-semibold">Manage Users</h1>
                 <input v-model="search" type="search" placeholder="Search users..." class="input input-bordered w-full sm:w-64" />
+            </div>
+            <div v-if="canViewTokens || canCreateTokens || canDeleteTokens" class="rounded-md border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div class="text-sm">
+                        <span class="mr-2 font-medium">API Tokens:</span>
+                        <span class="mr-1 inline-block rounded bg-zinc-100 px-2 py-0.5 text-xs dark:bg-zinc-800" v-if="canViewTokens">view</span>
+                        <span class="mr-1 inline-block rounded bg-zinc-100 px-2 py-0.5 text-xs dark:bg-zinc-800" v-if="canCreateTokens">create</span>
+                        <span class="mr-1 inline-block rounded bg-zinc-100 px-2 py-0.5 text-xs dark:bg-zinc-800" v-if="canDeleteTokens">delete</span>
+                    </div>
+                    <Link :href="route('profile.edit')" class="btn btn-primary btn-sm">Manage my API tokens</Link>
+                </div>
             </div>
             <div class="overflow-x-auto">
                 <table class="min-w-full text-left">
@@ -56,8 +74,21 @@ const changeRole = (userId: number, role: string) => {
                                     <option v-for="r in roles" :key="r" :value="r">{{ r }}</option>
                                 </select>
                             </td>
-                            <td class="py-2 pr-4">
-                                <Link :href="route('admin.settings.users.index', { search })" class="btn btn-ghost btn-sm">Refresh</Link>
+                            <td class="py-2 pr-4 flex gap-2">
+                                <Link :href="route('profile.edit')" class="btn btn-ghost btn-sm border border-zinc-200" aria-label="Edit user" title="Edit">
+                                    <Pencil class="h-4 w-4" />
+                                </Link>
+                                <Link
+                                    :href="route('admin.settings.users.destroy', { user: u.id })"
+                                    method="delete"
+                                    as="button"
+                                    class="btn btn-error btn-sm text-white bg-red-600"
+                                    preserve-scroll
+                                    aria-label="Delete user"
+                                    title="Delete"
+                                >
+                                    <Trash2 class="h-4 w-4" />
+                                </Link>
                             </td>
                         </tr>
                     </tbody>

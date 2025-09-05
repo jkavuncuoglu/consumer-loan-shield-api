@@ -25,6 +25,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'permission:access-a
     // Manage Users under Settings
     Route::get('/settings/users', [UsersController::class, 'index'])->middleware('permission:manage-users')->name('settings.users.index');
     Route::patch('/settings/users/{user}/role', [UsersController::class, 'updateRole'])->middleware('permission:manage-roles')->name('settings.users.updateRole');
+    Route::delete('/settings/users/{user}', [UsersController::class, 'destroy'])->middleware('permission:manage-users')->name('settings.users.destroy');
 
     // Roles & Permissions (beneath Manage Users)
     Route::get('/settings/users/roles-permissions', [RolesPermissionsController::class, 'index'])

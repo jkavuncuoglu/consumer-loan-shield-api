@@ -3,6 +3,8 @@ import type { Config } from 'ziggy-js';
 
 export interface Auth {
     user: User;
+    permissions?: string[];
+    roles?: string[];
 }
 
 export interface BreadcrumbItem {

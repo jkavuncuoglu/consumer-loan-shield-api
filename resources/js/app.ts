@@ -1,4 +1,5 @@
 import '../css/app.css';
+import { initCsrfProtection } from './http';
 
 import { createInertiaApp } from '@inertiajs/vue3';
 import { configureEcho } from '@laravel/echo-vue';
@@ -15,6 +16,8 @@ configureEcho({
 });
 
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
+
+initCsrfProtection();
 
 createInertiaApp({
     title: (title) => (title ? `${title} - ${appName}` : appName),

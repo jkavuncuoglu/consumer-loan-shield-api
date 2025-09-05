@@ -58,4 +58,10 @@ class UsersController
 
         return back()->with('success', 'User role updated');
     }
+
+    public function destroy(Request $request, User $user): RedirectResponse
+    {
+        $user->delete();
+        return back()->with('success', 'User deleted');
+    }
 }

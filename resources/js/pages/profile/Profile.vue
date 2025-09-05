@@ -44,6 +44,81 @@ const emailForm = useForm({
 
 const promoteForm = useForm({});
 
+// API Tokens state (conditionally used if permission is granted)
+import { ref, computed, onMounted } from 'vue';
+const auth = page.props.auth as any;
+const canViewTokens = computed(() => (auth?.permissions || []).includes('api-tokens.view'));
+const canCreateTokens = computed(() => (auth?.permissions || []).includes('api-tokens.create'));
+const canDeleteTokens = computed(() => (auth?.permissions || []).includes('api-tokens.delete'));
+const tokens = ref<{ id: number; name: string; abilities?: string[]; expires_at?: string|null; created_at?: string; last_used_at?: string }[]>([]);
+const newTokenName = ref('');
+const selectedAbilities = ref<string[]>([]);
+const expiresAt = ref<string>('');
+const createdPlainTextToken = ref<string | null>(null);
+
+// Available API scopes (abilities). Fetched from backend; falls back to defaults.
+import { reactive } from 'vue';
+const availableScopes = reactive<string[]>([
+    'cars:read', 'cars:write',
+    'loans:read', 'loans:write',
+    'car-values:read', 'car-values:write',
+    'service-recalls:read', 'service-recalls:write',
+    // Content, Editorial, Media, Social (fallback)
+    'content:view','content:create','content:edit','content:delete','content:publish',
+    'editorial:approve','editorial:schedule','editorial:manage',
+    'media:view','media:upload','media:edit','media:delete','media:manage',
+    'social:view','social:publish','social:schedule','social:manage-accounts','social:delete',
+]);
+
+const fetchTokens = async () => {
+    if (!canViewTokens.value) return;
+    const res = await fetch('/api/tokens', { headers: { 'X-Requested-With': 'XMLHttpRequest' } });
+    if (res.ok) {
+        const data = await res.json();
+        tokens.value = data.data || [];
+    }
+};
+
+const createToken = async () => {
+    if (!canCreateTokens.value || !newTokenName.value) return;
+    createdPlainTextToken.value = null;
+    const res = await fetch('/api/tokens', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+        body: JSON.stringify({ name: newTokenName.value, abilities: selectedAbilities.value.length ? selectedAbilities.value : ['*'], expires_at: expiresAt.value || null }),
+    });
+    if (res.ok) {
+        const data = await res.json();
+        createdPlainTextToken.value = data.plain_text_token;
+        newTokenName.value = '';
+        await fetchTokens();
+    }
+};
+
+const deleteToken = async (id: number) => {
+    if (!canDeleteTokens.value) return;
+    await fetch(`/api/tokens/${id}`, { method: 'DELETE', headers: { 'X-Requested-With': 'XMLHttpRequest' } });
+    await fetchTokens();
+};
+
+onMounted(async () => {
+    // Try to fetch abilities from backend (requires permission)
+    try {
+        if (canCreateTokens.value) {
+            const res = await fetch('/api/tokens/abilities', { headers: { 'X-Requested-With': 'XMLHttpRequest' } });
+            if (res.ok) {
+                const data = await res.json();
+                if (Array.isArray(data.data) && data.data.length) {
+                    availableScopes.splice(0, availableScopes.length, ...data.data);
+                }
+            }
+        }
+    } catch {
+        // ignore; fallback list remains
+    }
+    fetchTokens();
+});
+
 const genders = [
     { value: 'male', label: 'Male' },
     { value: 'female', label: 'Female' },
@@ -226,6 +301,60 @@ const promotePendingEmail = () => {
                             <form @submit.prevent="promotePendingEmail">
                                 <Button variant="secondary" :disabled="promoteForm.processing">Make {{ user.pending_email }} my primary email</Button>
                             </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- API Tokens (conditional) -->
+                <div v-if="canViewTokens || canCreateTokens" class="flex flex-col space-y-6">
+                    <HeadingSmall title="API tokens" description="Create and manage personal access tokens for API usage." />
+                    <div class="rounded-md border border-zinc-200 p-4 dark:border-zinc-800 space-y-4">
+                        <div v-if="canCreateTokens" class="space-y-3">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <Input v-model="newTokenName" placeholder="Token name (e.g. CLI, Integration)" class="w-64" />
+                                <Input type="date" v-model="expiresAt" class="w-48" placeholder="Expires at (optional)" />
+                                <Button @click="createToken" :disabled="!newTokenName">Create token</Button>
+                            </div>
+                            <div class="flex flex-wrap gap-3 text-sm">
+                                <span class="text-zinc-600 dark:text-zinc-400">Select abilities:</span>
+                                <label v-for="s in availableScopes" :key="s" class="inline-flex items-center gap-2">
+                                    <input type="checkbox" class="checkbox checkbox-sm" :value="s" v-model="selectedAbilities" />
+                                    <span>{{ s }}</span>
+                                </label>
+                            </div>
+                            <div v-if="createdPlainTextToken" class="text-sm text-amber-700 dark:text-amber-300">
+                                Copy this token now; you won't be able to see it again:
+                                <code class="ml-2 rounded bg-amber-50 dark:bg-amber-900/30 px-2 py-1">{{ createdPlainTextToken }}</code>
+                            </div>
+                        </div>
+                        <div>
+                            <table class="min-w-full text-left">
+                                <thead>
+                                    <tr class="border-b">
+                                        <th class="py-2 pr-4">Name</th>
+                                        <th class="py-2 pr-4">Abilities</th>
+                                        <th class="py-2 pr-4">Expires</th>
+                                        <th class="py-2 pr-4">Created</th>
+                                        <th class="py-2 pr-4">Last used</th>
+                                        <th class="py-2 pr-4" v-if="canDeleteTokens">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr v-for="t in tokens" :key="t.id" class="border-b">
+                                        <td class="py-2 pr-4">{{ t.name }}</td>
+                                        <td class="py-2 pr-4"><span class="inline-flex flex-wrap gap-1"><span v-for="a in (t.abilities || [])" :key="a" class="rounded bg-zinc-100 dark:bg-zinc-800 px-2 py-0.5 text-xs">{{ a }}</span></span></td>
+                                        <td class="py-2 pr-4">{{ t.expires_at || '-' }}</td>
+                                        <td class="py-2 pr-4">{{ t.created_at || '-' }}</td>
+                                        <td class="py-2 pr-4">{{ t.last_used_at || '-' }}</td>
+                                        <td class="py-2 pr-4" v-if="canDeleteTokens">
+                                            <Button variant="destructive" size="sm" @click="deleteToken(t.id)">Delete</Button>
+                                        </td>
+                                    </tr>
+                                    <tr v-if="tokens.length === 0">
+                                        <td :colspan="canDeleteTokens ? 6 : 5" class="py-3 text-sm text-muted-foreground">No tokens yet</td>
+                                    </tr>
+                                </tbody>
+                            </table>
                         </div>
                     </div>
                 </div>

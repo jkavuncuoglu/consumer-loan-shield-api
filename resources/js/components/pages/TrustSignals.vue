@@ -11,7 +11,7 @@ defineOptions({ name: 'TrustSignals' });
           <div class="mb-3 inline-flex h-10 w-10 items-center justify-center rounded-full" style="background-color:#F4F4F4;">
             <svg viewBox="0 0 24 24" class="h-5 w-5 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a5 5 0 00-5 5v3a2 2 0 01-2 2h14a2 2 0 01-2-2V8a5 5 0 00-5-5z"/><path d="M5 13v4a3 3 0 003 3h8a3 3 0 003-3v-4"/></svg>
           </div>
-          <p class="font-semibold text-zinc-900 ">Secure by design</p>
+          <p class="font-semibold text-zinc-900">Secure by design</p>
           <p class="mt-1 text-zinc-600 dark:text-zinc-400">Encryption in transit and at rest. We never sell your data.</p>
         </div>
         <div class="rounded-xl bg-white shadow border border-zinc-200 p-6 dark:border-zinc-800">

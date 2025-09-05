@@ -52,6 +52,16 @@ class RolesAndPermissionsSeeder extends Seeder
             'media-upload',
             'media-manage',
 
+            // Expanded domain permissions: Content, Editorial, Media, Social Publishing
+            // Content
+            'content-view','content-create','content-edit','content-delete','content-publish',
+            // Editorial
+            'editorial-approve','editorial-schedule','editorial-manage',
+            // Media granular (view/edit/delete already implicit with manage, but explicit for clarity)
+            'media-view','media-edit','media-delete',
+            // Social Publishing
+            'social-view','social-publish','social-schedule','social-manage-accounts','social-delete',
+
             // Analytics & Reports
             'view-reports',
             'view-analytics',
@@ -70,6 +80,12 @@ class RolesAndPermissionsSeeder extends Seeder
             // Settings & System
             'settings-manage',
             'system-manage',
+
+            // API Tokens granular permissions
+            'api-tokens.view',
+            'api-tokens.create',
+            'api-tokens.update',
+            'api-tokens.delete',
         ];
 
         foreach ($permissions as $perm) {
@@ -100,12 +116,18 @@ class RolesAndPermissionsSeeder extends Seeder
             'blog-view', 'blog-create', 'blog-edit', 'blog-delete', 'blog-publish',
             'comment-view', 'comment-create', 'comment-edit', 'comment-delete', 'comment-moderate',
             'page-view', 'page-create', 'page-edit', 'page-delete',
-            'media-upload', 'media-manage',
+            'media-upload', 'media-manage', 'media-view','media-edit','media-delete',
+            // Domains
+            'content-view','content-create','content-edit','content-delete','content-publish',
+            'editorial-approve','editorial-schedule','editorial-manage',
+            'social-view','social-publish','social-schedule','social-manage-accounts','social-delete',
             'view-reports', 'view-analytics',
             'subscription-view', 'subscription-manage',
             'billing-view', 'billing-manage',
             'ticket-view', 'ticket-create', 'ticket-manage',
             'settings-manage',
+            // API tokens
+            'api-tokens.view','api-tokens.create','api-tokens.update','api-tokens.delete',
             // intentionally not granting 'system-manage' to admin
         ]);
 
@@ -113,21 +135,29 @@ class RolesAndPermissionsSeeder extends Seeder
             'access-admin', 'view-dashboard', 'manage-content',
             'blog-view', 'blog-create', 'blog-edit', 'blog-delete', 'blog-publish',
             'page-view', 'page-create', 'page-edit', 'page-delete',
-            'media-upload', 'media-manage',
+            'media-upload', 'media-manage', 'media-view','media-edit','media-delete',
             'comment-view', 'comment-moderate',
+            // Domains
+            'content-view','content-create','content-edit','content-delete','content-publish',
+            'editorial-approve','editorial-schedule','editorial-manage',
+            'social-view','social-publish','social-schedule',
             'view-reports',
         ]);
 
         $author->syncPermissions([
             'blog-view', 'blog-create', 'blog-edit',
-            'media-upload',
+            'media-upload','media-view',
             'comment-create',
             'page-view',
+            // Domains
+            'content-view','content-create','content-edit',
         ]);
 
         $contributor->syncPermissions([
             'blog-view', 'blog-create',
             'comment-create',
+            // Domains
+            'content-view','content-create',
         ]);
 
         $moderator->syncPermissions([
@@ -137,6 +167,7 @@ class RolesAndPermissionsSeeder extends Seeder
         $support->syncPermissions([
             'ticket-view', 'ticket-create', 'ticket-manage',
             'subscription-view',
+            'content-view',
         ]);
 
         $analyst->syncPermissions([
@@ -149,6 +180,8 @@ class RolesAndPermissionsSeeder extends Seeder
 
         $subscriber->syncPermissions([
             'subscription-view',
+            // basic token viewing for subscribers
+            'api-tokens.view',
             'blog-view', 'comment-create',
             'page-view', 'ticket-create',
         ]);

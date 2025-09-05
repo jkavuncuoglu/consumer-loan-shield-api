@@ -77,6 +77,14 @@ if (class_exists(CarController::class) || class_exists(LoanController::class) ||
     });
 }
 
+// API tokens management for users (Sanctum + permission)
+Route::prefix('tokens')->middleware('auth')->group(function () {
+    Route::get('/', [\App\Domains\Users\Http\Controllers\Api\TokenController::class, 'index'])->middleware('permission:api-tokens.view')->name('api.tokens.index');
+    Route::get('/abilities', [\App\Domains\Users\Http\Controllers\Api\TokenController::class, 'abilities'])->middleware('permission:api-tokens.create')->name('api.tokens.abilities');
+    Route::post('/', [\App\Domains\Users\Http\Controllers\Api\TokenController::class, 'store'])->middleware('permission:api-tokens.create')->name('api.tokens.store');
+    Route::delete('{tokenId}', [\App\Domains\Users\Http\Controllers\Api\TokenController::class, 'destroy'])->middleware('permission:api-tokens.delete')->name('api.tokens.destroy');
+});
+
 // Vehicles catalog (public)
 Route::get('/vehicles', [VehicleCatalogController::class, 'index'])->name('api.vehicles.index');
 Route::get('/vehicles/makes', [VehicleCatalogController::class, 'makes'])->name('api.vehicles.makes');

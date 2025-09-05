@@ -2,8 +2,8 @@
 
 use App\Domain\Security\SecurityServiceProvider;
 use App\Domain\Users\UsersServiceProvider;
-use App\Domains\Cars\Console\Commands\ImportEpaFuelEconomy;
 use App\Domains\Cars\Console\Commands\ImportCarResearchCsv;
+use App\Domains\Cars\Console\Commands\ImportEpaFuelEconomy;
 use App\Domains\Content\PostServiceProvider;
 use App\Domains\Users\Console\Commands\CreateUser;
 use App\Http\Middleware\HandleAppearance;
@@ -16,6 +16,8 @@ use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Foundation\MaintenanceModeException;
 use Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets;
 use Inertia\Inertia;
+use Laravel\Sanctum\Http\Middleware\CheckAbilities;
+use Laravel\Sanctum\Http\Middleware\CheckForAnyAbility;
 use Spatie\LaravelImageOptimizer\Middlewares\OptimizeImages;
 use Spatie\Permission\Middleware\PermissionMiddleware;
 use Spatie\Permission\Middleware\RoleMiddleware;
@@ -54,7 +56,12 @@ return Application::configure(basePath: dirname(__DIR__))
             'role' => RoleMiddleware::class,
             'permission' => PermissionMiddleware::class,
             'optimizeImages' => OptimizeImages::class,
+            'abilities' => CheckAbilities::class,
+            'ability' => CheckForAnyAbility::class,
+
         ]);
+
+        $middleware->statefulApi();
     })
     ->withExceptions(function (Exceptions $exceptions) {
         // Render unauthorized and unauthenticated as Inertia pages

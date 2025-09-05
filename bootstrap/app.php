@@ -2,10 +2,10 @@
 
 use App\Domain\Security\SecurityServiceProvider;
 use App\Domain\Users\UsersServiceProvider;
-use App\Domains\Cars\Console\Commands\ImportCarResearchCsv;
-use App\Domains\Cars\Console\Commands\ImportEpaFuelEconomy;
-use App\Domains\Content\PostServiceProvider;
-use App\Domains\Users\Console\Commands\CreateUser;
+use App\Domain\Cars\Console\Commands\ImportCarResearchCsv;
+use App\Domain\Cars\Console\Commands\ImportEpaFuelEconomy;
+use App\Domain\Content\PostServiceProvider;
+use App\Domain\Users\Console\Commands\CreateUser;
 use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
 use Illuminate\Auth\Access\AuthorizationException;

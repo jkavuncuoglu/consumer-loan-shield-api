@@ -1,6 +1,6 @@
 <?php
 
-use App\Domains\Billing\Http\Controllers\StripeWebhookController;
+use App\Domain\Billing\Http\Controllers\StripeWebhookController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;

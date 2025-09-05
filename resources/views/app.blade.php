@@ -101,7 +101,8 @@
         {!! $site->toScript() !!}
 
         <!-- Google Analytics (GA4) -->
-        @if (config('services.google.analytics.key'))
+        {{-- Load direct GA4 only if GTM is not configured to avoid double initialization --}}
+        @if (config('services.google.analytics.key') && !config('services.google.tag_manager.key'))
             <script async src="https://www.googletagmanager.com/gtag/js?id={{ config('services.google.analytics.key') }}"></script>
             <script>
                 window.dataLayer = window.dataLayer || [];

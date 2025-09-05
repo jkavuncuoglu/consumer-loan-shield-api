@@ -64,6 +64,7 @@ const canViewTokens = computed(() => (auth?.permissions || []).includes('api-tok
 const canCreateTokens = computed(() => (auth?.permissions || []).includes('api-tokens.create'));
 const canDeleteTokens = computed(() => (auth?.permissions || []).includes('api-tokens.delete'));
 const tokens = ref<{ id: number; name: string; abilities?: string[]; expires_at?: string|null; created_at?: string; last_used_at?: string }[]>([]);
+const confirmingDeleteId = ref<number | null>(null);
 const showCreateModal = ref(false);
 const tokenCreatedBanner = ref<string | null>(null);
 const abilitiesViewer = ref<{ open: boolean; abilities: string[] }>( { open: false, abilities: [] } );
@@ -94,6 +95,7 @@ const deleteToken = async (id: number) => {
     await initCsrfProtection();
     await axios.delete(`/api/tokens/${id}`);
     await fetchTokens();
+    confirmingDeleteId.value = null;
 };
 
 const onTokenCreated = async ({ name }: { name: string }) => {
@@ -346,7 +348,15 @@ const promotePendingEmail = () => {
                                             <Button size="sm" variant="secondary" @click="abilitiesViewer = { open: true, abilities: t.abilities && t.abilities.length ? t.abilities : ['*'] }">View</Button>
                                         </td>
                                         <td class="py-2 pr-4" v-if="canDeleteTokens">
-                                            <Button variant="destructive" size="sm" @click="deleteToken(t.id)">Delete</Button>
+                                            <template v-if="confirmingDeleteId === t.id">
+                                                <div class="flex items-center gap-2">
+                                                    <Button variant="destructive" size="sm" @click="deleteToken(t.id)">Confirm</Button>
+                                                    <Button variant="secondary" size="sm" @click="confirmingDeleteId = null">Cancel</Button>
+                                                </div>
+                                            </template>
+                                            <template v-else>
+                                                <Button variant="destructive" size="sm" @click="confirmingDeleteId = t.id">Delete</Button>
+                                            </template>
                                         </td>
                                     </tr>
                                     <tr v-if="tokens.length === 0">

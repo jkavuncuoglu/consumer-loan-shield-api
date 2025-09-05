@@ -79,10 +79,27 @@ watch(duration, (val) => {
     const dd = String(dt.getDate()).padStart(2,'0');
     expiresAt.value = `${yyyy}-${mm}-${dd}`;
   }
-});
+}, { immediate: true });
 
 function toggleGroup(g: AbilityGroup, value: boolean) {
   for (const a of g.abilities) selected.value[a] = value;
+}
+
+function selectAllAbilities() {
+  for (const g of abilityGroups.value) toggleGroup(g, true);
+}
+
+function clearAllAbilities() {
+  selected.value = {};
+}
+
+function resetForm() {
+  step.value = 1;
+  name.value = '';
+  duration.value = '7';
+  // duration watcher will recompute expiresAt
+  selected.value = {};
+  createdToken.value = null;
 }
 
 const selectedAbilities = computed(() => Object.keys(selected.value).filter(k => selected.value[k]));
@@ -165,13 +182,28 @@ function downloadToken() {
           <p class="mt-1 text-xs text-zinc-500 dark:text-zinc-400" v-if="expiresAt">Expires on {{ expiresAt }}</p>
           <p class="mt-1 text-xs text-zinc-500 dark:text-zinc-400" v-else>Never expires</p>
         </div>
-        <div class="flex justify-end gap-2">
-          <Button variant="secondary" @click="close">Cancel</Button>
-          <Button :disabled="!name" @click="step=2">Next</Button>
+        <div class="flex justify-between gap-2">
+          <div>
+            <Button variant="ghost" @click="resetForm">Reset</Button>
+          </div>
+          <div class="flex gap-2">
+            <Button variant="secondary" @click="close">Cancel</Button>
+            <Button :disabled="!name" @click="step=2">Next</Button>
+          </div>
         </div>
       </div>
 
       <div v-else-if="step===2" class="space-y-4">
+        <div class="flex items-center justify-between text-xs">
+          <div class="flex items-center gap-2">
+            <button type="button" class="text-emerald-700 hover:underline dark:text-emerald-400" @click="selectAllAbilities">Select all abilities</button>
+            <span class="text-zinc-400">|</span>
+            <button type="button" class="text-zinc-700 hover:underline dark:text-zinc-300" @click="clearAllAbilities">Clear all</button>
+          </div>
+          <div>
+            <button type="button" class="text-zinc-700 hover:underline dark:text-zinc-300" @click="resetForm">Reset</button>
+          </div>
+        </div>
         <div class="rounded-md border border-zinc-200 p-3 dark:border-zinc-800">
           <div v-for="g in abilityGroups" :key="g.name" class="border-b border-zinc-100 py-2 last:border-none dark:border-zinc-800">
             <div class="mb-2 flex items-center justify-between">

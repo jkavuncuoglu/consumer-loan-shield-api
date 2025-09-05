@@ -78,7 +78,7 @@ if (class_exists(CarController::class) || class_exists(LoanController::class) ||
 }
 
 // API tokens management for users (Sanctum + permission)
-Route::prefix('tokens')->middleware('auth')->group(function () {
+Route::prefix('tokens')->middleware(['web','auth'])->group(function () {
     Route::get('/', [\App\Domains\Users\Http\Controllers\Api\TokenController::class, 'index'])->middleware('permission:api-tokens.view')->name('api.tokens.index');
     Route::get('/abilities', [\App\Domains\Users\Http\Controllers\Api\TokenController::class, 'abilities'])->middleware('permission:api-tokens.create')->name('api.tokens.abilities');
     Route::post('/', [\App\Domains\Users\Http\Controllers\Api\TokenController::class, 'store'])->middleware('permission:api-tokens.create')->name('api.tokens.store');

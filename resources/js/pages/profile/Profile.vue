@@ -46,15 +46,27 @@ const promoteForm = useForm({});
 
 // API Tokens state (conditionally used if permission is granted)
 import { ref, computed, onMounted } from 'vue';
+import CreateTokenModal from '@/components/CreateTokenModal.vue';
+import axios, { initCsrfProtection } from '@/http';
+function fmtDate(val?: string | null): string {
+    if (!val) return '-';
+    const d = new Date(val);
+    if (isNaN(d.getTime())) return String(val);
+    const mm = String(d.getMonth() + 1).padStart(2, '0');
+    const dd = String(d.getDate()).padStart(2, '0');
+    const yyyy = String(d.getFullYear());
+    const hh = String(d.getHours()).padStart(2, '0');
+    const min = String(d.getMinutes()).padStart(2, '0');
+    return `${mm}/${dd}/${yyyy} ${hh}:${min}`;
+}
 const auth = page.props.auth as any;
 const canViewTokens = computed(() => (auth?.permissions || []).includes('api-tokens.view'));
 const canCreateTokens = computed(() => (auth?.permissions || []).includes('api-tokens.create'));
 const canDeleteTokens = computed(() => (auth?.permissions || []).includes('api-tokens.delete'));
 const tokens = ref<{ id: number; name: string; abilities?: string[]; expires_at?: string|null; created_at?: string; last_used_at?: string }[]>([]);
-const newTokenName = ref('');
-const selectedAbilities = ref<string[]>([]);
-const expiresAt = ref<string>('');
-const createdPlainTextToken = ref<string | null>(null);
+const showCreateModal = ref(false);
+const tokenCreatedBanner = ref<string | null>(null);
+const abilitiesViewer = ref<{ open: boolean; abilities: string[] }>( { open: false, abilities: [] } );
 
 // Available API scopes (abilities). Fetched from backend; falls back to defaults.
 import { reactive } from 'vue';
@@ -72,32 +84,20 @@ const availableScopes = reactive<string[]>([
 
 const fetchTokens = async () => {
     if (!canViewTokens.value) return;
-    const res = await fetch('/api/tokens', { headers: { 'X-Requested-With': 'XMLHttpRequest' } });
-    if (res.ok) {
-        const data = await res.json();
-        tokens.value = data.data || [];
-    }
+    const { data } = await axios.get('/api/tokens');
+    tokens.value = data?.data || [];
 };
 
-const createToken = async () => {
-    if (!canCreateTokens.value || !newTokenName.value) return;
-    createdPlainTextToken.value = null;
-    const res = await fetch('/api/tokens', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
-        body: JSON.stringify({ name: newTokenName.value, abilities: selectedAbilities.value.length ? selectedAbilities.value : ['*'], expires_at: expiresAt.value || null }),
-    });
-    if (res.ok) {
-        const data = await res.json();
-        createdPlainTextToken.value = data.plain_text_token;
-        newTokenName.value = '';
-        await fetchTokens();
-    }
-};
 
 const deleteToken = async (id: number) => {
     if (!canDeleteTokens.value) return;
-    await fetch(`/api/tokens/${id}`, { method: 'DELETE', headers: { 'X-Requested-With': 'XMLHttpRequest' } });
+    await initCsrfProtection();
+    await axios.delete(`/api/tokens/${id}`);
+    await fetchTokens();
+};
+
+const onTokenCreated = async ({ name }: { name: string }) => {
+    tokenCreatedBanner.value = `Token "${name}" created. Copy the token now and store it securely.`;
     await fetchTokens();
 };
 
@@ -144,7 +144,7 @@ const promotePendingEmail = () => {
     <PageLayout :breadcrumbs="breadcrumbItems" :headerFixed="true">
         <Head title="Profile" />
 
-        <div class="container mx-auto px-4 py-10">
+        <div class="container mx-auto px-4 py-10 text-zinc-900 dark:text-zinc-100">
             <div class="mx-auto max-w-3xl space-y-10">
                 <div class="flex flex-col space-y-6">
                     <HeadingSmall title="Profile information" description="Update your personal details." />
@@ -310,51 +310,69 @@ const promotePendingEmail = () => {
                     <HeadingSmall title="API tokens" description="Create and manage personal access tokens for API usage." />
                     <div class="rounded-md border border-zinc-200 p-4 dark:border-zinc-800 space-y-4">
                         <div v-if="canCreateTokens" class="space-y-3">
-                            <div class="flex flex-wrap items-center gap-2">
-                                <Input v-model="newTokenName" placeholder="Token name (e.g. CLI, Integration)" class="w-64" />
-                                <Input type="date" v-model="expiresAt" class="w-48" placeholder="Expires at (optional)" />
-                                <Button @click="createToken" :disabled="!newTokenName">Create token</Button>
+                            <div v-if="tokenCreatedBanner" class="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-700 dark:bg-amber-900/20 dark:text-amber-200">
+                                {{ tokenCreatedBanner }}
                             </div>
-                            <div class="flex flex-wrap gap-3 text-sm">
-                                <span class="text-zinc-600 dark:text-zinc-400">Select abilities:</span>
-                                <label v-for="s in availableScopes" :key="s" class="inline-flex items-center gap-2">
-                                    <input type="checkbox" class="checkbox checkbox-sm" :value="s" v-model="selectedAbilities" />
-                                    <span>{{ s }}</span>
-                                </label>
+                            <div class="flex items-center justify-between">
+                                <p class="text-sm text-zinc-600 dark:text-zinc-400">Create a new personal access token.</p>
+                                <Button size="sm" @click="showCreateModal = true">New token</Button>
                             </div>
-                            <div v-if="createdPlainTextToken" class="text-sm text-amber-700 dark:text-amber-300">
-                                Copy this token now; you won't be able to see it again:
-                                <code class="ml-2 rounded bg-amber-50 dark:bg-amber-900/30 px-2 py-1">{{ createdPlainTextToken }}</code>
-                            </div>
+                            <CreateTokenModal
+                                v-model:open="showCreateModal"
+                                :availableAbilities="availableScopes"
+                                @created="onTokenCreated"
+                            />
                         </div>
                         <div>
-                            <table class="min-w-full text-left">
+                            <div class="overflow-x-auto">
+                                                        <table class="min-w-full table-fixed text-left">
                                 <thead>
-                                    <tr class="border-b">
+                                    <tr class="border-b text-zinc-800 dark:text-zinc-200">
                                         <th class="py-2 pr-4">Name</th>
-                                        <th class="py-2 pr-4">Abilities</th>
                                         <th class="py-2 pr-4">Expires</th>
                                         <th class="py-2 pr-4">Created</th>
                                         <th class="py-2 pr-4">Last used</th>
+                                        <th class="py-2 pr-4">Details</th>
                                         <th class="py-2 pr-4" v-if="canDeleteTokens">Actions</th>
                                     </tr>
                                 </thead>
-                                <tbody>
+                                <tbody class="text-zinc-700 dark:text-zinc-300">
                                     <tr v-for="t in tokens" :key="t.id" class="border-b">
                                         <td class="py-2 pr-4">{{ t.name }}</td>
-                                        <td class="py-2 pr-4"><span class="inline-flex flex-wrap gap-1"><span v-for="a in (t.abilities || [])" :key="a" class="rounded bg-zinc-100 dark:bg-zinc-800 px-2 py-0.5 text-xs">{{ a }}</span></span></td>
-                                        <td class="py-2 pr-4">{{ t.expires_at || '-' }}</td>
-                                        <td class="py-2 pr-4">{{ t.created_at || '-' }}</td>
-                                        <td class="py-2 pr-4">{{ t.last_used_at || '-' }}</td>
+                                        <td class="py-2 pr-4 whitespace-nowrap">{{ fmtDate(t.expires_at) }}</td>
+                                        <td class="py-2 pr-4 whitespace-nowrap">{{ fmtDate(t.created_at) }}</td>
+                                        <td class="py-2 pr-4 whitespace-nowrap">{{ fmtDate(t.last_used_at) }}</td>
+                                        <td class="py-2 pr-4">
+                                            <Button size="sm" variant="secondary" @click="abilitiesViewer = { open: true, abilities: t.abilities && t.abilities.length ? t.abilities : ['*'] }">View</Button>
+                                        </td>
                                         <td class="py-2 pr-4" v-if="canDeleteTokens">
                                             <Button variant="destructive" size="sm" @click="deleteToken(t.id)">Delete</Button>
                                         </td>
                                     </tr>
                                     <tr v-if="tokens.length === 0">
-                                        <td :colspan="canDeleteTokens ? 6 : 5" class="py-3 text-sm text-muted-foreground">No tokens yet</td>
+                                        <td :colspan="canDeleteTokens ? 6 : 5" class="py-3 text-sm text-zinc-600 dark:text-zinc-400">No tokens yet</td>
                                     </tr>
                                 </tbody>
                             </table>
+                            </div>
+                            <!-- Simple abilities popup -->
+                            <div v-if="abilitiesViewer.open" class="fixed inset-0 z-40 flex items-center justify-center">
+                                <div class="absolute inset-0 bg-black/40" @click="abilitiesViewer.open=false" />
+                                <div class="relative z-10 w-full max-w-md rounded-lg border border-zinc-200 bg-white p-4 shadow-lg dark:border-zinc-800 dark:bg-zinc-900">
+                                    <h3 class="mb-2 text-base font-semibold text-zinc-800 dark:text-zinc-200">Token abilities</h3>
+                                    <div class="text-sm text-zinc-700 dark:text-zinc-300">
+                                        <template v-if="abilitiesViewer.abilities.length === 1 && abilitiesViewer.abilities[0] === '*'">
+                                            All abilities (*)
+                                        </template>
+                                        <ul v-else class="list-disc pl-5">
+                                            <li v-for="a in abilitiesViewer.abilities" :key="a">{{ a }}</li>
+                                        </ul>
+                                    </div>
+                                    <div class="mt-3 text-right">
+                                        <Button size="sm" @click="abilitiesViewer.open=false">Close</Button>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>

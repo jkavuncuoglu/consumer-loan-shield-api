@@ -15,11 +15,17 @@ return [
     |
     */
 
-    'paths' => ['api/*', 'sanctum/csrf-cookie'],
+    'paths' => ['api/*', 'sanctum/csrf-cookie', 'login', 'logout', 'register', 'user', 'forgot-password', 'reset-password', 'email/verification-notification'],
 
     'allowed_methods' => ['*'],
 
-    'allowed_origins' => ['*'],
+    'allowed_origins' => [
+            env('APP_URL'),
+            'http://localhost',
+            'http://localhost:5173',
+            'http://127.0.0.1:5173',
+            'http://127.0.0.1:8000',
+        ],
 
     'allowed_origins_patterns' => [],
 

@@ -20,10 +20,6 @@ watch(search, (v) => {
 });
 
 const page = usePage();
-const perms = (page.props as any).auth?.permissions || [];
-const canViewTokens = computed(() => perms.includes('api-tokens.view'));
-const canCreateTokens = computed(() => perms.includes('api-tokens.create'));
-const canDeleteTokens = computed(() => perms.includes('api-tokens.delete'));
 
 const changeRole = (userId: number, role: string) => {
     const form = useForm({ role });
@@ -38,17 +34,11 @@ const changeRole = (userId: number, role: string) => {
             <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <h1 class="text-2xl font-semibold">Manage Users</h1>
                 <input v-model="search" type="search" placeholder="Search users..." class="input input-bordered w-full sm:w-64" />
-            </div>
-            <div v-if="canViewTokens || canCreateTokens || canDeleteTokens" class="rounded-md border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
-                <div class="flex flex-wrap items-center justify-between gap-3">
-                    <div class="text-sm">
-                        <span class="mr-2 font-medium">API Tokens:</span>
-                        <span class="mr-1 inline-block rounded bg-zinc-100 px-2 py-0.5 text-xs dark:bg-zinc-800" v-if="canViewTokens">view</span>
-                        <span class="mr-1 inline-block rounded bg-zinc-100 px-2 py-0.5 text-xs dark:bg-zinc-800" v-if="canCreateTokens">create</span>
-                        <span class="mr-1 inline-block rounded bg-zinc-100 px-2 py-0.5 text-xs dark:bg-zinc-800" v-if="canDeleteTokens">delete</span>
-                    </div>
-                    <Link :href="route('profile.edit')" class="btn btn-primary btn-sm">Manage my API tokens</Link>
-                </div>
+                <Link
+                    href="/admin/settings/users/create"
+                    class="shadow btn btn-sm bg-emerald-700 text-white"
+                    >Create User</Link>
+
             </div>
             <div class="overflow-x-auto">
                 <table class="min-w-full text-left">
@@ -62,23 +52,26 @@ const changeRole = (userId: number, role: string) => {
                     </thead>
                     <tbody>
                         <tr v-for="u in users.data" :key="u.id" class="border-b hover:bg-muted/40">
-                            <td class="py-2 pr-4">{{ u.name }}</td>
+                            <td class="py-2 pr-4 capitalize">{{ u.name }}</td>
                             <td class="py-2 pr-4">{{ u.email }}</td>
-                            <td class="py-2 pr-4">
+                            <td class="py-2 pr-4 capitalize">
                                 <select
                                     class="select select-bordered select-sm"
                                     :value="u.roles[0] || ''"
                                     @change="(e: any) => changeRole(u.id, e.target.value)"
                                 >
                                     <option value="">None</option>
-                                    <option v-for="r in roles" :key="r" :value="r">{{ r }}</option>
+                                    <option v-for="r in roles" :key="r" :value="r" class="capitalize">{{ capitalize(r) }}</option>
                                 </select>
                             </td>
                             <td class="py-2 pr-4 flex gap-2">
-                                <Link :href="route('profile.edit')" class="btn btn-ghost btn-sm border border-zinc-200" aria-label="Edit user" title="Edit">
+                                <Link :href="route('admin.settings.users.edit', { user: u.id })" class="btn btn-ghost btn-sm border border-zinc-200" aria-label="Edit user" title="Edit"
+                                      v-if="page.props.auth.roles.includes('superadmin') || !u.roles.includes('superadmin') || u.id === page.props.auth.user.id"
+                                >
                                     <Pencil class="h-4 w-4" />
                                 </Link>
                                 <Link
+                                    v-if="!u.roles.includes('superadmin') && u.id !== page.props.auth.user.id"
                                     :href="route('admin.settings.users.destroy', { user: u.id })"
                                     method="delete"
                                     as="button"
@@ -99,7 +92,7 @@ const changeRole = (userId: number, role: string) => {
                     v-for="link in (users as any).links"
                     :key="link.url || link.label"
                     :href="link.url || '#'"
-                    :class="['btn btn-sm', link.active ? 'btn-primary' : '']"
+                    :class="['btn btn-sm', link.active ? 'bg-emerald-700 text-white' : 'text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800']"
                 >
                     <span v-html="link.label" />
                 </Link>

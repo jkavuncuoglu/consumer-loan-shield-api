@@ -37,13 +37,25 @@ class UsersController
                 ];
             });
 
-        return Inertia::render('admin/Users', [
+        return Inertia::render('admin/settings/Users/Users', [
             'title' => 'Manage Users',
             'users' => $users,
             'roles' => Role::pluck('name'),
             'filters' => [
                 'search' => $search,
             ],
+        ]);
+    }
+
+    public function create(): Response
+    {
+        return Inertia::render('admin/settings/Users/Create');
+    }
+
+    public function edit(User $id)
+    {
+        return Inertia::render('admin/settings/Users/Edit', [
+            'user' => $id,
         ]);
     }
 

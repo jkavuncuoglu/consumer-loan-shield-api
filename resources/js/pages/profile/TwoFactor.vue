@@ -7,9 +7,8 @@ import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import AppLayout from '@/layouts/AppLayout.vue';
-import SettingsLayout from '@/layouts/settings/Layout.vue';
 import { type BreadcrumbItem } from '@/types';
+import PageLayout from '@/layouts/PageLayout.vue';
 
 interface ProvisioningInfo {
     secret: string;
@@ -55,8 +54,12 @@ function makeOtpAuthUrl(emailOrLabel: string, secret: string, issuer = import.me
 
 const breadcrumbItems: BreadcrumbItem[] = [
     {
+        title: 'Profile',
+        href: '/profile',
+    },
+    {
         title: 'Two‑Factor Authentication',
-        href: '/settings/two-factor',
+        href: '/profile/two-factor',
     },
 ];
 
@@ -104,7 +107,7 @@ onMounted(() => {
 });
 
 const onEnable = () => {
-    enableForm.post(route('two-factor.enable'), {
+    enableForm.post(route('profile.two-factor.enable'), {
         preserveScroll: true,
         onFinish: () => enableForm.reset('current_password', 'code'),
     });
@@ -116,7 +119,7 @@ const disableForm = useForm({
 });
 
 const onDisable = () => {
-    disableForm.delete(route('two-factor.disable'), {
+    disableForm.delete(route('profile.two-factor.disable'), {
         preserveScroll: true,
         onFinish: () => disableForm.reset('current_password'),
     });
@@ -128,7 +131,7 @@ const regenForm = useForm({
 });
 
 const onRegen = () => {
-    regenForm.post(route('two-factor.recovery'), {
+    regenForm.post(route('profile.two-factor.recovery'), {
         preserveScroll: true,
         onFinish: () => regenForm.reset('current_password'),
     });
@@ -155,10 +158,10 @@ function downloadRecoveryCodes() {
 </script>
 
 <template>
-    <AppLayout :breadcrumbs="breadcrumbItems">
+    <PageLayout :breadcrumbs="breadcrumbItems">
         <Head title="Two‑Factor settings" />
 
-        <SettingsLayout>
+        <div class="container mx-auto px-4 py-10 text-zinc-900 dark:text-zinc-100">
             <div class="space-y-10">
                 <div class="space-y-3">
                     <HeadingSmall
@@ -173,7 +176,7 @@ function downloadRecoveryCodes() {
 
                 <template v-if="!props.enabled">
                     <div class="space-y-6">
-                        <div class="rounded-lg border p-4">
+                        <div class="rounded-lg border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
                             <p class="text-sm text-muted-foreground">
                                 1) Install an authenticator app (Google Authenticator, Authy, 1Password, etc.). <br />
                                 2) Add a new account using the details below and enter the 6‑digit code to enable.
@@ -186,7 +189,7 @@ function downloadRecoveryCodes() {
                                         v-if="qrImgSrc"
                                         :src="qrImgSrc"
                                         alt="Two-factor authenticator QR"
-                                        class="h-48 w-48 rounded border bg-white p-2"
+                                        class="h-48 w-48 rounded border border-zinc-300 bg-white p-2 dark:border-zinc-700"
                                     />
                                     <p class="text-xs text-muted-foreground">
                                         Scan this QR code in your authenticator app. If you cannot scan, use the secret below.
@@ -235,7 +238,7 @@ function downloadRecoveryCodes() {
                                     leave-active-class="transition ease-in-out"
                                     leave-to-class="opacity-0"
                                 >
-                                    <p v-show="enableForm.recentlySuccessful" class="text-sm text-zinc-600">Saved.</p>
+                                    <p v-show="enableForm.recentlySuccessful" class="text-sm text-zinc-600 dark:text-zinc-400">Saved.</p>
                                 </Transition>
                             </div>
                         </form>
@@ -244,14 +247,14 @@ function downloadRecoveryCodes() {
 
                 <template v-else>
                     <div class="space-y-10">
-                        <div class="rounded-lg border p-4">
+                        <div class="rounded-lg border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
                             <p class="text-sm">Two‑factor authentication is currently <span class="font-semibold">enabled</span> for your account.</p>
                             <p class="mt-2 text-sm text-muted-foreground">
                                 Recovery codes: <span class="font-medium">{{ props.hasRecoveryCodes ? 'Configured' : 'Not generated yet' }}</span>
                             </p>
                         </div>
 
-                        <div v-if="props.recoveryCodes && props.recoveryCodes.length" class="rounded-lg border p-4">
+                        <div v-if="props.recoveryCodes && props.recoveryCodes.length" class="rounded-lg border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
                             <HeadingSmall
                                 title="Your recovery codes"
                                 description="Copy or download these codes now. They will not be shown again after you refresh this page."
@@ -260,7 +263,7 @@ function downloadRecoveryCodes() {
                                 <li
                                     v-for="code in props.recoveryCodes"
                                     :key="code"
-                                    class="col-span-1 rounded border bg-white px-3 py-2 text-center font-black text-black"
+                                    class="col-span-1 rounded border border-zinc-200 bg-white px-3 py-2 text-center font-black text-zinc-900 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100"
                                 >
                                     {{ code }}
                                 </li>
@@ -293,7 +296,7 @@ function downloadRecoveryCodes() {
                                     leave-active-class="transition ease-in-out"
                                     leave-to-class="opacity-0"
                                 >
-                                    <p v-show="regenForm.recentlySuccessful" class="text-sm text-zinc-600">Saved.</p>
+                                    <p v-show="regenForm.recentlySuccessful" class="text-sm text-zinc-600 dark:text-zinc-400">Saved.</p>
                                 </Transition>
                             </div>
                         </form>
@@ -321,13 +324,13 @@ function downloadRecoveryCodes() {
                                     leave-active-class="transition ease-in-out"
                                     leave-to-class="opacity-0"
                                 >
-                                    <p v-show="disableForm.recentlySuccessful" class="text-sm text-zinc-600">Saved.</p>
+                                    <p v-show="disableForm.recentlySuccessful" class="text-sm text-zinc-600 dark:text-zinc-400">Saved.</p>
                                 </Transition>
                             </div>
                         </form>
                     </div>
                 </template>
             </div>
-        </SettingsLayout>
-    </AppLayout>
+        </div>
+    </PageLayout>
 </template>

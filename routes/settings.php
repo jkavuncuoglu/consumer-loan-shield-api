@@ -16,6 +16,20 @@ Route::middleware('auth')->group(function () {
     Route::patch('profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
+    Route::group(['prefix' => 'profile', 'as' => 'profile.'], function () {
+        // Two-Factor Authentication settings
+        Route::get('/two-factor', [TwoFactorController::class, 'edit'])->name('two-factor.edit');
+        Route::post('/two-factor/enable', [TwoFactorController::class, 'enable'])
+            ->middleware('throttle:6,1')
+            ->name('two-factor.enable');
+        Route::delete('/two-factor', [TwoFactorController::class, 'disable'])
+            ->middleware('throttle:6,1')
+            ->name('two-factor.disable');
+        Route::post('/two-factor/recovery-codes', [TwoFactorController::class, 'regenerateRecoveryCodes'])
+            ->middleware('throttle:6,1')
+            ->name('two-factor.recovery');
+    });
+
     // Email change flow
     Route::post('settings/email/request', [EmailController::class, 'requestChange'])
         ->middleware('throttle:6,1')
@@ -32,18 +46,6 @@ Route::middleware('auth')->group(function () {
     Route::put('settings/password', [PasswordController::class, 'update'])
         ->middleware('throttle:6,1')
         ->name('password.update');
-
-    // Two-Factor Authentication settings
-    Route::get('settings/two-factor', [TwoFactorController::class, 'edit'])->name('two-factor.edit');
-    Route::post('settings/two-factor/enable', [TwoFactorController::class, 'enable'])
-        ->middleware('throttle:6,1')
-        ->name('two-factor.enable');
-    Route::delete('settings/two-factor', [TwoFactorController::class, 'disable'])
-        ->middleware('throttle:6,1')
-        ->name('two-factor.disable');
-    Route::post('settings/two-factor/recovery-codes', [TwoFactorController::class, 'regenerateRecoveryCodes'])
-        ->middleware('throttle:6,1')
-        ->name('two-factor.recovery');
 
     Route::get('settings/appearance', function () {
         return Inertia::render('settings/Appearance');

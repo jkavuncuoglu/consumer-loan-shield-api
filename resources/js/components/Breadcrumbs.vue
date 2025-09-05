@@ -13,7 +13,7 @@ defineProps<{
 </script>
 
 <template>
-    <Breadcrumb>
+    <Breadcrumb class="container mx-auto p-4">
         <BreadcrumbList>
             <template v-for="(item, index) in breadcrumbs" :key="index">
                 <BreadcrumbItem>

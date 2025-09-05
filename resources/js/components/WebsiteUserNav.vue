@@ -49,7 +49,7 @@ const navItems = computed<NavItem[]>(() => {
                 icon: UserIcon,
                 children: [
                     { title: 'Profile', href: route('profile.edit'), icon: UserIcon },
-                    { title: 'Application Dashboard', href: route('dashboard'), icon: LayoutGrid },
+                    // { title: 'Application Dashboard', href: route('dashboard'), icon: LayoutGrid },
                     { title: 'Admin Area', href: route('admin.dashboard'), icon: Shield },
                 ],
             },

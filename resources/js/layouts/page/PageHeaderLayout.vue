@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import ThemeToggle from '@/components/ThemeToggle.vue';
-import WebsiteUserNav from '@/components/WebsiteUserNav.vue';
 import type { BreadcrumbItemType } from '@/types';
 import { Link } from '@inertiajs/vue3';
 
 import { HomeIcon } from 'lucide-vue-next';
 import { onMounted, onBeforeUnmount, ref } from 'vue';
+import Breadcrumbs from '@/components/Breadcrumbs.vue';
+import WebsiteUserNav from '@/components/WebsiteUserNav.vue';
 
 interface Props {
     breadcrumbs?: BreadcrumbItemType[];
@@ -91,11 +92,12 @@ onBeforeUnmount(() => {
                 </div>
                 <Link href="/blog" class="text-zinc-700 hover:text-zinc-900 dark:text-zinc-300 dark:hover:text-white">Blog</Link>
                 <Link href="/contact-us" class="text-zinc-700 hover:text-zinc-900 dark:text-zinc-300 dark:hover:text-white">Contact</Link>
-<!--                <WebsiteUserNav />-->
+                <WebsiteUserNav />
                 <ThemeToggle class="inline-flex h-10 w-10 items-center justify-center text-[#1b1b18] dark:text-[#EDEDEC]" />
             </nav>
         </div>
     </header>
+    <Breadcrumbs :breadcrumbs="breadcrumbs" />
 </template>
 
 <style scoped></style>

@@ -5,7 +5,7 @@ import type { User } from '@/types';
 import { Link, router, usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
 
-import { DrillIcon, HomeIcon, LogOut, Settings } from 'lucide-vue-next';
+import { DrillIcon, HomeIcon, LogOut, UserPenIcon } from 'lucide-vue-next';
 
 interface Props {
     user: User;
@@ -19,9 +19,6 @@ defineProps<Props>();
 
 // Access current URL and auth user from Inertia page props
 const page = usePage();
-
-// Determine if we’re currently in the /admin/... area
-const isAdminRoute = computed(() => page.url.startsWith('/admin'));
 
 const roleNames = computed<string[]>(() => {
     const roles = (page.props as any)?.auth?.user?.roles ?? [];
@@ -51,15 +48,6 @@ const canSeeAdministration = computed(() => {
     <DropdownMenuSeparator />
     <DropdownMenuGroup>
         <DropdownMenuItem :as-child="true">
-            <Link class="block w-full" :href="route('profile.edit')" prefetch as="button">
-                <Settings class="mr-2 h-4 w-4" />
-                Settings
-            </Link>
-        </DropdownMenuItem>
-    </DropdownMenuGroup>
-    <DropdownMenuSeparator />
-    <DropdownMenuGroup>
-        <DropdownMenuItem :as-child="true">
             <Link class="block w-full" :href="route('home')" prefetch as="button">
                 <HomeIcon class="mr-2 h-4 w-4" />
                 Back to Home
@@ -67,18 +55,16 @@ const canSeeAdministration = computed(() => {
         </DropdownMenuItem>
     </DropdownMenuGroup>
     <DropdownMenuSeparator />
-    <template v-if="isAdminRoute">
-        <DropdownMenuGroup>
-            <DropdownMenuItem :as-child="true">
-                <Link class="block w-full" :href="route('dashboard')" prefetch as="button">
-                    <DrillIcon class="mr-2 h-4 w-4" />
-                    Application
-                </Link>
-            </DropdownMenuItem>
-        </DropdownMenuGroup>
-        <DropdownMenuSeparator />
-    </template>
-    <template v-else-if="canSeeAdministration">
+    <DropdownMenuGroup>
+        <DropdownMenuItem :as-child="true">
+            <Link class="block w-full" :href="route('profile.edit')" prefetch as="button">
+                <UserPenIcon class="mr-2 h-4 w-4" />
+                Profile
+            </Link>
+        </DropdownMenuItem>
+    </DropdownMenuGroup>
+    <DropdownMenuSeparator />
+    <template v-if="canSeeAdministration">
         <DropdownMenuGroup>
             <DropdownMenuItem :as-child="true">
                 <Link class="block w-full" :href="route('admin.dashboard')" prefetch as="button">

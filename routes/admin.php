@@ -24,8 +24,21 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'permission:access-a
 
     // Manage Users under Settings
     Route::get('/settings/users', [UsersController::class, 'index'])->middleware('permission:manage-users')->name('settings.users.index');
+    Route::get('/settings/users/create', [UsersController::class, 'create'])->middleware('permission:manage-users')->name('settings.users.create');
+    Route::post('/settings/users', [UsersController::class, 'store'])->middleware('permission:manage-users')->name('settings.users.store');
+    Route::get('/settings/users/{user}', [UsersController::class, 'edit'])->middleware('permission:manage-users')->name('settings.users.edit');
+    Route::patch('/settings/users/{user}', [UsersController::class, 'update'])->middleware('permission:manage-users')->name('settings.users.update');
     Route::patch('/settings/users/{user}/role', [UsersController::class, 'updateRole'])->middleware('permission:manage-roles')->name('settings.users.updateRole');
+    Route::post('/settings/users/{user}/disable-2fa', [UsersController::class, 'disableTwoFactor'])->middleware('permission:manage-users')->name('settings.users.disable2fa');
     Route::delete('/settings/users/{user}', [UsersController::class, 'destroy'])->middleware('permission:manage-users')->name('settings.users.destroy');
+    Route::delete('/settings/users/{user}/force', [UsersController::class, 'forceDestroy'])->middleware('permission:manage-users')->name('settings.users.forceDestroy');
+    Route::patch('/settings/users/{user}/restore', [UsersController::class, 'restore'])->middleware('permission:manage-users')->name('settings.users.restore');
+
+    // Admin API token management for a user
+    Route::get('/settings/users/{user}/tokens', [UsersController::class, 'tokens'])->middleware('permission:manage-users')->name('settings.users.tokens.index');
+    Route::post('/settings/users/{user}/tokens', [UsersController::class, 'storeToken'])->middleware('permission:manage-users')->name('settings.users.tokens.store');
+    Route::patch('/settings/users/{user}/tokens/{tokenId}', [UsersController::class, 'updateToken'])->middleware('permission:manage-users')->name('settings.users.tokens.update');
+    Route::delete('/settings/users/{user}/tokens/{tokenId}', [UsersController::class, 'destroyToken'])->middleware('permission:manage-users')->name('settings.users.tokens.destroy');
 
     // Roles & Permissions (beneath Manage Users)
     Route::get('/settings/users/roles-permissions', [RolesPermissionsController::class, 'index'])

@@ -38,7 +38,7 @@ class TwoFactorController extends Controller
             // Note: We do not persist this temporary secret. The client should send the secret back on enable.
         }
 
-        return Inertia::render('application/settings/TwoFactor', $data);
+        return Inertia::render('profile/TwoFactor', $data);
     }
 
     /**
@@ -71,7 +71,7 @@ class TwoFactorController extends Controller
         // Flash recovery codes so they are visible once after redirect
         $request->session()->flash('recovery_codes', $codes);
 
-        return to_route('two-factor.edit');
+        return to_route('profile.two-factor.edit');
     }
 
     /**
@@ -89,7 +89,7 @@ class TwoFactorController extends Controller
         $user->two_factor_recovery_codes = null;
         $user->save();
 
-        return to_route('two-factor.edit');
+        return to_route('profile.two-factor.edit');
     }
 
     /**
@@ -103,7 +103,7 @@ class TwoFactorController extends Controller
 
         $user = $request->user();
         if (!$user->two_factor_enabled) {
-            return to_route('two-factor.edit');
+            return to_route('profile.two-factor.edit');
         }
 
         $codes = $this->generateRecoveryCodes();
@@ -113,7 +113,7 @@ class TwoFactorController extends Controller
         // Flash new codes so they are shown once
         $request->session()->flash('recovery_codes', $codes);
 
-        return to_route('two-factor.edit');
+        return to_route('profile.two-factor.edit');
     }
 
     /**

@@ -3,7 +3,6 @@ import { ref, computed, watch, onMounted } from 'vue';
 import axios, { initCsrfProtection } from '@/http';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Checkbox } from '@/components/ui/checkbox';
 import { X } from 'lucide-vue-next';
 
 interface AbilityGroup {
@@ -94,6 +93,29 @@ function selectAllAbilities() {
 function clearAllAbilities() {
   selected.value = {};
 }
+
+function onAbilityChange(ability: string, event: Event) {
+  const target = event.target as HTMLInputElement;
+  const next: Record<string, boolean> = { ...selected.value, [ability]: !!target.checked };
+  selected.value = next;
+}
+
+function isGroupAnySelected(g: AbilityGroup): boolean {
+  return g.abilities.some((a) => !!selected.value[a]);
+}
+
+function isGroupAllSelected(g: AbilityGroup): boolean {
+  return g.abilities.length > 0 && g.abilities.every((a) => !!selected.value[a]);
+}
+
+const anyAbilitiesSelected = computed(() =>
+  abilityGroups.value.some((g) => g.abilities.some((a) => !!selected.value[a]))
+);
+
+const allAbilitiesSelected = computed(() =>
+  abilityGroups.value.length > 0 &&
+  abilityGroups.value.every((g) => g.abilities.every((a) => !!selected.value[a]))
+);
 
 function resetForm() {
   step.value = 1;
@@ -198,9 +220,9 @@ function downloadToken() {
       <div v-else-if="step===2" class="space-y-4">
         <div class="flex items-center justify-between text-xs">
           <div class="flex items-center gap-2">
-            <button type="button" class="text-emerald-700 hover:underline dark:text-emerald-400" @click="selectAllAbilities">Select all abilities</button>
-            <span class="text-zinc-400">|</span>
-            <button type="button" class="text-zinc-700 hover:underline dark:text-zinc-300" @click="clearAllAbilities">Clear all</button>
+            <button v-if="!allAbilitiesSelected" type="button" class="text-emerald-700 hover:underline dark:text-emerald-400" @click="selectAllAbilities">Select all abilities</button>
+            <span v-if="!allAbilitiesSelected && anyAbilitiesSelected" class="text-zinc-400">|</span>
+            <button v-if="anyAbilitiesSelected" type="button" class="text-zinc-700 hover:underline dark:text-zinc-300" @click="clearAllAbilities">Clear all</button>
           </div>
           <div>
             <button type="button" class="text-zinc-700 hover:underline dark:text-zinc-300" @click="resetForm">Reset</button>
@@ -211,16 +233,15 @@ function downloadToken() {
             <div class="mb-2 flex items-center justify-between">
               <div class="font-medium capitalize text-zinc-800 dark:text-zinc-200">{{ g.name }}</div>
               <div class="flex items-center gap-2 text-xs">
-                <button type="button" class="text-emerald-700 hover:underline dark:text-emerald-400" @click="toggleGroup(g, true)">Select all</button>
-                <span class="text-zinc-400">|</span>
-                <button type="button" class="text-zinc-700 hover:underline dark:text-zinc-300" @click="toggleGroup(g, false)">Clear</button>
+                <button v-if="!isGroupAllSelected(g)" type="button" class="text-emerald-700 hover:underline dark:text-emerald-400" @click="toggleGroup(g, true)">Select all</button>
+                <span v-if="!isGroupAllSelected(g) && isGroupAnySelected(g)" class="text-zinc-400">|</span>
+                <button v-if="isGroupAnySelected(g)" type="button" class="text-zinc-700 hover:underline dark:text-zinc-300" @click="toggleGroup(g, false)">Clear</button>
               </div>
             </div>
             <div class="flex flex-wrap gap-3 text-sm">
               <label v-for="a in g.abilities" :key="a" class="inline-flex items-center gap-2">
-                  here {{JSON.stringify(selected[a])}}
-                <Checkbox :checked="selected[a]" />
-                <span class="text-zinc-700 dark:text-zinc-300">{{ a }}</span>
+                <input type="checkbox" :checked="!!selected[a]" @change="onAbilityChange(a, $event)" class="h-4 w-4 rounded border-zinc-300 accent-emerald-600 focus:ring-emerald-500 dark:accent-emerald-500 dark:border-zinc-700 dark:bg-zinc-900" />
+                <span class="text-zinc-700 dark:text-zinc-300 capitalize">{{ a.split(':')[1] }}</span>
               </label>
             </div>
           </div>

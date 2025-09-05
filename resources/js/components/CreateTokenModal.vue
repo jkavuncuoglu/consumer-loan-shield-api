@@ -82,7 +82,9 @@ watch(duration, (val) => {
 }, { immediate: true });
 
 function toggleGroup(g: AbilityGroup, value: boolean) {
-  for (const a of g.abilities) selected.value[a] = value;
+  const next: Record<string, boolean> = { ...selected.value };
+  for (const a of g.abilities) next[a] = value;
+  selected.value = next;
 }
 
 function selectAllAbilities() {
@@ -216,7 +218,8 @@ function downloadToken() {
             </div>
             <div class="flex flex-wrap gap-3 text-sm">
               <label v-for="a in g.abilities" :key="a" class="inline-flex items-center gap-2">
-                <Checkbox :checked="!!selected[a]" @update:checked="(v:boolean)=>selected[a]=v" />
+                  here {{JSON.stringify(selected[a])}}
+                <Checkbox :checked="selected[a]" />
                 <span class="text-zinc-700 dark:text-zinc-300">{{ a }}</span>
               </label>
             </div>

@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Domain\Users\Presentation\Http\Requests\UsersCreateRequest;
+use App\Domain\Users\Presentation\Http\Requests\UsersUpdateRequest;
 use App\Domains\Users\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -47,16 +49,48 @@ class UsersController
         ]);
     }
 
-    public function create(): Response
+    public function store(Request $request): RedirectResponse
     {
-        return Inertia::render('admin/settings/Users/Create');
+        dd($request->all());
     }
 
-    public function edit(User $id)
+    public function create(): Response
+    {
+        return Inertia::render(
+            'admin/settings/Users/Create',
+            [
+                'roles' => Role::select('id', 'name')->get(),
+            ]
+        );
+    }
+
+    public function edit(User $user)
     {
         return Inertia::render('admin/settings/Users/Edit', [
-            'user' => $id,
+            'user' => $user->load('roles', 'tokens'),
+            'roles' => Role::select('id', 'name')->get()
         ]);
+    }
+
+    public function update(User $user, UsersUpdateRequest $request)
+    {
+        dd($request->all());
+        $data = $request->validated();
+
+        // If role is present, sync it and remove from mass-assignment payload
+        if (array_key_exists('role', $data) && $data['role']) {
+            $roleId = $data['role'];
+            unset($data['role']);
+
+            $role = \Spatie\Permission\Models\Role::find($roleId);
+            if ($role) {
+                $user->syncRoles([$role->name]);
+            }
+        }
+
+        $user->update($data);
+
+        return back()->with('success', 'User updated');
     }
 
     public function updateRole(Request $request, User $user): RedirectResponse

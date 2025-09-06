@@ -12,7 +12,6 @@ class CarMake extends Model
     protected $fillable = [
         'name',
         'slug',
-        'country',
     ];
 
     protected $casts = [

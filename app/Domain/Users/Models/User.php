@@ -28,11 +28,6 @@ class User extends Authenticatable implements MustVerifyEmail
     protected $guard_name = 'web';
 
     /**
-     * Use archived_at for soft delete semantics.
-     */
-    public const DELETED_AT = 'archived_at';
-
-    /**
      * Ensure the factory resolution points to our Database\\Factories\\UserFactory.
      */
     protected static function newFactory()
@@ -83,7 +78,7 @@ class User extends Authenticatable implements MustVerifyEmail
             'two_factor_secret' => \App\Casts\EncryptedStringOptional::class,
             'two_factor_recovery_codes' => \App\Casts\EncryptedJsonOptional::class,
             'subscription_tier' => \App\Domain\Users\Enums\SubscriptionTier::class,
-            'archived_at' => 'datetime',
+            'deleted_at' => 'datetime',
         ];
     }
 
@@ -96,7 +91,7 @@ class User extends Authenticatable implements MustVerifyEmail
 
     public function isArchived(): bool
     {
-        return !is_null($this->archived_at);
+        return !is_null($this->deleted_at);
     }
 
     public function enableTwoFactor(): void

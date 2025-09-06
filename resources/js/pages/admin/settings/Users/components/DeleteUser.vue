@@ -19,6 +19,24 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
+const props = withDefaults(defineProps<{ isUserEdit?: boolean; isSoftDeleted?: boolean }>(), { isUserEdit: false, isSoftDeleted: false });
+
+const emit = defineEmits<{
+    (e: 'delete'): void;
+    (e: 'permanent-delete'): void;
+    (e: 'restore'): void;
+}>();
+
+const onPermanentDelete = () => {
+    if (confirm('Permanently delete this user? This cannot be undone.')) {
+        emit('permanent-delete');
+    }
+};
+
+const onRestore = () => {
+    emit('restore');
+};
+
 const passwordInput = ref<HTMLInputElement | null>(null);
 
 const form = useForm({
@@ -28,12 +46,9 @@ const form = useForm({
 const deleteUser = (e: Event) => {
     e.preventDefault();
 
-    form.delete(route('profile.destroy'), {
-        preserveScroll: true,
-        onSuccess: () => closeModal(),
-        onError: () => passwordInput.value?.focus(),
-        onFinish: () => form.reset(),
-    });
+    // Delegate deletion to parent via event to allow different routes/behaviors.
+    emit('delete');
+    closeModal();
 };
 
 const closeModal = () => {
@@ -80,6 +95,11 @@ const closeModal = () => {
                     </form>
                 </DialogContent>
             </Dialog>
+
+            <div v-if="props.isUserEdit && props.isSoftDeleted" class="flex flex-wrap gap-2">
+                <Button variant="destructive" @click="onPermanentDelete">Permanently delete</Button>
+                <Button variant="secondary" @click="onRestore">Restore</Button>
+            </div>
         </div>
     </div>
 </template>

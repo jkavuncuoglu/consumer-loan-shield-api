@@ -30,7 +30,14 @@ class AppServiceProvider extends ServiceProvider
             URL::forceRootUrl($appUrl);
 
             $scheme = parse_url($appUrl, PHP_URL_SCHEME) ?: 'http';
-            URL::forceScheme($scheme);
+
+            // Only force HTTPS in production/staging or when explicitly enabled via FORCE_HTTPS
+            if ($scheme === 'https') {
+                $shouldForceHttps = app()->environment(['production', 'staging']) || filter_var(env('FORCE_HTTPS', false), FILTER_VALIDATE_BOOLEAN);
+                if ($shouldForceHttps) {
+                    URL::forceScheme('https');
+                }
+            }
         }
 
         // Grant all abilities to admin and superadmin

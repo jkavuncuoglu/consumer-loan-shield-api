@@ -12,12 +12,8 @@ class CarModel extends Model
 
     protected $fillable = [
         'make_id',
-        'division',
-        'carline',
+        'name',
         'slug',
-        'car_truck_category',
-        'carline_class',
-        'carline_class_desc',
     ];
 
     protected $casts = [

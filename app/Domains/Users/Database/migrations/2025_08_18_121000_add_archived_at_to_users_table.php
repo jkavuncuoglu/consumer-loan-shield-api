@@ -8,8 +8,8 @@ return new class () extends Migration {
     public function up(): void
     {
         Schema::table('users', function (Blueprint $table) {
-            if (!Schema::hasColumn('users', 'archived_at')) {
-                $table->timestamp('archived_at')->nullable()->after('updated_at')->index();
+            if (!Schema::hasColumn('users', 'deleted_at')) {
+                $table->timestamp('deleted_at')->nullable()->after('updated_at')->index();
             }
         });
     }
@@ -17,8 +17,8 @@ return new class () extends Migration {
     public function down(): void
     {
         Schema::table('users', function (Blueprint $table) {
-            if (Schema::hasColumn('users', 'archived_at')) {
-                $table->dropColumn('archived_at');
+            if (Schema::hasColumn('users', 'deleted_at')) {
+                $table->dropColumn('deleted_at');
             }
         });
     }

@@ -13,31 +13,12 @@ class CarModelYear extends Model
     protected $fillable = [
         'model_id',
         'year',
-        'descriptor',
-        'release_date',
-        'epa_fe_label_dataset_id',
-        'unique_label',
-        'label_recalc',
-        'relabel',
-        'relabel_desc',
-        'suppressed',
-        'police_emerg',
-        'fe_rating',
-        'ghg_rating',
     ];
 
     protected $casts = [
         'id' => 'integer',
         'model_id' => 'integer',
         'year' => 'integer',
-        'release_date' => 'date',
-        'unique_label' => 'boolean',
-        'label_recalc' => 'boolean',
-        'relabel' => 'boolean',
-        'suppressed' => 'boolean',
-        'police_emerg' => 'boolean',
-        'fe_rating' => 'integer',
-        'ghg_rating' => 'integer',
     ];
 
     public function model(): BelongsTo

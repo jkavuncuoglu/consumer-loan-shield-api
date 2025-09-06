@@ -249,7 +249,7 @@ class EditorialController extends Controller
             'archived' => ['nullable', 'boolean'],
         ]);
         if (!empty($data['archived'])) {
-            $reference->archived_at = now();
+            $reference->deleted_at = now();
         }
         $reference->fill($data);
         unset($reference['archived']);

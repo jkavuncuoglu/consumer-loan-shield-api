@@ -16,11 +16,11 @@ class Reference extends Model
         'url',
         'description',
         'rel',
-        'archived_at',
+        'deleted_at',
     ];
 
     protected $casts = [
-        'archived_at' => 'datetime',
+        'deleted_at' => 'datetime',
     ];
 
     public function post(): BelongsTo

@@ -2,7 +2,7 @@
 
 namespace App\Http\Requests\Settings;
 
-use App\Domains\Users\Enums\Gender as GenderEnum;
+use App\Domain\Users\Enums\Gender as GenderEnum;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 

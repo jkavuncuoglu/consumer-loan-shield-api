@@ -2,7 +2,7 @@
 
 namespace App\Providers;
 
-use App\Domains\Users\UserService;
+use App\Domain\Users\UserService;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;

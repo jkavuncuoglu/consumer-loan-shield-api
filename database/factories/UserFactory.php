@@ -2,21 +2,21 @@
 
 namespace Database\Factories;
 
-use App\Domains\Users\Enums\Gender;
-use App\Domains\Users\Models\User;
+use App\Domain\Users\Enums\Gender;
+use App\Domain\Users\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Domains\Users\Models\User>
+ * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Domain\Users\Models\User>
  */
 class UserFactory extends Factory
 {
     /**
      * The name of the factory's corresponding model.
      *
-     * @var class-string<\App\Domains\Users\Models\User>
+     * @var class-string<\App\Domain\Users\Models\User>
      */
     protected $model = User::class;
 

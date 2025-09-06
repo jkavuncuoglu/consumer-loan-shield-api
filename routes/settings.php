@@ -1,11 +1,11 @@
 <?php
 
-use App\Domains\Billing\Subscriptions\Http\Controllers\Settings\SubscriptionController as BillingSubscriptionController;
-use App\Domains\Billing\Transactions\Http\Controllers\Settings\TransactionsController;
-use App\Domains\Users\Http\Controllers\Settings\EmailController;
-use App\Domains\Users\Http\Controllers\Settings\PasswordController;
-use App\Domains\Users\Http\Controllers\Settings\ProfileController;
-use App\Domains\Users\Http\Controllers\Settings\TwoFactorController;
+use App\Domain\Billing\Subscriptions\Http\Controllers\Settings\SubscriptionController as BillingSubscriptionController;
+use App\Domain\Billing\Transactions\Http\Controllers\Settings\TransactionsController;
+use App\Domain\Users\Http\Controllers\Settings\EmailController;
+use App\Domain\Users\Http\Controllers\Settings\PasswordController;
+use App\Domain\Users\Http\Controllers\Settings\ProfileController;
+use App\Domain\Users\Http\Controllers\Settings\TwoFactorController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 

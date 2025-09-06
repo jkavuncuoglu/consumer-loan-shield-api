@@ -54,7 +54,11 @@ class AuthenticatedSessionController extends Controller
             return redirect()->route('two-factor.edit');
         }
 
-        return redirect()->intended(route('dashboard', absolute: false));
+        $target = ($user && $user->can('access-admin') && $user->can('view-dashboard'))
+            ? route('admin.dashboard', absolute: false)
+            : route('dashboard', absolute: false);
+
+        return redirect()->intended($target);
     }
 
     /**

@@ -1,7 +1,7 @@
 <?php
 
-use App\Domains\CallToAction\Http\Controllers\Api\CtaTrackingController;
-use App\Domains\Cars\Http\Controllers\Api\VehicleCatalogController;
+use App\Domain\CallToAction\Http\Controllers\Api\CtaTrackingController;
+use App\Domain\Cars\Http\Controllers\Api\VehicleCatalogController;
 use App\Http\Controllers\Api\CarController;
 use App\Http\Controllers\Api\CarValueController;
 use App\Http\Controllers\Api\LoanController;
@@ -79,10 +79,10 @@ if (class_exists(CarController::class) || class_exists(LoanController::class) ||
 
 // API tokens management for users (Sanctum + permission)
 Route::prefix('tokens')->middleware(['web','auth'])->group(function () {
-    Route::get('/', [\App\Domains\Users\Http\Controllers\Api\TokenController::class, 'index'])->middleware('permission:api-tokens.view')->name('api.tokens.index');
-    Route::get('/abilities', [\App\Domains\Users\Http\Controllers\Api\TokenController::class, 'abilities'])->middleware('permission:api-tokens.create')->name('api.tokens.abilities');
-    Route::post('/', [\App\Domains\Users\Http\Controllers\Api\TokenController::class, 'store'])->middleware('permission:api-tokens.create')->name('api.tokens.store');
-    Route::delete('{tokenId}', [\App\Domains\Users\Http\Controllers\Api\TokenController::class, 'destroy'])->middleware('permission:api-tokens.delete')->name('api.tokens.destroy');
+    Route::get('/', [\App\Domain\Users\Http\Controllers\Api\TokenController::class, 'index'])->middleware('permission:api-tokens.view')->name('api.tokens.index');
+    Route::get('/abilities', [\App\Domain\Users\Http\Controllers\Api\TokenController::class, 'abilities'])->middleware('permission:api-tokens.create')->name('api.tokens.abilities');
+    Route::post('/', [\App\Domain\Users\Http\Controllers\Api\TokenController::class, 'store'])->middleware('permission:api-tokens.create')->name('api.tokens.store');
+    Route::delete('{tokenId}', [\App\Domain\Users\Http\Controllers\Api\TokenController::class, 'destroy'])->middleware('permission:api-tokens.delete')->name('api.tokens.destroy');
 });
 
 // Vehicles catalog (public)

@@ -55,7 +55,11 @@ class TwoFactorLoginController extends Controller
             Auth::login($user, $remember);
             $request->session()->regenerate();
 
-            return redirect()->intended(route('dashboard', absolute: false));
+            $target = ($user && $user->can('access-admin') && $user->can('view-dashboard'))
+                ? route('admin.dashboard', absolute: false)
+                : route('dashboard', absolute: false);
+
+            return redirect()->intended($target);
         }
 
         $data = $request->validate([
@@ -90,7 +94,11 @@ class TwoFactorLoginController extends Controller
         Auth::login($user, $remember);
         $request->session()->regenerate();
 
-        return redirect()->intended(route('dashboard', absolute: false));
+        $target = ($user && $user->can('access-admin') && $user->can('view-dashboard'))
+            ? route('admin.dashboard', absolute: false)
+            : route('dashboard', absolute: false);
+
+        return redirect()->intended($target);
     }
 
     private function clearPending(Request $request): void

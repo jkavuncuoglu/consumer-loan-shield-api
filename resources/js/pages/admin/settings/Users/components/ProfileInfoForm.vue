@@ -19,12 +19,16 @@ const props = withDefaults(
         description?: string;
         showEmail?: boolean;
         showAcceptsMarketing?: boolean;
+        roles?: Array<{ id: number | string; name: string } | any>;
+        showRole?: boolean;
     }>(),
     {
         title: 'Profile information',
         description: 'Update your personal details.',
         showEmail: false,
         showAcceptsMarketing: true,
+        roles: () => [],
+        showRole: true,
     },
 );
 </script>
@@ -111,6 +115,19 @@ const props = withDefaults(
                 <Label for="country">Country</Label>
                 <Input id="country" v-model="props.form.country" autocomplete="country" placeholder="Country" />
                 <InputError class="mt-2" :message="props.form.errors?.country" />
+            </div>
+
+            <div v-if="props.showRole" class="grid gap-2">
+                <Label for="role">Role</Label>
+                <select
+                    id="role"
+                    v-model="props.form.role"
+                    class="mt-1 block w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm focus:ring-2 focus:ring-zinc-400 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 dark:text-white"
+                >
+                    <option value="">None</option>
+                    <option v-for="r in props.roles" :key="r.id ?? r" :value="r.id ?? r">{{ r.name ?? r }}</option>
+                </select>
+                <InputError class="mt-2" :message="props.form.errors?.role" />
             </div>
 
             <slot name="extra" />

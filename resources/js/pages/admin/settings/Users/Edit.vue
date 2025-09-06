@@ -2,16 +2,11 @@
 import AdminLayout from '@/layouts/AdminLayout.vue';
 import { Head, Link, useForm } from '@inertiajs/vue3';
 import axios, { initCsrfProtection } from '@/http';
-import { Input } from '@/components/ui/input';
-import InputError from '@/components/InputError.vue';
-import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import EmailRegistration from '@/pages/admin/settings/Users/components/EmailRegistration.vue';
 import ProfileInfoForm from '@/pages/admin/settings/Users/components/ProfileInfoForm.vue';
 import ApiTokensSection from '@/pages/admin/settings/Users/components/ApiTokensSection.vue';
 import DeleteUser from '@/pages/admin/settings/Users/components/DeleteUser.vue';
-import RoleTwoFactorControls from '@/pages/admin/settings/Users/components/RoleTwoFactorControls.vue';
-import HeadingSmall from '@/components/HeadingSmall.vue';
 
 interface UserDto {
     id: number;
@@ -112,16 +107,14 @@ function forceDelete() {
 
             <!-- Profile -->
             <div class="rounded-lg border p-4">
-                <ProfileInfoForm :form="form" :genders="genders" :onSubmit="submitProfile" :showEmail="true" />
+                <ProfileInfoForm :form="form" :genders="genders" :onSubmit="submitProfile" :showEmail="true" :roles="props.roles" />
 
-                <!-- Role and 2FA controls -->
-                <div class="mt-6">
-                    <RoleTwoFactorControls
-                        :roles="props.roles"
-                        :roleId="form.role"
-                        @update:roleId="(val) => (form.role = val as any)"
-                        @disable2fa="disable2fa"
-                    />
+                <!-- Two-Factor Authentication -->
+                <div class="mt-6 grid gap-2">
+                    <Label>Two-Factor Authentication</Label>
+                    <div>
+                        <button type="button" class="btn" @click="disable2fa">Disable 2FA</button>
+                    </div>
                 </div>
             </div>
 

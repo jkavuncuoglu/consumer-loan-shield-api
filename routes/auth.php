@@ -1,13 +1,15 @@
 <?php
 
-use App\Domains\Users\Http\Controllers\Auth\AuthenticatedSessionController;
-use App\Domains\Users\Http\Controllers\Auth\ConfirmablePasswordController;
-use App\Domains\Users\Http\Controllers\Auth\EmailVerificationNotificationController;
-use App\Domains\Users\Http\Controllers\Auth\EmailVerificationPromptController;
-use App\Domains\Users\Http\Controllers\Auth\NewPasswordController;
-use App\Domains\Users\Http\Controllers\Auth\PasswordResetLinkController;
-use App\Domains\Users\Http\Controllers\Auth\RegisteredUserController;
-use App\Domains\Users\Http\Controllers\Auth\VerifyEmailController;
+use App\Domain\Users\Presentation\Http\Controllers\Auth\AuthenticatedSessionController;
+use App\Domain\Users\Presentation\Http\Controllers\Auth\ConfirmablePasswordController;
+use App\Domain\Users\Presentation\Http\Controllers\Auth\EmailVerificationNotificationController;
+use App\Domain\Users\Presentation\Http\Controllers\Auth\EmailVerificationPromptController;
+use App\Domain\Users\Presentation\Http\Controllers\Auth\InviteVerificationController;
+use App\Domain\Users\Presentation\Http\Controllers\Auth\NewPasswordController;
+use App\Domain\Users\Presentation\Http\Controllers\Auth\PasswordResetLinkController;
+use App\Domain\Users\Presentation\Http\Controllers\Auth\RegisteredUserController;
+use App\Domain\Users\Presentation\Http\Controllers\Auth\TwoFactorLoginController;
+use App\Domain\Users\Presentation\Http\Controllers\Auth\VerifyEmailController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest')->group(function () {
@@ -26,9 +28,9 @@ Route::middleware('guest')->group(function () {
     Route::post('login', [AuthenticatedSessionController::class, 'store']);
 
     // Two-factor login challenge
-    Route::get('two-factor-challenge', [\App\Domains\Users\Http\Controllers\Auth\TwoFactorLoginController::class, 'create'])
+    Route::get('two-factor-challenge', [TwoFactorLoginController::class, 'create'])
         ->name('two-factor.login');
-    Route::post('two-factor-challenge', [\App\Domains\Users\Http\Controllers\Auth\TwoFactorLoginController::class, 'store']);
+    Route::post('two-factor-challenge', [TwoFactorLoginController::class, 'store']);
 
     Route::get('forgot-password', [PasswordResetLinkController::class, 'create'])
         ->name('password.request');
@@ -66,6 +68,6 @@ Route::middleware('auth')->group(function () {
 });
 
 // Invite verification without requiring authentication; signed and throttled
-Route::get('invite/verify/{id}/{hash}', \App\Domains\Users\Http\Controllers\Auth\InviteVerificationController::class)
+Route::get('invite/verify/{id}/{hash}', InviteVerificationController::class)
     ->middleware(['signed', 'throttle:6,1'])
     ->name('invite.verify');

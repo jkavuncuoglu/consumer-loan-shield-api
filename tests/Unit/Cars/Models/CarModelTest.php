@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Cars\Models;
 
-use App\Domains\Cars\Models\CarMake;
-use App\Domains\Cars\Models\CarModel;
-use App\Domains\Cars\Models\CarModelYear;
+use App\Domain\Cars\Models\CarMake;
+use App\Domain\Cars\Models\CarModel;
+use App\Domain\Cars\Models\CarModelYear;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Testing\RefreshDatabase;

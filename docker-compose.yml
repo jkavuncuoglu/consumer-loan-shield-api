@@ -44,7 +44,7 @@ services:
     networks:
       - sail
     healthcheck:
-      test:
+      test: |
         - CMD
         - mysqladmin
         - ping
@@ -60,7 +60,7 @@ services:
     networks:
       - sail
     healthcheck:
-      test:
+      test: |
         - CMD
         - redis-cli
         - ping

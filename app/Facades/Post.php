@@ -2,7 +2,7 @@
 
 namespace App\Facades;
 
-use App\Domains\Content\Application\Services\PostServiceContract;
+use App\Domain\Content\Application\Services\PostServiceContract;
 use Illuminate\Support\Facades\Facade;
 
 /**

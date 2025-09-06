@@ -1,6 +1,6 @@
 <?php
 
-use App\Domain\Billing\Http\Controllers\StripeWebhookController;
+use App\Domain\Billing\Presentation\Http\Controllers\StripeWebhookController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -8,13 +8,6 @@ use Inertia\Inertia;
 Route::get('/', function () {
     return Inertia::render('Welcome');
 })->name('home');
-
-// Application area accessible to subscriber|admin
-Route::prefix('app')->middleware(['auth', 'permission:subscription-view'])->group(function () {
-    Route::get('/', function () {
-        return Inertia::render('application/Dashboard');
-    })->name('app.dashboard');
-});
 
 Route::get('/faq', function () {
     return Inertia::render('website/Faq');

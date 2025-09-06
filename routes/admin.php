@@ -1,14 +1,14 @@
 <?php
 
-use App\Http\Controllers\Admin\CaptchaSettingsController;
-use App\Http\Controllers\Admin\DashboardController;
-use App\Http\Controllers\Admin\ReportsController;
-use App\Http\Controllers\Admin\RolesPermissionsController;
-use App\Http\Controllers\Admin\SettingsController;
-use App\Http\Controllers\Admin\UsersController;
+use App\Domain\Admin\Settings\Presentation\Http\Controllers\CaptchaSettingsController;
+use App\Domain\Admin\Settings\Presentation\Http\Controllers\DashboardController;
+use App\Domain\Admin\Settings\Presentation\Http\Controllers\ReportsController;
+use App\Domain\Admin\Settings\Presentation\Http\Controllers\RolesPermissionsController;
+use App\Domain\Admin\Settings\Presentation\Http\Controllers\SettingsController;
+use App\Domain\Users\Presentation\Http\Controllers\Settings\UsersController;
 use Illuminate\Support\Facades\Route;
 
-Route::prefix('admin')->name('admin.')->middleware(['auth', 'permission:access-admin'])->group(function () {
+Route::prefix('admin')->name('admin.')->middleware(['auth:web', 'permission:access-admin'])->group(function () {
     Route::get('/', DashboardController::class)->middleware('permission:view-dashboard')->name('dashboard');
 
     // Settings hub → redirect to Site Settings

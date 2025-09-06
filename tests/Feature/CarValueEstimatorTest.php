@@ -2,8 +2,8 @@
 
 namespace Tests\Feature;
 
-use App\Domains\Cars\CarValueEstimatorService;
-use App\Domains\Cars\ValueProviders\Contracts\CarValueProvider;
+use App\Domain\Cars\CarValueEstimatorService;
+use App\Domain\Cars\ValueProviders\Contracts\CarValueProvider;
 use Tests\TestCase;
 
 class CarValueEstimatorTest extends TestCase

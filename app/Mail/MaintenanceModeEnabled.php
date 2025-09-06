@@ -2,7 +2,7 @@
 
 namespace App\Mail;
 
-use App\Domains\Users\Models\User as AppUser;
+use App\Domain\Users\Models\User as AppUser;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Queue\SerializesModels;

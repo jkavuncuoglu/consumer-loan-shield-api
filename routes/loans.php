@@ -1,6 +1,6 @@
 <?php
 
-use App\Domains\Loans\Http\Controllers\LoanAnalyzerController;
+use App\Domain\Loans\Http\Controllers\LoanAnalyzerController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['web'])->group(function () {

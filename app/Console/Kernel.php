@@ -2,7 +2,8 @@
 
 namespace App\Console;
 
-use App\Domains\Content\Console\Commands\PublishScheduledPosts;
+use App\Domain\Content\Console\Commands\PublishScheduledPosts;
+use App\Console\Commands\UserUpdate;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Console\Kernel as ConsoleKernel;
 
@@ -17,6 +18,7 @@ class Kernel extends ConsoleKernel
      */
     protected $commands = [
         PublishScheduledPosts::class,
+        UserUpdate::class,
     ];
 
     /**

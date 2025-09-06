@@ -1,6 +1,6 @@
 <?php
 
-use App\Domains\Garage\Http\Controllers\GarageController;
+use App\Domain\Garage\Http\Controllers\GarageController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['web', 'auth', 'verified', 'permission:subscription-view'])->group(function () {

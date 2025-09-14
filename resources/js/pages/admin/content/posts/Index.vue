@@ -17,8 +17,8 @@ interface Author {
 interface Post {
     id: number;
     title: string;
-    status: string;
     slug: string;
+    status: string;
     published_at?: string | null;
     deleted_at?: string | null;
     category?: Category | null;

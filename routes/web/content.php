@@ -1,6 +1,6 @@
 <?php
 
-use App\Domain\Content\Http\Controllers\Web\BlogController;
+use App\Domain\Content\Presentation\Http\Http\Controllers\Web\BlogController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('blog')->name('blog.')->group(function () {
@@ -10,8 +10,8 @@ Route::prefix('blog')->name('blog.')->group(function () {
     Route::get('/api/posts', [BlogController::class, 'postsFeed'])->name('posts.feed');
 
     // Comments API
-    Route::get('/api/posts/{slug}/comments', [\App\Domain\Content\Http\Controllers\Web\CommentsController::class, 'index'])->name('posts.comments.index');
-    Route::post('/api/posts/{slug}/comments', [\App\Domain\Content\Http\Controllers\Web\CommentsController::class, 'store'])
+    Route::get('/api/posts/{slug}/comments', [\App\Domain\Content\Presentation\Http\Http\Controllers\Web\CommentsController::class, 'index'])->name('posts.comments.index');
+    Route::post('/api/posts/{slug}/comments', [\App\Domain\Content\Presentation\Http\Http\Controllers\Web\CommentsController::class, 'store'])
         ->middleware(['auth', 'permission:comment-create', 'throttle:3,1'])
         ->name('posts.comments.store');
 

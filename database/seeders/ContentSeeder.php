@@ -2,10 +2,10 @@
 
 namespace Database\Seeders;
 
-use App\Domain\Content\Enums\PostStatus;
-use App\Domain\Content\Models\Category;
-use App\Domain\Content\Models\Post;
-use App\Domain\Content\Models\Tag;
+use App\Domain\Content\Posts\Enums\PostStatus;
+use App\Domain\Content\Posts\Models\Category;
+use App\Domain\Content\Posts\Models\Post;
+use App\Domain\Content\Posts\Models\Tag;
 use Illuminate\Database\Seeder;
 
 class ContentSeeder extends Seeder

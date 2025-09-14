@@ -1,9 +1,15 @@
 <?php
 
+use App\Domain\Content\ContentServiceProvider;
+use App\Domain\Security\SecurityServiceProvider;
+use App\Domain\Users\UsersServiceProvider;
+
 return [
     App\Providers\AppServiceProvider::class,
     App\Providers\HorizonServiceProvider::class,
+
     // Domain Service Providers
-    \App\Domain\Billing\BillingServiceProvider::class,
-    \App\Domain\Content\PostServiceProvider::class,
+    UsersServiceProvider::class,
+    SecurityServiceProvider::class,
+    ContentServiceProvider::class,
 ];

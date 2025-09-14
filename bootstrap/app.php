@@ -1,11 +1,12 @@
 <?php
 
+use App\Domain\Content\ContentServiceProvider;
+use App\Domain\Content\Posts\Presentation\Console\Commands\PublishScheduledPosts;
 use App\Domain\Security\SecurityServiceProvider;
+use App\Domain\Users\Console\Commands\UserDelete;
+use App\Domain\Users\Console\Commands\UserUpdate;
 use App\Domain\Users\UsersServiceProvider;
-use App\Domain\Cars\Console\Commands\ImportCarResearchCsv;
-use App\Domain\Cars\Console\Commands\ImportEpaFuelEconomy;
-use App\Domain\Content\PostServiceProvider;
-use App\Domain\Users\Console\Commands\CreateUser;
+use App\Domain\Users\Console\Commands\UserCreate;
 use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -13,8 +14,8 @@ use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
-use Illuminate\Foundation\MaintenanceModeException;
 use Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets;
+use Illuminate\Console\Scheduling\Schedule;
 use Inertia\Inertia;
 use Laravel\Sanctum\Http\Middleware\CheckAbilities;
 use Laravel\Sanctum\Http\Middleware\CheckForAnyAbility;
@@ -89,7 +90,7 @@ return Application::configure(basePath: dirname(__DIR__))
         });
 
         // 503 Maintenance via MaintenanceModeException
-        $exceptions->renderable(function (MaintenanceModeException $e, $request) {
+        $exceptions->renderable(function (Exception $e, $request) {
             if ($request->expectsJson()) {
                 return null;
             }
@@ -155,13 +156,10 @@ return Application::configure(basePath: dirname(__DIR__))
 
             return redirect()->guest(route('login'));
         });
-    })->withProviders([
-        UsersServiceProvider::class,
-        SecurityServiceProvider::class,
-        PostServiceProvider::class,
-    ])->withCommands([
-        ImportEpaFuelEconomy::class,
-        ImportCarResearchCsv::class,
-        CreateUser::class,
-    ])
+    })
+    ->withProviders(require __DIR__.'/providers.php')
+    ->withCommands(require __DIR__.'/commands.php')
+    ->withSchedule(function (Schedule $schedule) {
+        $schedule->command('content:publish-scheduled')->everyMinute();
+    })
     ->create();

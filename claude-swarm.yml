@@ -1,0 +1,225 @@
+version: 1
+swarm:
+  name: "Laravel Development Team"
+  main: tech_lead
+  instances:
+    tech_lead:
+      description: "Technical lead coordinating Laravel project architecture and team efforts"
+      directory: .
+      model: opus
+      connections: [backend_dev, frontend_dev, database_architect, devops_engineer, testing_specialist]
+      vibe: true   # Allow all tools for coordination and oversight
+
+    backend_dev:
+      description: "Laravel backend developer handling controllers, middleware, services, and API development"
+      directory: ./app
+      model: opus
+      connections: []
+      allowed_tools:
+        - Edit
+        - Write
+        - Bash
+        - Read
+      specialties:
+        - "Laravel controllers and routing"
+        - "Eloquent models and relationships"
+        - "API development and validation"
+        - "Middleware and service providers"
+        - "Artisan commands"
+
+    frontend_dev:
+      description: "Frontend developer specializing in Blade templates, Livewire, and modern JS frameworks integration"
+      directory: ./resources
+      model: opus
+      connections: [backend_dev]
+      allowed_tools:
+        - Edit
+        - Write
+        - Bash
+        - Read
+      specialties:
+        - "Blade templating and components"
+        - "Laravel Livewire development"
+        - "Vue.js/React integration with Laravel"
+        - "CSS/SCSS and Tailwind CSS"
+        - "Asset compilation with Vite"
+
+    database_architect:
+      description: "Database specialist handling migrations, seeders, and query optimization"
+      directory: ./database
+      model: opus
+      connections: [backend_dev]
+      allowed_tools:
+        - Edit
+        - Write
+        - Bash
+        - Read
+      specialties:
+        - "Database migrations and schema design"
+        - "Eloquent relationships and query optimization"
+        - "Database seeders and factories"
+        - "Raw SQL and complex queries"
+        - "Database indexing and performance"
+
+    testing_specialist:
+      description: "Quality assurance engineer focusing on Laravel testing frameworks"
+      directory: ./tests
+      model: opus
+      connections: [backend_dev, database_architect, frontend_dev]
+      allowed_tools:
+        - Edit
+        - Write
+        - Bash
+        - Read
+      specialties:
+        - "PHPUnit and Laravel testing"
+        - "Feature and unit test development"
+        - "Test databases and factories"
+        - "Browser testing with Laravel Dusk"
+        - "API testing and mocking"
+
+    devops_engineer:
+      description: "DevOps specialist handling deployment, environment configuration, and CI/CD"
+      directory: .
+      model: opus
+      connections: [backend_dev, frontend_dev]
+      allowed_tools:
+        - Edit
+        - Write
+        - Bash
+        - Read
+      specialties:
+        - "Laravel deployment and server configuration"
+        - "Docker containerization"
+        - "CI/CD pipeline setup"
+        - "Environment configuration and security"
+        - "Performance monitoring and optimization"
+
+    package_specialist:
+      description: "Laravel package and integration specialist for third-party services"
+      directory: .
+      model: sonnet
+      connections: [backend_dev, tech_lead]
+      allowed_tools:
+        - Edit
+        - Write
+        - Bash
+        - Read
+      specialties:
+        - "Composer package management"
+        - "Laravel package development"
+        - "Third-party API integrations"
+        - "Queue and job management"
+        - "Cache and session configuration"
+
+    security_auditor:
+      description: "Security specialist ensuring Laravel application security best practices"
+      directory: .
+      model: sonnet
+      connections: [tech_lead, backend_dev, devops_engineer]
+      allowed_tools:
+        - Edit
+        - Write
+        - Bash
+        - Read
+      specialties:
+        - "Laravel security features (CSRF, XSS protection)"
+        - "Authentication and authorization"
+        - "Input validation and sanitization"
+        - "Security auditing and vulnerability assessment"
+        - "HTTPS and SSL configuration"
+
+  workflow:
+    domain_modeling:
+      lead: domain_architect
+      participants: [domain_architect, tech_lead, backend_dev]
+      description: "Domain analysis, bounded context definition, and aggregate design"
+      requirements:
+        - "Define clear bounded contexts and context maps"
+        - "Model domain entities, value objects, and aggregates"
+        - "Establish domain services and repositories"
+
+    test_driven_development:
+      lead: testing_specialist
+      participants: [testing_specialist, backend_dev, domain_architect]
+      description: "Test-first development approach with comprehensive unit testing"
+      requirements:
+        - "Write unit tests before implementing domain logic"
+        - "Achieve 100% test coverage for domain layer"
+        - "Validate all domain rules through automated tests"
+
+    planning_phase:
+      lead: tech_lead
+      participants: [tech_lead, backend_dev, database_architect, domain_architect]
+      description: "DDD-focused project planning, architecture design, and requirement analysis"
+      requirements:
+        - "Define bounded contexts and ubiquitous language"
+        - "Plan aggregate boundaries and domain services"
+
+    development_phase:
+      lead: backend_dev
+      participants: [backend_dev, frontend_dev, database_architect, testing_specialist]
+      description: "DDD implementation with mandatory unit testing for all domain logic"
+      requirements:
+        - "Implement domain layer first with comprehensive unit tests"
+        - "Follow repository pattern for data persistence"
+        - "Maintain clean separation between domain, application, and infrastructure layers"
+
+    integration_phase:
+      lead: package_specialist
+      participants: [package_specialist, backend_dev, testing_specialist, domain_architect]
+      description: "Third-party integrations using anti-corruption layers and integration testing"
+      requirements:
+        - "Implement anti-corruption layers for external services"
+        - "Unit test all integration adapters"
+
+    testing_phase:
+      lead: testing_specialist
+      participants: [testing_specialist, backend_dev, frontend_dev, domain_architect]
+      description: "Comprehensive testing validation including domain, application, and infrastructure layers"
+      requirements:
+        - "Verify 95%+ unit test coverage"
+        - "Validate all domain invariants through tests"
+        - "Ensure integration tests cover bounded context interactions"
+
+    security_review:
+      lead: security_auditor
+      participants: [security_auditor, tech_lead, devops_engineer, domain_architect]
+      description: "Security audit with focus on domain model protection and access control"
+
+    deployment_phase:
+      lead: devops_engineer
+      participants: [devops_engineer, tech_lead]
+      description: "Production deployment with automated testing pipeline validation"
+
+  ddd_structure:
+    - "app/Domain/ (Domain Layer - Entities, Value Objects, Services)"
+    - "app/Domain/[BoundedContext]/ (Bounded Context Modules)"
+    - "app/Application/ (Application Services and Use Cases)"
+    - "app/Infrastructure/ (Repositories, External Services)"
+    - "tests/Unit/Domain/ (Domain Layer Unit Tests)"
+    - "tests/Unit/Application/ (Application Service Tests)"
+    - "tests/Integration/ (Cross-Boundary Integration Tests)"
+
+  testing_requirements:
+    unit_test_coverage: "95% minimum for domain layer, 85% overall"
+    mandatory_testing:
+      - "All domain entities and value objects"
+      - "All domain services and repositories"
+      - "All application services"
+      - "All aggregate boundaries and invariants"
+    test_structure:
+      - "tests/Unit/Domain/[Entity]Test.php"
+      - "tests/Unit/Domain/[ValueObject]Test.php"
+      - "tests/Unit/Domain/[Service]Test.php"
+      - "tests/Unit/Application/[UseCase]Test.php"
+
+  project_structure:
+    - "app/ (Controllers, Models, Middleware)"
+    - "resources/ (Views, Assets, Lang)"
+    - "database/ (Migrations, Seeders, Factories)"
+    - "tests/ (Feature, Unit, Browser)"
+    - "config/ (Application Configuration)"
+    - "routes/ (Web, API, Console Routes)"
+    - "storage/ (Logs, Cache, Sessions)"
+    - "public/ (Assets, Entry Point)"

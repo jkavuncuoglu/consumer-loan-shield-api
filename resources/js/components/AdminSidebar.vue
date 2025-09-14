@@ -10,30 +10,21 @@ import AppLogo from './AppLogo.vue';
 
 const mainNavItems: NavItem[] = [
     { title: 'Dashboard', href: '/admin', icon: LayoutGrid },
+    { title: 'Reports', href: '/admin/reports', icon: FileTextIcon },
     {
         title: 'Content',
         href: '/admin/content',
         icon: FolderKanban,
         children: [
+            { title: 'Pages', href: '/admin/content/pages' },
             { title: 'Posts', href: '/admin/content/posts' },
+            { title: 'Navigation', href: '/admin/content/navigation' },
             { title: 'Editorial', href: '/admin/content/editorial' },
             { title: 'Categories', href: '/admin/content/categories' },
             { title: 'Tags', href: '/admin/content/tags' },
-            { title: 'CTAs', href: '/admin/content/ctas' },
-        ],
-    },
-    {
-        title: 'Social Manager',
-        href: '/admin/social',
-        icon: Share2,
-        children: [
-            { title: 'Calendar', href: '/admin/social' },
-            { title: 'Queue', href: '/admin/social/queue' },
-            { title: 'Accounts', href: '/admin/social/accounts' },
         ],
     },
     { title: 'Media', href: '/admin/media', icon: ImageIcon },
-    { title: 'Reports', href: '/admin/reports', icon: FileTextIcon },
     {
         title: 'Settings',
         href: '/admin/settings',

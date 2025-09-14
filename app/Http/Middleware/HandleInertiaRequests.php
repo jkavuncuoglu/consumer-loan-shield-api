@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Domain\Content\Application\Services\NavigationServiceContract;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
@@ -39,9 +40,23 @@ class HandleInertiaRequests extends Middleware
     {
         [$message, $author] = str(Inspiring::quotes()->random())->explode('-');
 
+        // Get navigation for public pages
+        $navigation = null;
+        if (!$request->is('admin/*')) {
+            try {
+                $navigationService = app(NavigationServiceContract::class);
+                $navigationData = $navigationService->getNavigationForPublic('main');
+                $navigation = $navigationData['navigation'] ?? null;
+            } catch (\Exception $e) {
+                // Fail silently if navigation service is not available
+            }
+        }
+
         return [
             ...parent::share($request),
-            'name' => config('app.name'),
+            'app' => [
+                'name' => config('app.name'),
+            ],
             'quote' => ['message' => trim($message), 'author' => trim($author)],
             'auth' => [
                 'user' => $request->user(),
@@ -53,6 +68,7 @@ class HandleInertiaRequests extends Middleware
                 'location' => $request->url(),
             ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
+            'navigation' => $navigation,
         ];
     }
 }

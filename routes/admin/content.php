@@ -1,12 +1,12 @@
 <?php
 
-use App\Domain\CallToAction\Http\Controllers\Admin\CallToActionsController;
-use App\Domain\CallToAction\Http\Controllers\Admin\CtaSettingsController;
-use App\Domain\Content\Http\Controllers\Admin\CategoriesController;
-use App\Domain\Content\Http\Controllers\Admin\ImageUploadController;
-use App\Domain\Content\Http\Controllers\Admin\PostsController;
-use App\Domain\Content\Http\Controllers\Admin\TagsController;
-use App\Domain\Editorial\Http\Controllers\Admin\EditorialController;
+use App\Domain\Content\Pages\Presentation\Http\Controllers\Admin\PagesController;
+use App\Domain\Content\Presentation\Http\Controllers\Admin\NavigationController;
+use App\Domain\Content\Presentation\Http\Controllers\Admin\ContentTemplatesController;
+use App\Domain\Content\Posts\Presentation\Http\Controllers\Admin\CategoriesController;
+use App\Domain\Content\Posts\Presentation\Http\Controllers\Admin\ImageUploadController;
+use App\Domain\Content\Posts\Presentation\Http\Controllers\Admin\PostsController;
+use App\Domain\Content\Posts\Presentation\Http\Controllers\Admin\TagsController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('admin/content')
@@ -19,9 +19,18 @@ Route::prefix('admin/content')
         Route::post('posts/{post}/restore', [PostsController::class, 'restore'])->name('posts.restore');
         Route::delete('posts/{post}/force-delete', [PostsController::class, 'forceDestroy'])->name('posts.force-destroy');
 
+        Route::resource('pages', PagesController::class);
+        Route::post('pages/{page}/restore', [PagesController::class, 'restore'])->name('pages.restore');
+        Route::delete('pages/{page}/force-delete', [PagesController::class, 'forceDestroy'])->name('pages.force-destroy');
+        Route::post('pages/{page}/set-homepage', [PagesController::class, 'setHomepage'])->name('pages.set-homepage');
+
         Route::resource('categories', CategoriesController::class);
         Route::post('categories/move', [CategoriesController::class, 'move'])->name('categories.move');
         Route::resource('tags', TagsController::class);
+
+        // Navigation Management
+        Route::resource('navigation', NavigationController::class)->except(['show', 'create']);
+        Route::post('navigation/reorder', [NavigationController::class, 'reorder'])->name('navigation.reorder');
 
         // Call-To-Action manager
         Route::resource('ctas', CallToActionsController::class);
@@ -48,6 +57,12 @@ Route::prefix('admin/content')
         Route::get('posts/{post}/revisions', [PostsController::class, 'revisions'])->name('posts.revisions');
         Route::get('posts/{post}/revisions/summary', [PostsController::class, 'revisionsSummary'])->name('posts.revisions.summary');
         Route::post('posts/{post}/revisions/{revision}/restore', [PostsController::class, 'restoreRevision'])->name('posts.revisions.restore');
+
+        // Content Templates
+        Route::resource('templates', ContentTemplatesController::class);
+        Route::post('templates/{template}/duplicate', [ContentTemplatesController::class, 'duplicate'])->name('templates.duplicate');
+        Route::post('templates/{template}/toggle-active', [ContentTemplatesController::class, 'toggleActive'])->name('templates.toggle-active');
+        Route::get('templates/{template}/preview', [ContentTemplatesController::class, 'preview'])->name('templates.preview');
 
         // Media uploads
         Route::post('images/upload', [ImageUploadController::class, 'store'])->name('images.upload');

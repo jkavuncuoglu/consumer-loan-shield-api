@@ -2,8 +2,8 @@
 
 namespace Database\Seeders;
 
-use App\Domain\Content\Models\Category;
-use App\Domain\Content\Models\Tag;
+use App\Domain\Content\Posts\Models\Category;
+use App\Domain\Content\Posts\Models\Tag;
 use Illuminate\Database\Seeder;
 
 class TagsSeeder extends Seeder

@@ -68,7 +68,9 @@ const onTokenCreated = async ({ name }: { name: string }) => {
 onMounted(async () => {
     try {
         if (canCreateTokens.value) {
+            console.log('fetching available scopes');
             const res = await fetch('/api/tokens/abilities', { headers: { 'X-Requested-With': 'XMLHttpRequest' } });
+            console.log('fetched available scopes', res);
             if (res.ok) {
                 const data = await res.json();
                 if (Array.isArray(data.data) && data.data.length) {

@@ -50,6 +50,7 @@ function groupAbilities(list: string[]): AbilityGroup[] {
 }
 
 onMounted(() => {
+    console.log('mounted', props.availableAbilities);
   const list = props.availableAbilities && props.availableAbilities.length
     ? props.availableAbilities
     : [

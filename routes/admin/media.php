@@ -1,26 +1,31 @@
 <?php
 
-use App\Domains\Media\Http\Controllers\Admin\ImageUploadController;
-use App\Domains\Media\Http\Controllers\Admin\MediaController;
+use App\Domain\Media\Presentation\Http\Controllers\Admin\MediaController;
+use App\Domain\Media\Presentation\Http\Controllers\Admin\ImageUploadController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('admin/media')
     ->name('admin.media.')
-    ->middleware(['auth', 'permission:media-manage'])
+    ->middleware(['auth', 'permission:manage-media'])
     ->group(function () {
         Route::get('/', [MediaController::class, 'index'])->name('index');
         Route::post('/', [MediaController::class, 'store'])->name('store');
-
-        // JSON list for pickers and import by URL
-        Route::get('/json', [MediaController::class, 'list'])->name('list');
-        Route::post('/import', [MediaController::class, 'import'])->name('import');
-
         Route::get('/{media}', [MediaController::class, 'show'])->name('show');
-        Route::patch('/{media}', [MediaController::class, 'update'])->name('update');
-        Route::post('/{media}/rename', [MediaController::class, 'rename'])->name('rename');
-        Route::post('/{media}/optimize', [MediaController::class, 'optimize'])->name('optimize');
+        Route::put('/{media}', [MediaController::class, 'update'])->name('update');
         Route::delete('/{media}', [MediaController::class, 'destroy'])->name('destroy');
 
-        // JSON upload for editors
+        // Bulk operations
+        Route::post('/bulk-delete', [MediaController::class, 'bulkDelete'])->name('bulk-delete');
+        Route::post('/bulk-move', [MediaController::class, 'bulkMove'])->name('bulk-move');
+
+        // Folder management
+        Route::post('/folders', [MediaController::class, 'createFolder'])->name('folders.create');
+
+        // Search and utilities
+        Route::get('/search', [MediaController::class, 'search'])->name('search');
+        Route::post('/{media}/optimize', [MediaController::class, 'optimize'])->name('optimize');
+        Route::post('/{media}/thumbnail', [MediaController::class, 'generateThumbnail'])->name('thumbnail');
+
+        // Legacy upload endpoint
         Route::post('/upload', [ImageUploadController::class, 'store'])->name('upload');
     });

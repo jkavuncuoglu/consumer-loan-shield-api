@@ -1,13 +1,13 @@
 <?php
 
-use App\Domain\Billing\Presentation\Http\Controllers\StripeWebhookController;
+use App\Domain\Content\Pages\Presentation\Http\Controllers\Web\PagesController;
+use App\Http\Controllers\SitemapController;
+use App\Support\Security\CaptchaSettingsRepository;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
-Route::get('/', function () {
-    return Inertia::render('Welcome');
-})->name('home');
+Route::get('/', [PagesController::class, 'homepage'])->name('home');
 
 Route::get('/faq', function () {
     return Inertia::render('website/Faq');
@@ -67,7 +67,7 @@ Route::post('/contact', function (Request $request) {
     ]);
 
     // Anti-bot checks
-    $settings = app(\App\Support\Security\CaptchaSettingsRepository::class)->getAll();
+    $settings = app(CaptchaSettingsRepository::class)->getAll();
     // Honeypot
     if (!empty($settings['honeypot_enabled'])) {
         $hpField = (string)($settings['honeypot_field'] ?? 'company');
@@ -122,16 +122,14 @@ Route::get('dashboard', function () {
 })->middleware(['auth', 'verified', 'permission:view-dashboard'])->name('dashboard');
 
 // Sitemap
-Route::get('/sitemap.xml', [\App\Http\Controllers\SitemapController::class, 'index'])->name('sitemap');
-
-// Stripe webhook endpoint (handled by Cashier)
-Route::post('stripe/webhook', [StripeWebhookController::class, 'handleWebhook'])->name('cashier.webhook');
+Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
 
 require __DIR__.'/settings.php';
 require __DIR__.'/auth.php';
-require __DIR__.'/loans.php';
-require __DIR__.'/car_value.php';
-require __DIR__.'/garage.php';
 
 require __DIR__.'/web/content.php';
 require __DIR__.'/admin.php';
+require __DIR__.'/admin/media.php';
+
+// Dynamic page routes (must be last to avoid conflicts)
+Route::get('/{slug}', [PagesController::class, 'show'])->name('pages.show')->where('slug', '[a-zA-Z0-9\-_/]+');

@@ -1,427 +1,607 @@
-<script setup lang="ts">
-import ConfirmDialog from '@/components/ConfirmDialog.vue';
-import AdminLayout from '@/layouts/AdminLayout.vue';
-import { router } from '@inertiajs/vue3';
-import { reactive, ref } from 'vue';
-
-const uploading = ref(false);
-const error = ref<string | null>(null);
-
-// Sidebar state
-const sidebarOpen = ref(false);
-const loadingDetails = ref(false);
-const selectedId = ref<number | null>(null);
-const form = reactive({
-    id: 0,
-    title: '',
-    file_name: '',
-    url: '',
-    type: '',
-    mime_type: '',
-    size: 0,
-    meta: {
-        alt: '',
-        seo_title: '',
-        seo_description: '',
-        caption: '',
-    } as Record<string, any>,
-    created_at: '',
-    updated_at: '',
-});
-
-const props = defineProps<{
-    items: {
-        data: Array<{ id: number; title: string | null; type: string | null; url?: string | null; created_at?: string | null }>;
-        links: Array<any>;
-        meta: any;
-    };
-}>();
-
-// Delete confirmation dialog
-const showDeleteConfirm = ref(false);
-function requestDelete() {
-    const id = selectedId.value ?? form.id;
-    if (!(typeof id === 'number' && isFinite(id) && id > 0)) return;
-    showDeleteConfirm.value = true;
-}
-async function confirmDelete() {
-    const id = selectedId.value ?? form.id;
-    if (typeof id === 'number' && isFinite(id) && id > 0) {
-        await destroy(id);
-    }
-    showDeleteConfirm.value = false;
-}
-function cancelDelete() {
-    showDeleteConfirm.value = false;
-}
-
-async function uploadFile() {
-    const input = document.createElement('input');
-    input.type = 'file';
-    input.onchange = async () => {
-        const file = input.files?.[0];
-        if (!file) return;
-        const fd = new FormData();
-        fd.append('file', file);
-        uploading.value = true;
-        error.value = null;
-        try {
-            const token = (document.querySelector('meta[name="csrf-token"]') as HTMLMetaElement)?.content;
-            const resp = await fetch('/admin/media', {
-                method: 'POST',
-                body: fd,
-                headers: {
-                    'X-Requested-With': 'XMLHttpRequest',
-                    ...(token ? { 'X-CSRF-TOKEN': token } : {}),
-                },
-                credentials: 'same-origin',
-            });
-            if (!resp.ok) {
-                const data = await resp.json().catch(() => null);
-                throw new Error(data?.message || 'Upload failed');
-            }
-            router.reload({ only: ['items'] });
-        } catch (e: any) {
-            error.value = e?.message || 'Upload failed';
-        } finally {
-            uploading.value = false;
-        }
-    };
-    input.click();
-}
-
-function openDetails(id: number) {
-    selectedId.value = id;
-    sidebarOpen.value = true;
-    loadingDetails.value = true;
-    error.value = null;
-    fetch(`/admin/media/${id}`, {
-        headers: { 'X-Requested-With': 'XMLHttpRequest' },
-        credentials: 'same-origin',
-    })
-        .then(async (r) => {
-            if (!r.ok) throw new Error('Failed to load details');
-            const d = await r.json();
-            form.id = d.id;
-            form.title = d.title || '';
-            form.file_name = d.file_name || d.name || '';
-            form.url = d.url || '';
-            form.type = d.type || '';
-            form.mime_type = d.mime_type || '';
-            form.size = d.size || 0;
-            form.meta.alt = d.meta?.alt || '';
-            form.meta.seo_title = d.meta?.seo_title || '';
-            form.meta.seo_description = d.meta?.seo_description || '';
-            form.meta.caption = d.meta?.caption || '';
-            form.created_at = d.created_at || '';
-            form.updated_at = d.updated_at || '';
-        })
-        .catch((e) => {
-            error.value = e?.message || 'Failed to load details';
-            sidebarOpen.value = false;
-        })
-        .finally(() => (loadingDetails.value = false));
-}
-
-function closeDetails() {
-    sidebarOpen.value = false;
-    selectedId.value = null;
-}
-
-async function saveAttributes() {
-    if (!selectedId.value) return;
-    const token = (document.querySelector('meta[name="csrf-token"]') as HTMLMetaElement)?.content;
-    const resp = await fetch(`/admin/media/${selectedId.value}`, {
-        method: 'PATCH',
-        headers: {
-            'X-Requested-With': 'XMLHttpRequest',
-            'Content-Type': 'application/json',
-            ...(token ? { 'X-CSRF-TOKEN': token } : {}),
-        },
-        credentials: 'same-origin',
-        body: JSON.stringify({
-            title: form.title,
-            alt: form.meta.alt,
-            seo_title: form.meta.seo_title,
-            seo_description: form.meta.seo_description,
-            caption: form.meta.caption,
-        }),
-    });
-    if (resp.ok) {
-        const d = await resp.json();
-        form.updated_at = d.updated_at || form.updated_at;
-    }
-}
-
-async function renameFile() {
-    if (!selectedId.value || !form.file_name.trim()) return;
-    const token = (document.querySelector('meta[name="csrf-token"]') as HTMLMetaElement)?.content;
-    const resp = await fetch(`/admin/media/${selectedId.value}/rename`, {
-        method: 'POST',
-        headers: {
-            'X-Requested-With': 'XMLHttpRequest',
-            'Content-Type': 'application/json',
-            ...(token ? { 'X-CSRF-TOKEN': token } : {}),
-        },
-        credentials: 'same-origin',
-        body: JSON.stringify({ file_name: form.file_name }),
-    });
-    if (resp.ok) {
-        const d = await resp.json();
-        form.file_name = d.file_name || form.file_name;
-        form.url = d.url || form.url;
-    }
-}
-
-async function optimizeImage() {
-    if (!selectedId.value) return;
-    const token = (document.querySelector('meta[name="csrf-token"]') as HTMLMetaElement)?.content;
-    const resp = await fetch(`/admin/media/${selectedId.value}/optimize`, {
-        method: 'POST',
-        headers: {
-            'X-Requested-With': 'XMLHttpRequest',
-            ...(token ? { 'X-CSRF-TOKEN': token } : {}),
-        },
-        credentials: 'same-origin',
-    });
-    if (resp.ok) {
-        const d = await resp.json();
-        form.size = d.size || form.size;
-        // Bust cache by appending a timestamp
-        if (form.url) {
-            const u = new URL(form.url, window.location.origin);
-            u.searchParams.set('_', Date.now().toString());
-            form.url = u.pathname + u.search;
-        }
-    }
-}
-
-async function destroy(id: number | null | undefined) {
-    if (typeof id !== 'number' || !isFinite(id) || id <= 0) return;
-    const token = (document.querySelector('meta[name="csrf-token"]') as HTMLMetaElement)?.content;
-
-    // Try primary endpoint with URL param
-    const url = `/admin/media/${encodeURIComponent(String(id))}`;
-    let ok = false;
-    try {
-        const resp = await fetch(url, {
-            method: 'DELETE',
-            headers: {
-                'X-Requested-With': 'XMLHttpRequest',
-                ...(token ? { 'X-CSRF-TOKEN': token } : {}),
-            },
-            credentials: 'same-origin',
-        });
-        ok = resp.ok;
-        // If method not allowed or not found, fall back to body-based delete
-        if (!ok && (resp.status === 405 || resp.status === 404)) {
-            const fallback = await fetch('/admin/media', {
-                method: 'DELETE',
-                headers: {
-                    'X-Requested-With': 'XMLHttpRequest',
-                    'Content-Type': 'application/json',
-                    ...(token ? { 'X-CSRF-TOKEN': token } : {}),
-                },
-                credentials: 'same-origin',
-                body: JSON.stringify({ id }),
-            });
-            ok = fallback.ok;
-        }
-    } catch {
-        // swallow and let ok remain false
-    }
-
-    if (ok) {
-        router.reload({ only: ['items'] });
-        if (id === selectedId.value) {
-            closeDetails();
-        }
-    } else {
-        // Optional: set error for UX feedback
-        error.value = 'Failed to delete media. Please try again.';
-    }
-}
-</script>
-
 <template>
-    <AdminLayout title="Media Manager">
-        <div class="p-6">
-            <div class="rounded-lg border border-zinc-200 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-950">
-                <!-- Toolbar -->
-                <div class="flex items-center justify-between border-b border-zinc-200 p-3 dark:border-zinc-800">
-                    <h1 class="text-lg font-semibold text-zinc-800 dark:text-zinc-100">Media Manager</h1>
-                    <button
-                        type="button"
-                        class="rounded bg-primary px-3 py-1.5 text-sm font-medium text-white ring-0 outline-none focus:ring-2 focus:ring-primary/30 disabled:opacity-60"
-                        :disabled="uploading"
-                        @click="uploadFile"
-                    >
-                        {{ uploading ? 'Uploading…' : 'Upload' }}
-                    </button>
-                </div>
+  <AdminLayout>
+    <div class="space-y-6 p-4">
+      <!-- Header -->
+      <div class="flex items-center justify-between">
+        <div>
+          <h1 class="text-2xl font-bold text-foreground">Media Library</h1>
+          <p class="text-muted-foreground">Manage your files, images, and documents</p>
+        </div>
+        <div class="flex items-center space-x-2">
+          <button
+            @click="showUploadModal = true"
+            class="inline-flex items-center px-4 py-2 bg-primary text-primary-foreground rounded-md hover:bg-primary/90 transition-colors"
+          >
+            <Icon name="upload" class="h-4 w-4 mr-2" />
+            Upload Files
+          </button>
+          <button
+            @click="showCreateFolderModal = true"
+            class="inline-flex items-center px-4 py-2 border border-border rounded-md hover:bg-accent transition-colors"
+          >
+            <Icon name="folder-plus" class="h-4 w-4 mr-2" />
+            New Folder
+          </button>
+        </div>
+      </div>
 
-                <div class="p-4">
-                    <div
-                        v-if="error"
-                        class="mb-4 rounded-md border border-red-200 bg-red-50 p-2 text-sm text-red-700 dark:border-red-900/50 dark:bg-red-950/40 dark:text-red-300"
-                    >
-                        {{ error }}
-                    </div>
-
-                    <div class="grid grid-cols-2 gap-4 md:grid-cols-4 lg:grid-cols-6">
-                        <button
-                            v-for="m in props.items.data"
-                            :key="m.id"
-                            type="button"
-                            class="overflow-hidden rounded border border-zinc-200 bg-white text-left shadow-sm transition hover:shadow-md dark:border-zinc-800 dark:bg-zinc-950"
-                            @click="openDetails(m.id)"
-                            title="Open details"
-                        >
-                            <div class="aspect-video bg-zinc-50 dark:bg-zinc-900">
-                                <img v-if="m.url" :src="m.url" alt="" class="h-full w-full object-cover" />
-                            </div>
-                            <div class="p-2">
-                                <div class="truncate text-sm text-zinc-800 dark:text-zinc-100">{{ m.title || '—' }}</div>
-                                <div class="mt-1 flex items-center justify-between text-xs text-zinc-600 dark:text-zinc-400">
-                                    <span>{{ m.type || 'file' }}</span>
-                                    <span class="text-zinc-400 dark:text-zinc-500">{{ m.created_at || '' }}</span>
-                                </div>
-                            </div>
-                        </button>
-                    </div>
-                </div>
+      <!-- Stats -->
+      <div class="grid grid-cols-1 md:grid-cols-5 gap-4">
+        <div class="bg-card border border-border rounded-lg p-4">
+          <div class="flex items-center space-x-2">
+            <Icon name="files" class="h-5 w-5 text-blue-500" />
+            <div>
+              <p class="text-sm text-muted-foreground">Total Files</p>
+              <p class="text-lg font-semibold">{{ stats.total_files.toLocaleString() }}</p>
             </div>
+          </div>
         </div>
+        <div class="bg-card border border-border rounded-lg p-4">
+          <div class="flex items-center space-x-2">
+            <Icon name="image" class="h-5 w-5 text-green-500" />
+            <div>
+              <p class="text-sm text-muted-foreground">Images</p>
+              <p class="text-lg font-semibold">{{ stats.images.toLocaleString() }}</p>
+            </div>
+          </div>
+        </div>
+        <div class="bg-card border border-border rounded-lg p-4">
+          <div class="flex items-center space-x-2">
+            <Icon name="file-text" class="h-5 w-5 text-orange-500" />
+            <div>
+              <p class="text-sm text-muted-foreground">Documents</p>
+              <p class="text-lg font-semibold">{{ stats.documents.toLocaleString() }}</p>
+            </div>
+          </div>
+        </div>
+        <div class="bg-card border border-border rounded-lg p-4">
+          <div class="flex items-center space-x-2">
+            <Icon name="video" class="h-5 w-5 text-purple-500" />
+            <div>
+              <p class="text-sm text-muted-foreground">Videos</p>
+              <p class="text-lg font-semibold">{{ stats.videos.toLocaleString() }}</p>
+            </div>
+          </div>
+        </div>
+        <div class="bg-card border border-border rounded-lg p-4">
+          <div class="flex items-center space-x-2">
+            <Icon name="hard-drive" class="h-5 w-5 text-red-500" />
+            <div>
+              <p class="text-sm text-muted-foreground">Storage Used</p>
+              <p class="text-lg font-semibold">{{ formatBytes(stats.total_size) }}</p>
+            </div>
+          </div>
+        </div>
+      </div>
 
-        <!-- Details Sidebar -->
-        <div v-if="sidebarOpen" class="fixed inset-0 z-50 flex" role="dialog" aria-modal="true">
-            <div class="flex-1 bg-black/30" @click="closeDetails"></div>
-            <aside class="flex h-full w-full max-w-md flex-col border-l border-zinc-200 bg-white shadow-xl dark:border-zinc-800 dark:bg-zinc-950">
-                <div
-                    class="sticky top-0 z-10 flex items-center justify-between border-b border-zinc-200 bg-white p-3 dark:border-zinc-800 dark:bg-zinc-950"
+      <!-- Filters and Actions -->
+      <div class="bg-card border border-border rounded-lg p-4">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between space-y-4 lg:space-y-0">
+          <div class="grid grid-cols-1 md:grid-cols-4 gap-4 flex-1">
+            <div>
+              <input
+                v-model="filters.search"
+                type="text"
+                placeholder="Search files..."
+                class="w-full px-3 py-2 border border-border rounded-md bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary"
+                @input="debouncedSearch"
+              />
+            </div>
+            <div>
+              <select
+                v-model="filters.type"
+                class="w-full px-3 py-2 border border-border rounded-md bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary"
+                @change="applyFilters"
+              >
+                <option value="">All Types</option>
+                <option value="image">Images</option>
+                <option value="video">Videos</option>
+                <option value="audio">Audio</option>
+                <option value="application">Documents</option>
+              </select>
+            </div>
+            <div>
+              <select
+                v-model="filters.folder"
+                class="w-full px-3 py-2 border border-border rounded-md bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary"
+                @change="applyFilters"
+              >
+                <option value="">All Folders</option>
+                <option v-for="folder in folders" :key="folder" :value="folder">
+                  {{ folder }}
+                </option>
+              </select>
+            </div>
+            <div class="flex space-x-2">
+              <button
+                @click="viewMode = 'grid'"
+                class="p-2 border border-border rounded-md hover:bg-accent transition-colors"
+                :class="{ 'bg-accent': viewMode === 'grid' }"
+              >
+                <Icon name="grid" class="h-4 w-4" />
+              </button>
+              <button
+                @click="viewMode = 'list'"
+                class="p-2 border border-border rounded-md hover:bg-accent transition-colors"
+                :class="{ 'bg-accent': viewMode === 'list' }"
+              >
+                <Icon name="list" class="h-4 w-4" />
+              </button>
+            </div>
+          </div>
+
+          <!-- Bulk Actions -->
+          <div v-if="selectedItems.length > 0" class="flex items-center space-x-2">
+            <span class="text-sm text-muted-foreground">
+              {{ selectedItems.length }} selected
+            </span>
+            <button
+              @click="showBulkMoveModal = true"
+              class="px-3 py-2 border border-border rounded-md hover:bg-accent transition-colors"
+            >
+              <Icon name="folder" class="h-4 w-4 mr-1" />
+              Move
+            </button>
+            <button
+              @click="bulkDelete"
+              class="px-3 py-2 border border-red-300 text-red-600 rounded-md hover:bg-red-50 transition-colors"
+            >
+              <Icon name="trash" class="h-4 w-4 mr-1" />
+              Delete
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Media Grid/List -->
+      <div v-if="viewMode === 'grid'" class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4">
+        <div
+          v-for="item in media.data"
+          :key="item.id"
+          class="bg-card border border-border rounded-lg overflow-hidden hover:shadow-lg transition-shadow cursor-pointer"
+          :class="{ 'ring-2 ring-primary': selectedItems.includes(item.id) }"
+          @click="selectItem(item.id)"
+        >
+          <!-- Media Preview -->
+          <div class="aspect-square bg-muted relative">
+            <img
+              v-if="item.type === 'image'"
+              :src="item.url"
+              :alt="item.alt_text || item.name"
+              class="w-full h-full object-cover"
+            />
+            <div v-else class="flex items-center justify-center h-full">
+              <Icon
+                :name="getFileIcon(item.type)"
+                class="h-12 w-12 text-muted-foreground"
+              />
+            </div>
+
+            <!-- Selection Checkbox -->
+            <div class="absolute top-2 left-2">
+              <input
+                type="checkbox"
+                :checked="selectedItems.includes(item.id)"
+                class="rounded border-border text-primary focus:ring-primary"
+                @click.stop="toggleSelection(item.id)"
+              />
+            </div>
+
+            <!-- Actions -->
+            <div class="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
+              <div class="relative">
+                <button
+                  @click.stop="toggleDropdown(item.id)"
+                  class="p-1 bg-black/50 text-white rounded hover:bg-black/70"
                 >
-                    <h2 class="text-sm font-semibold text-zinc-800 dark:text-zinc-100">Media details</h2>
-                    <button
-                        type="button"
-                        class="rounded px-2 py-1 text-zinc-600 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-900"
-                        @click="closeDetails"
-                    >
-                        Close
-                    </button>
+                  <Icon name="more-vertical" class="h-4 w-4" />
+                </button>
+                <div
+                  v-if="activeDropdown === item.id"
+                  class="absolute right-0 mt-1 w-48 bg-popover border border-border rounded-md shadow-lg z-10"
+                >
+                  <button
+                    @click.stop="viewItem(item)"
+                    class="block w-full text-left px-4 py-2 text-sm hover:bg-accent"
+                  >
+                    <Icon name="eye" class="h-4 w-4 mr-2 inline" />
+                    View Details
+                  </button>
+                  <button
+                    @click.stop="editItem(item)"
+                    class="block w-full text-left px-4 py-2 text-sm hover:bg-accent"
+                  >
+                    <Icon name="edit" class="h-4 w-4 mr-2 inline" />
+                    Edit
+                  </button>
+                  <button
+                    @click.stop="copyUrl(item.url)"
+                    class="block w-full text-left px-4 py-2 text-sm hover:bg-accent"
+                  >
+                    <Icon name="copy" class="h-4 w-4 mr-2 inline" />
+                    Copy URL
+                  </button>
+                  <div class="border-t border-border"></div>
+                  <button
+                    @click.stop="deleteItem(item)"
+                    class="block w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-accent"
+                  >
+                    <Icon name="trash" class="h-4 w-4 mr-2 inline" />
+                    Delete
+                  </button>
                 </div>
+              </div>
+            </div>
+          </div>
 
-                <div class="flex-1 space-y-4 overflow-y-auto p-4">
-                    <div v-if="loadingDetails" class="text-sm text-zinc-500 dark:text-zinc-400">Loading…</div>
-
-                    <template v-else>
-                        <div class="overflow-hidden rounded border border-zinc-200 bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900">
-                            <img v-if="form.url" :src="form.url" alt="" class="w-full object-contain" />
-                        </div>
-
-                        <div class="grid gap-3">
-                            <div>
-                                <label class="mb-1 block text-xs font-medium text-zinc-600 dark:text-zinc-400">Title</label>
-                                <input
-                                    v-model="form.title"
-                                    type="text"
-                                    class="w-full rounded border border-zinc-300 bg-white p-2 text-sm text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
-                                />
-                            </div>
-
-                            <div>
-                                <label class="mb-1 block text-xs font-medium text-zinc-600 dark:text-zinc-400">File name (rename)</label>
-                                <input
-                                    v-model="form.file_name"
-                                    type="text"
-                                    class="w-full rounded border border-zinc-300 bg-white p-2 text-sm text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
-                                />
-                                <button
-                                    type="button"
-                                    class="mt-2 rounded bg-zinc-900 px-3 py-1.5 text-xs text-white hover:bg-zinc-800 dark:bg-zinc-700 dark:hover:bg-zinc-600"
-                                    @click="renameFile"
-                                >
-                                    Rename
-                                </button>
-                            </div>
-
-                            <div>
-                                <label class="mb-1 block text-xs font-medium text-zinc-600 dark:text-zinc-400">Alt text</label>
-                                <input
-                                    v-model="form.meta.alt"
-                                    type="text"
-                                    class="w-full rounded border border-zinc-300 bg-white p-2 text-sm text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
-                                />
-                            </div>
-
-                            <div>
-                                <label class="mb-1 block text-xs font-medium text-zinc-600 dark:text-zinc-400">SEO Title</label>
-                                <input
-                                    v-model="form.meta.seo_title"
-                                    type="text"
-                                    class="w-full rounded border border-zinc-300 bg-white p-2 text-sm text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
-                                />
-                            </div>
-
-                            <div>
-                                <label class="mb-1 block text-xs font-medium text-zinc-600 dark:text-zinc-400">SEO Description</label>
-                                <textarea
-                                    v-model="form.meta.seo_description"
-                                    rows="3"
-                                    class="w-full rounded border border-zinc-300 bg-white p-2 text-sm text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
-                                />
-                            </div>
-
-                            <div>
-                                <label class="mb-1 block text-xs font-medium text-zinc-600 dark:text-zinc-400">Caption</label>
-                                <input
-                                    v-model="form.meta.caption"
-                                    type="text"
-                                    class="w-full rounded border border-zinc-300 bg-white p-2 text-sm text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
-                                />
-                            </div>
-
-                            <div class="flex items-center gap-2">
-                                <button type="button" class="rounded bg-primary px-3 py-1.5 text-xs font-medium text-white" @click="saveAttributes">
-                                    Save details
-                                </button>
-                                <button
-                                    type="button"
-                                    class="rounded bg-emerald-700 hover:bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-700 hover:bg-emerald-600"
-                                    @click="optimizeImage"
-                                    v-if="form.type === 'image' || form.mime_type.startsWith('image/')"
-                                >
-                                    Optimize image
-                                </button>
-                                <button
-                                    type="button"
-                                    class="ml-auto rounded bg-red-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-red-700"
-                                    @click="requestDelete"
-                                    title="Delete media"
-                                >
-                                    Delete
-                                </button>
-                            </div>
-
-                            <div class="text-xs text-zinc-500 dark:text-zinc-400">
-                                <div>MIME: {{ form.mime_type }}</div>
-                                <div>Size: {{ (form.size / 1024).toFixed(1) }} KB</div>
-                                <div>Updated: {{ form.updated_at }}</div>
-                            </div>
-                        </div>
-                    </template>
-                </div>
-            </aside>
+          <!-- Media Info -->
+          <div class="p-3">
+            <h3 class="font-medium text-sm truncate" :title="item.name">{{ item.name }}</h3>
+            <div class="flex items-center justify-between mt-1 text-xs text-muted-foreground">
+              <span>{{ item.human_size }}</span>
+              <span>{{ formatDate(item.created_at) }}</span>
+            </div>
+          </div>
         </div>
+      </div>
 
-        <!-- Delete Confirmation -->
-        <ConfirmDialog
-            v-if="showDeleteConfirm"
-            title="Delete media"
-            message="Delete this media? This cannot be undone."
-            confirmText="Delete"
-            cancelText="Cancel"
-            @confirm="confirmDelete"
-            @cancel="cancelDelete"
-        />
-    </AdminLayout>
+      <!-- List View -->
+      <div v-else class="bg-card border border-border rounded-lg overflow-hidden">
+        <table class="w-full">
+          <thead class="bg-muted">
+            <tr>
+              <th class="w-12 p-3">
+                <input
+                  type="checkbox"
+                  :checked="allSelected"
+                  @change="toggleSelectAll"
+                  class="rounded border-border text-primary focus:ring-primary"
+                />
+              </th>
+              <th class="text-left p-3">Name</th>
+              <th class="text-left p-3">Type</th>
+              <th class="text-left p-3">Size</th>
+              <th class="text-left p-3">Folder</th>
+              <th class="text-left p-3">Date</th>
+              <th class="w-12 p-3">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr
+              v-for="item in media.data"
+              :key="item.id"
+              class="border-t border-border hover:bg-accent/50"
+              :class="{ 'bg-accent/30': selectedItems.includes(item.id) }"
+            >
+              <td class="p-3">
+                <input
+                  type="checkbox"
+                  :checked="selectedItems.includes(item.id)"
+                  @change="toggleSelection(item.id)"
+                  class="rounded border-border text-primary focus:ring-primary"
+                />
+              </td>
+              <td class="p-3">
+                <div class="flex items-center space-x-3">
+                  <div class="w-10 h-10 bg-muted rounded flex items-center justify-center">
+                    <img
+                      v-if="item.type === 'image'"
+                      :src="item.url"
+                      :alt="item.alt_text || item.name"
+                      class="w-full h-full object-cover rounded"
+                    />
+                    <Icon
+                      v-else
+                      :name="getFileIcon(item.type)"
+                      class="h-5 w-5 text-muted-foreground"
+                    />
+                  </div>
+                  <div>
+                    <p class="font-medium">{{ item.name }}</p>
+                    <p class="text-sm text-muted-foreground">{{ item.original_name }}</p>
+                  </div>
+                </div>
+              </td>
+              <td class="p-3">
+                <span class="px-2 py-1 bg-secondary text-secondary-foreground rounded text-xs">
+                  {{ item.type }}
+                </span>
+              </td>
+              <td class="p-3 text-sm">{{ item.human_size }}</td>
+              <td class="p-3 text-sm">{{ item.folder || '-' }}</td>
+              <td class="p-3 text-sm">{{ formatDate(item.created_at) }}</td>
+              <td class="p-3">
+                <div class="relative">
+                  <button
+                    @click="toggleDropdown(item.id)"
+                    class="p-1 hover:bg-accent rounded"
+                  >
+                    <Icon name="more-vertical" class="h-4 w-4" />
+                  </button>
+                  <div
+                    v-if="activeDropdown === item.id"
+                    class="absolute right-0 mt-1 w-48 bg-popover border border-border rounded-md shadow-lg z-10"
+                  >
+                    <button
+                      @click="viewItem(item)"
+                      class="block w-full text-left px-4 py-2 text-sm hover:bg-accent"
+                    >
+                      <Icon name="eye" class="h-4 w-4 mr-2 inline" />
+                      View Details
+                    </button>
+                    <button
+                      @click="editItem(item)"
+                      class="block w-full text-left px-4 py-2 text-sm hover:bg-accent"
+                    >
+                      <Icon name="edit" class="h-4 w-4 mr-2 inline" />
+                      Edit
+                    </button>
+                    <button
+                      @click="copyUrl(item.url)"
+                      class="block w-full text-left px-4 py-2 text-sm hover:bg-accent"
+                    >
+                      <Icon name="copy" class="h-4 w-4 mr-2 inline" />
+                      Copy URL
+                    </button>
+                    <div class="border-t border-border"></div>
+                    <button
+                      @click="deleteItem(item)"
+                      class="block w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-accent"
+                    >
+                      <Icon name="trash" class="h-4 w-4 mr-2 inline" />
+                      Delete
+                    </button>
+                  </div>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Empty State -->
+      <div v-if="media.data.length === 0" class="text-center py-12">
+        <Icon name="folder-open" class="h-12 w-12 mx-auto mb-4 text-muted-foreground" />
+        <h3 class="text-lg font-medium text-foreground mb-2">No files found</h3>
+        <p class="text-muted-foreground mb-4">
+          {{ hasFilters ? 'Try adjusting your filters' : 'Upload your first file to get started' }}
+        </p>
+        <button
+          v-if="!hasFilters"
+          @click="showUploadModal = true"
+          class="inline-flex items-center px-4 py-2 bg-primary text-primary-foreground rounded-md hover:bg-primary/90 transition-colors"
+        >
+          <Icon name="upload" class="h-4 w-4 mr-2" />
+          Upload Files
+        </button>
+      </div>
+
+      <!-- Pagination -->
+      <div v-if="media.data.length > 0" class="flex justify-center">
+        <Pagination :links="media.links" />
+      </div>
+    </div>
+
+    <!-- Upload Modal -->
+    <MediaUploadModal
+      v-if="showUploadModal"
+      @close="showUploadModal = false"
+      @uploaded="handleUploaded"
+    />
+
+    <!-- Create Folder Modal -->
+    <CreateFolderModal
+      v-if="showCreateFolderModal"
+      @close="showCreateFolderModal = false"
+      @created="handleFolderCreated"
+    />
+
+    <!-- Bulk Move Modal -->
+    <BulkMoveModal
+      v-if="showBulkMoveModal"
+      :selected-items="selectedItems"
+      :folders="folders"
+      @close="showBulkMoveModal = false"
+      @moved="handleBulkMoved"
+    />
+  </AdminLayout>
 </template>
+
+<script setup lang="ts">
+import { ref, computed } from 'vue'
+import { router } from '@inertiajs/vue3'
+import AdminLayout from '@/layouts/AdminLayout.vue'
+import Icon from '@/components/Icon.vue'
+import Pagination from '@/components/Pagination.vue'
+import MediaUploadModal from '@/components/MediaUploadModal.vue'
+import CreateFolderModal from '@/components/CreateFolderModal.vue'
+import BulkMoveModal from '@/components/BulkMoveModal.vue'
+import { debounce } from 'lodash'
+
+interface MediaItem {
+  id: number
+  name: string
+  original_name: string
+  url: string
+  type: string
+  mime_type: string
+  size: number
+  human_size: string
+  width?: number
+  height?: number
+  alt_text?: string
+  description?: string
+  folder?: string
+  is_optimized: boolean
+  created_at: string
+}
+
+interface Props {
+  media: {
+    data: MediaItem[]
+    links: any[]
+  }
+  folders: string[]
+  stats: {
+    total_files: number
+    total_size: number
+    images: number
+    documents: number
+    videos: number
+    audio: number
+  }
+  filters: {
+    search?: string
+    type?: string
+    folder?: string
+    date_from?: string
+    date_to?: string
+  }
+}
+
+const props = defineProps<Props>()
+
+const filters = ref({ ...props.filters })
+const viewMode = ref<'grid' | 'list'>('grid')
+const selectedItems = ref<number[]>([])
+const activeDropdown = ref<number | null>(null)
+const showUploadModal = ref(false)
+const showCreateFolderModal = ref(false)
+const showBulkMoveModal = ref(false)
+
+const hasFilters = computed(() => {
+  return Object.values(filters.value).some(value => value && value !== '')
+})
+
+const allSelected = computed(() => {
+  return props.media.data.length > 0 && selectedItems.value.length === props.media.data.length
+})
+
+const debouncedSearch = debounce(() => {
+  applyFilters()
+}, 300)
+
+const applyFilters = () => {
+  router.get(route('admin.media.index'), filters.value, {
+    preserveState: true,
+    preserveScroll: true,
+  })
+}
+
+const selectItem = (id: number) => {
+  toggleSelection(id)
+}
+
+const toggleSelection = (id: number) => {
+  const index = selectedItems.value.indexOf(id)
+  if (index > -1) {
+    selectedItems.value.splice(index, 1)
+  } else {
+    selectedItems.value.push(id)
+  }
+}
+
+const toggleSelectAll = () => {
+  if (allSelected.value) {
+    selectedItems.value = []
+  } else {
+    selectedItems.value = props.media.data.map(item => item.id)
+  }
+}
+
+const toggleDropdown = (itemId: number) => {
+  activeDropdown.value = activeDropdown.value === itemId ? null : itemId
+}
+
+const viewItem = (item: MediaItem) => {
+  router.get(route('admin.media.show', item.id))
+  activeDropdown.value = null
+}
+
+const editItem = (item: MediaItem) => {
+  // Open edit modal or navigate to edit page
+  activeDropdown.value = null
+}
+
+const copyUrl = async (url: string) => {
+  try {
+    await navigator.clipboard.writeText(url)
+    // Show success toast
+  } catch (err) {
+    console.error('Failed to copy URL:', err)
+  }
+  activeDropdown.value = null
+}
+
+const deleteItem = (item: MediaItem) => {
+  if (confirm(`Are you sure you want to delete "${item.name}"?`)) {
+    router.delete(route('admin.media.destroy', item.id), {
+      preserveScroll: true,
+    })
+  }
+  activeDropdown.value = null
+}
+
+const bulkDelete = () => {
+  if (confirm(`Are you sure you want to delete ${selectedItems.value.length} items?`)) {
+    router.post(route('admin.media.bulk-delete'), {
+      ids: selectedItems.value
+    }, {
+      preserveScroll: true,
+      onSuccess: () => {
+        selectedItems.value = []
+      }
+    })
+  }
+}
+
+const handleUploaded = () => {
+  showUploadModal.value = false
+  router.reload({ only: ['media', 'stats'] })
+}
+
+const handleFolderCreated = () => {
+  showCreateFolderModal.value = false
+  router.reload({ only: ['folders'] })
+}
+
+const handleBulkMoved = () => {
+  showBulkMoveModal.value = false
+  selectedItems.value = []
+  router.reload({ only: ['media'] })
+}
+
+const getFileIcon = (type: string) => {
+  switch (type) {
+    case 'image': return 'image'
+    case 'video': return 'video'
+    case 'audio': return 'music'
+    case 'document': return 'file-text'
+    default: return 'file'
+  }
+}
+
+const formatBytes = (bytes: number) => {
+  const units = ['B', 'KB', 'MB', 'GB', 'TB']
+  let size = bytes
+  let unitIndex = 0
+  
+  while (size >= 1024 && unitIndex < units.length - 1) {
+    size /= 1024
+    unitIndex++
+  }
+  
+  return `${size.toFixed(1)} ${units[unitIndex]}`
+}
+
+const formatDate = (date: string) => {
+  return new Date(date).toLocaleDateString()
+}
+
+// Close dropdown when clicking outside
+document.addEventListener('click', (e) => {
+  if (!(e.target as Element).closest('.relative')) {
+    activeDropdown.value = null
+  }
+})
+</script>

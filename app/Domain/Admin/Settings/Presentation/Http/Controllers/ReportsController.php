@@ -2,9 +2,9 @@
 
 namespace App\Domain\Admin\Settings\Presentation\Http\Controllers;
 
-use App\Domain\Content\Enums\PostStatus;
-use App\Domain\Content\Models\Comment;
-use App\Domain\Content\Models\Post;
+use App\Domain\Content\Posts\Enums\PostStatus;
+use App\Domain\Content\Posts\Models\Comment;
+use App\Domain\Content\Posts\Models\Post;
 use App\Domain\SocialPublishing\Models\SocialPost;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;

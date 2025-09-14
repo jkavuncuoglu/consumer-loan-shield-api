@@ -17,6 +17,7 @@ const props = defineProps<{
     statuses: string[];
     categories: { id: number; name: string; children?: { id: number; name: string; parent_id: number }[] }[];
     tags: { id: number; name: string }[];
+    templates?: Record<string, string>;
 }>();
 
 const form = useForm({
@@ -40,6 +41,9 @@ const form = useForm({
     twitter_card: props.post?.twitter_card ?? 'summary_large_image',
     twitter_title: props.post?.twitter_title ?? props.post?.title ?? '',
     twitter_description: props.post?.twitter_description ?? props.post?.excerpt ?? '',
+
+    // Template (from Pages)
+    template: props.post?.template ?? (props.templates ? Object.keys(props.templates)[0] ?? '' : ''),
 
     // Social/primary images
     primary_image: props.post?.primary_image ?? '',
@@ -1848,6 +1852,17 @@ function submitForm() {
 
                 <!-- Right: SEO Panel -->
                 <aside v-show="sidebarOpen" class="space-y-4 md:sticky md:top-4 md:col-span-3">
+                    <!-- Template selection (shared with Pages) -->
+                    <div v-if="props.templates && Object.keys(props.templates).length" class="rounded-lg border border-zinc-200 p-4 dark:border-zinc-800">
+                        <h3 class="mb-3 font-medium text-zinc-900 dark:text-zinc-100">Template</h3>
+                        <select
+                            v-model="form.template"
+                            class="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 focus:border-zinc-400 focus:ring-2 focus:ring-zinc-500/30 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
+                        >
+                            <option v-for="(label, value) in props.templates" :key="value" :value="value">{{ label }}</option>
+                        </select>
+                    </div>
+
                     <SeoPanel
                         :form="form"
                         @twitter-desc-edited="userEditedTwitterDesc = true"

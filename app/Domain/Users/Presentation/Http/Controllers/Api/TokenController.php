@@ -5,6 +5,7 @@ namespace App\Domain\Users\Presentation\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
+use Spatie\Permission\Models\Permission;
 
 class TokenController extends Controller
 {
@@ -14,9 +15,9 @@ class TokenController extends Controller
     public function index(Request $request): JsonResponse
     {
         $tokens = $request->user()->tokens()->get();
-        
+
         return response()->json([
-            'tokens' => $tokens->map(function ($token) {
+            'data' => $tokens->map(function ($token) {
                 return [
                     'id' => $token->id,
                     'name' => $token->name,
@@ -33,14 +34,32 @@ class TokenController extends Controller
      */
     public function abilities(): JsonResponse
     {
-        $abilities = [
-            'read',
-            'write',
-            'delete',
+        // Prefer abilities seeded into Spatie permissions with the 'sanctum' guard
+        try {
+            $dbAbilities = \Spatie\Permission\Models\Permission::query()
+                ->where('guard_name', 'sanctum')
+                ->orderBy('name')
+                ->pluck('name')
+                ->toArray();
+        } catch (\Throwable $e) {
+            $dbAbilities = [];
+        }
+
+        $fallback = [
+            'cars:read','cars:write',
+            'loans:read','loans:write',
+            'car-values:read','car-values:write',
+            'service-recalls:read','service-recalls:write',
+            'content:view','content:create','content:edit','content:delete','content:publish',
+            'editorial:approve','editorial:schedule','editorial:manage',
+            'media:view','media:upload','media:edit','media:delete','media:manage',
+            'social:view','social:publish','social:schedule','social:manage-accounts','social:delete',
         ];
 
+        $abilities = !empty($dbAbilities) ? $dbAbilities : (array) (config('sanctum.permissions') ?: $fallback);
+
         return response()->json([
-            'abilities' => $abilities
+            'data' => array_values($abilities),
         ]);
     }
 

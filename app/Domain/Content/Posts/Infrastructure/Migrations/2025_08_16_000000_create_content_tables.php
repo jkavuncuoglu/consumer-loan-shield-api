@@ -1,6 +1,6 @@
 <?php
 
-use App\Domain\Content\Enums\PostStatus;
+use App\Domain\Content\Posts\Enums\PostStatus;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;

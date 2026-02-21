@@ -1,11 +1,10 @@
 <?php
 
-use App\Domain\CallToAction\Http\Controllers\Api\CtaTrackingController;
 use App\Domain\Users\Presentation\Http\Controllers\Api\TokenController;
 use App\Http\Controllers\Api\SecurityController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
-use App\Domain\Content\Presentation\Http\Controllers\Api\PostsController as ApiPostsController;
+use App\Domain\Content\Posts\Presentation\Http\Controllers\Api\PostsController as ApiPostsController;
 
 /*
 |--------------------------------------------------------------------------
@@ -34,9 +33,6 @@ Route::prefix('tokens')->middleware(['web','auth'])->group(function () {
     Route::delete('{tokenId}', [TokenController::class, 'destroy'])->middleware('permission:api-tokens.delete')->name('api.tokens.destroy');
 });
 
-// CTA tracking (public; uses settings to allow/deny)
-Route::post('/ctas/{ctaId}/impression', [CtaTrackingController::class, 'impression']);
-Route::post('/ctas/{ctaId}/click', [CtaTrackingController::class, 'click']);
 
 
 // Posts management API

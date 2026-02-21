@@ -89,22 +89,22 @@ class RolesAndPermissionsSeeder extends Seeder
         ];
 
         foreach ($permissions as $perm) {
-            Permission::firstOrCreate(['name' => $perm]);
+            Permission::firstOrCreate(['name' => $perm, 'guard_name' => 'web']);
         }
 
         // Create roles (idempotent)
-        $superadmin = Role::firstOrCreate(['name' => 'superadmin']);
-        $admin = Role::firstOrCreate(['name' => 'admin']);
-        $editor = Role::firstOrCreate(['name' => 'editor']);
-        $author = Role::firstOrCreate(['name' => 'author']);
-        $contributor = Role::firstOrCreate(['name' => 'contributor']);
-        $moderator = Role::firstOrCreate(['name' => 'moderator']);
-        $support = Role::firstOrCreate(['name' => 'support']);
-        $analyst = Role::firstOrCreate(['name' => 'analyst']);
-        $accountant = Role::firstOrCreate(['name' => 'accountant']);
-        $subscriber = Role::firstOrCreate(['name' => 'subscriber']);
-        $blogReader = Role::firstOrCreate(['name' => 'blog-reader']);
-        $guest = Role::firstOrCreate(['name' => 'guest']);
+        $superadmin = Role::firstOrCreate(['name' => 'superadmin', 'guard_name' => 'web']);
+        $admin = Role::firstOrCreate(['name' => 'admin', 'guard_name' => 'web']);
+        $editor = Role::firstOrCreate(['name' => 'editor', 'guard_name' => 'web']);
+        $author = Role::firstOrCreate(['name' => 'author', 'guard_name' => 'web']);
+        $contributor = Role::firstOrCreate(['name' => 'contributor', 'guard_name' => 'web']);
+        $moderator = Role::firstOrCreate(['name' => 'moderator', 'guard_name' => 'web']);
+        $support = Role::firstOrCreate(['name' => 'support', 'guard_name' => 'web']);
+        $analyst = Role::firstOrCreate(['name' => 'analyst', 'guard_name' => 'web']);
+        $accountant = Role::firstOrCreate(['name' => 'accountant', 'guard_name' => 'web']);
+        $subscriber = Role::firstOrCreate(['name' => 'subscriber', 'guard_name' => 'web']);
+        $blogReader = Role::firstOrCreate(['name' => 'blog-reader', 'guard_name' => 'web']);
+        $guest = Role::firstOrCreate(['name' => 'guest', 'guard_name' => 'web']);
 
         // Assign permissions per role
         $superadmin->syncPermissions(Permission::all());

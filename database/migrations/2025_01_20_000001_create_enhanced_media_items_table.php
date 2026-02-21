@@ -30,7 +30,11 @@ return new class extends Migration
             $table->index(['mime_type', 'folder']);
             $table->index(['folder', 'created_at']);
             $table->index('created_by');
-            $table->fullText(['name', 'original_name', 'alt_text', 'description']);
+
+            // Only add fulltext index if using MySQL
+            if (config('database.default') !== 'sqlite') {
+                $table->fullText(['name', 'original_name', 'alt_text', 'description']);
+            }
         });
     }
 

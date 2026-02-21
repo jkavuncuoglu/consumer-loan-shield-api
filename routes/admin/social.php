@@ -1,10 +1,13 @@
 <?php
 
-use App\Domain\SocialPublishing\Http\Controllers\Admin\SocialAccountsController;
-use App\Domain\SocialPublishing\Http\Controllers\Admin\SocialManagerController;
-use App\Domain\SocialPublishing\Http\Controllers\Admin\SocialPostsController;
-use Illuminate\Support\Facades\Route;
+// TODO: Implement SocialPublishing domain controllers
+// use App\Domain\SocialPublishing\Http\Controllers\Admin\SocialAccountsController;
+// use App\Domain\SocialPublishing\Http\Controllers\Admin\SocialManagerController;
+// use App\Domain\SocialPublishing\Http\Controllers\Admin\SocialPostsController;
+// use Illuminate\Support\Facades\Route;
 
+// TODO: Uncomment once SocialPublishing domain is implemented
+/*
 Route::prefix('admin/social')
     ->name('admin.social.')
     ->middleware(['auth'])
@@ -48,3 +51,4 @@ Route::prefix('admin/social')
             ->middleware('permission:social.accounts.manage')
             ->name('accounts.destroy');
     });
+*/

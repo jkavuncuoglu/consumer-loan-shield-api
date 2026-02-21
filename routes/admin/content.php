@@ -32,26 +32,26 @@ Route::prefix('admin/content')
         Route::resource('navigation', NavigationController::class)->except(['show', 'create']);
         Route::post('navigation/reorder', [NavigationController::class, 'reorder'])->name('navigation.reorder');
 
-        // Call-To-Action manager
-        Route::resource('ctas', CallToActionsController::class);
-        Route::post('ctas/{cta}/clone', [CallToActionsController::class, 'clone'])->name('ctas.clone');
-        Route::post('ctas/{cta}/toggle-active', [CallToActionsController::class, 'toggleActive'])->name('ctas.toggle');
+        // Call-To-Action manager (TODO: Implement CallToActionsController)
+        // Route::resource('ctas', CallToActionsController::class);
+        // Route::post('ctas/{cta}/clone', [CallToActionsController::class, 'clone'])->name('ctas.clone');
+        // Route::post('ctas/{cta}/toggle-active', [CallToActionsController::class, 'toggleActive'])->name('ctas.toggle');
 
-        // CTA Settings
-        Route::get('cta-settings', [CtaSettingsController::class, 'index'])->name('cta-settings.index');
-        Route::post('cta-settings', [CtaSettingsController::class, 'update'])->name('cta-settings.update');
+        // CTA Settings (TODO: Implement CtaSettingsController)
+        // Route::get('cta-settings', [CtaSettingsController::class, 'index'])->name('cta-settings.index');
+        // Route::post('cta-settings', [CtaSettingsController::class, 'update'])->name('cta-settings.update');
 
-        // Editorial board & APIs
-        Route::get('editorial', [EditorialController::class, 'board'])->name('editorial.board');
-        Route::get('editorial/posts/{post}/meta', [EditorialController::class, 'metaShow'])->name('editorial.meta.show');
-        Route::post('editorial/posts/{post}/meta', [EditorialController::class, 'metaUpdate'])->name('editorial.meta.update');
-        Route::post('editorial/change-status', [EditorialController::class, 'changeStatus'])->name('editorial.status');
-        Route::get('editorial/suggest-links', [EditorialController::class, 'suggestLinks'])->name('editorial.suggest-links');
-        Route::post('editorial/insert-link', [EditorialController::class, 'insertLink'])->name('editorial.insert-link');
-        Route::get('editorial/posts/{post}/references', [EditorialController::class, 'referencesIndex'])->name('editorial.references.index');
-        Route::post('editorial/posts/{post}/references', [EditorialController::class, 'referencesStore'])->name('editorial.references.store');
-        Route::put('editorial/posts/{post}/references/{reference}', [EditorialController::class, 'referencesUpdate'])->name('editorial.references.update');
-        Route::delete('editorial/posts/{post}/references/{reference}', [EditorialController::class, 'referencesDestroy'])->name('editorial.references.destroy');
+        // Editorial board & APIs (TODO: Implement EditorialController)
+        // Route::get('editorial', [EditorialController::class, 'board'])->name('editorial.board');
+        // Route::get('editorial/posts/{post}/meta', [EditorialController::class, 'metaShow'])->name('editorial.meta.show');
+        // Route::post('editorial/posts/{post}/meta', [EditorialController::class, 'metaUpdate'])->name('editorial.meta.update');
+        // Route::post('editorial/change-status', [EditorialController::class, 'changeStatus'])->name('editorial.status');
+        // Route::get('editorial/suggest-links', [EditorialController::class, 'suggestLinks'])->name('editorial.suggest-links');
+        // Route::post('editorial/insert-link', [EditorialController::class, 'insertLink'])->name('editorial.insert-link');
+        // Route::get('editorial/posts/{post}/references', [EditorialController::class, 'referencesIndex'])->name('editorial.references.index');
+        // Route::post('editorial/posts/{post}/references', [EditorialController::class, 'referencesStore'])->name('editorial.references.store');
+        // Route::put('editorial/posts/{post}/references/{reference}', [EditorialController::class, 'referencesUpdate'])->name('editorial.references.update');
+        // Route::delete('editorial/posts/{post}/references/{reference}', [EditorialController::class, 'referencesDestroy'])->name('editorial.references.destroy');
 
         // Revisions (JSON)
         Route::get('posts/{post}/revisions', [PostsController::class, 'revisions'])->name('posts.revisions');

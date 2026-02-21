@@ -18,7 +18,7 @@ class UsersServiceProvider extends ServiceProvider
     public function boot(): void
     {
         // Load domain migrations and routes
-        $this->loadMigrationsFrom(__DIR__ . '/Infrastructure/Migrations');
+        $this->loadMigrationsFrom(__DIR__ . '/Database/migrations');
         $this->loadRoutesFrom(__DIR__ . '/Presentation/Http/routes.php');
     }
 }
